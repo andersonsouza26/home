@@ -1141,6 +1141,88 @@
     .qe-foot { flex-direction: column-reverse; }
   }
 
+  /* ===================== Celular / app instalado (≤ 700px) ===================== */
+  .bnav, .tb-acoes { display: none; }
+  @media (max-width: 700px) {
+    /* Navegação: barra flutuante inferior no lugar da sidebar */
+    .sidebar, .sb-overlay, #sbOpen { display: none !important; }
+    .topbar { display: flex; height: 52px; padding: 0 12px 0 16px; padding-top: env(safe-area-inset-top); height: calc(52px + env(safe-area-inset-top)); }
+    .topbar-title { flex: 1; font-size: 1rem; }
+    .tb-acoes { display: flex; gap: 6px; }
+    .tb-acoes .sb-icon-btn { width: 36px; height: 36px; border-radius: 10px; }
+    .bnav {
+      display: grid; grid-template-columns: repeat(6, 1fr); align-items: center;
+      position: fixed; z-index: 90; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+      height: 64px; padding: 0 4px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+      border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+    .bn-link {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      height: 54px; border-radius: 16px; color: var(--text-muted); text-decoration: none;
+      font-size: .64rem; font-weight: 600; letter-spacing: .01em; -webkit-tap-highlight-color: transparent;
+      transition: color .15s, background .15s;
+    }
+    .bn-link svg { width: 22px; height: 22px; }
+    .bn-link.active { color: var(--primary); background: var(--primary-soft); }
+    .bn-link:active { transform: scale(.94); }
+    .bn-novo { justify-self: center; width: 50px; height: 50px; border-radius: 16px; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.25); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .bn-novo svg { width: 24px; height: 24px; }
+    .bn-novo:active { transform: scale(.94); }
+    .main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    .toast[popover], .toast { bottom: calc(90px + env(safe-area-inset-bottom)) !important; left: 12px !important; right: 12px !important; inset: auto 12px calc(90px + env(safe-area-inset-bottom)) 12px !important; max-width: none; }
+    .container, .container.wide { padding-left: 12px; padding-right: 12px; padding-top: 16px; }
+    .view-head { margin-bottom: 14px; gap: 10px; }
+    .view-head h1 { font-size: 1.25rem; }
+    .view-head p { font-size: .84rem; }
+
+    /* Filtros recolhidos: busca sempre à mostra, o resto atrás do botão "Filtros" */
+    .mf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; grid-column: 1 / -1; }
+    .mf-btn b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--primary); color: var(--primary-fg); font-size: .72rem; display: inline-grid; place-items: center; }
+    .mf-btn b:empty { display: none; }
+    .mf-btn svg { transition: transform .2s; }
+    .filters.mf-aberto .mf-btn svg { transform: rotate(180deg); }
+    .filters.mf > :not(.mf-btn):not(.f-busca):not(.dfiltro-info) { display: none; }
+    .filters.mf.mf-aberto > :not(.mf-btn):not(.f-busca):not(.dfiltro-info) { display: flex; }
+    .grid .gd { grid-template-columns: 1fr !important; gap: 12px; padding: 12px 14px 14px !important; }
+    .grid .gd > * { grid-column: auto !important; min-width: 0; }
+    .filters.mf.mf-aberto > .dfiltro-info { display: block; }
+    .filters { padding: 12px; gap: 10px; margin-bottom: 12px; }
+
+    /* KPIs mais compactos */
+    .kpis { gap: 10px; }
+    .kpi { padding: 12px 14px; }
+
+    /* Listas em cartões */
+    .grid-card { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+    .grid-card .grid-scroll { overflow: visible; }
+    .grid tr.g-row {
+      margin: 0 0 10px; border: 1px solid var(--border); border-left: 4px solid var(--st, var(--border));
+      border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); padding: 12px 14px 10px; gap: 8px 12px;
+    }
+    .grid tbody tr.g-row:hover, .grid tbody tr.g-row.open { background: var(--surface); }
+    .grid tbody tr.g-row > td, .grid tbody tr.g-row.open > td, .grid tbody tr.g-row:hover > td { background: transparent !important; }
+    .grid tr.g-row.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+    .dk-grid tr.g-row > td:first-child, #grid tr.g-row > td:first-child { box-shadow: none; }
+    .grid td[data-label]::before { display: none; }
+    .grid td.num { font-weight: 700; font-size: .98rem; }
+    .grid td.g-exp-c { top: 8px; right: 8px; }
+    .grid td.g-acoes-c { grid-column: span 2; padding-top: 8px !important; border-top: 1px dashed var(--border) !important; }
+    .g-acoes { justify-content: flex-end; gap: 8px; }
+    .g-acoes .ibtn { width: 38px; height: 38px; }
+    .grid tr.g-detail { display: block; margin: 0 0 10px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 14px 14px; background: var(--surface); overflow: hidden; }
+    .grid tr.g-detail > td { display: block; border: 0; }
+    .grid-foot { border: 0; padding: 8px 2px; flex-wrap: wrap; gap: 8px; }
+    .grid-empty { border: 1px dashed var(--border); border-radius: 14px; }
+    /* Cadastros: abas roláveis numa linha */
+    .ls-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -12px; margin-right: -12px; padding: 0 12px 4px; }
+    .ls-tabs::-webkit-scrollbar { display: none; }
+    .ls-tab { flex-shrink: 0; }
+    /* Diálogos ocupam a tela como "folha" de baixo para cima */
+    dialog.qedit { width: 100vw; max-width: 100vw; max-height: 92vh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -1245,7 +1327,22 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <span class="topbar-title" id="topbarTitle">Dashboard</span>
+    <div class="tb-acoes">
+      <a class="sb-icon-btn" href="main.html" aria-label="Voltar ao portal" title="Portal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></a>
+      <button type="button" class="sb-icon-btn" id="tbTema" aria-label="Alternar tema" title="Tema"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
   </header>
+
+  <!-- Barra inferior (celular / app instalado) -->
+  <nav class="bnav" aria-label="Navegação">
+    <a class="bn-link" href="#dashboard" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</a>
+    <a class="bn-link" href="#solicitacoes" data-view="solicitacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Solicitações</a>
+    <a class="bn-novo" href="#cadastro" aria-label="Nova solicitação" title="Nova solicitação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a class="bn-link" href="#notas" data-view="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notas</a>
+    <a class="bn-link" href="#fretes" data-view="fretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>Fretes</a>
+    <a class="bn-link" href="#listas" data-view="listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cadastros</a>
+  </nav>
+
 
   <!-- ===== Tela: Dashboard ===== -->
   <section class="view" id="view-dashboard" hidden>
@@ -2805,7 +2902,7 @@ var Motion=(()=>{var ee=Object.defineProperty;var Ye=Object.getOwnPropertyDescri
     if (v === 'listas') renderListas();
     if (v === 'notas' || v === 'fretes') { await garantirDocs(); renderDoc(v); }
     if (v === 'solicitacoes') { await garantirSolicitacoes(); renderGrid({ animar: animar && G.destaque == null }); }
-    document.querySelectorAll('.sb-link[data-view]').forEach(a => {
+    document.querySelectorAll('.sb-link[data-view], .bn-link[data-view]').forEach(a => {
       const on = a.dataset.view === (VIEWS[v].menu || v);
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -2822,6 +2919,28 @@ var Motion=(()=>{var ee=Object.defineProperty;var Ye=Object.getOwnPropertyDescri
     }
   }
   window.addEventListener('hashchange', () => mostrarView(rota()));
+  // ===== Celular: tema pela barra do topo e filtros recolhidos =====
+  document.getElementById('tbTema').addEventListener('click', () => document.getElementById('themeToggle').click());
+  function filtrosMobile() {
+    document.querySelectorAll('.filters').forEach(f => {
+      if (f.classList.contains('mf') || !f.querySelector('select')) return;
+      f.classList.add('mf');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mf-btn';
+      b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros <b></b>';
+      const busca = f.querySelector('.f-busca');
+      busca ? busca.after(b) : f.prepend(b);
+      b.addEventListener('click', () => f.classList.toggle('mf-aberto'));
+      const campos = () => [...f.querySelectorAll('select, input')].filter(el => !el.closest('.f-busca') && el.type !== 'search' && el.type !== 'checkbox' && !el.closest('.cs-menu'));
+      campos().forEach(el => { el.dataset.mfIni = el.value; });
+      const conta = () => {
+        const n = campos().filter(el => el.value !== (el.dataset.mfIni ?? '')).length;
+        b.querySelector('b').textContent = n ? String(n) : '';
+      };
+      f.addEventListener('change', conta); f.addEventListener('input', conta); conta();
+    });
+  }
+  filtrosMobile();
 
   // ===================== Dashboard: dados =====================
   // Hoje os dados vêm da simulação embutida (#dadosResumos), gerada a partir da aba Resumos da planilha.
