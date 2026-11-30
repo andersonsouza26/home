@@ -332,7 +332,9 @@ $("main").addEventListener("click", e => {
 function openApp(a){
   if(!a.url) return toast("Esta automação ainda não tem tela configurada.");
   if(a.status!=="on") return toast(`"${a.nome}" está ${STATUS[a.status].toLowerCase()}.`);
-  window.open(a.url, '_blank', 'noopener');
+  // No app instalado (PWA) abre na mesma janela: fica dentro do app e o botão voltar do Android retorna ao portal
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.href = a.url;
+  else window.open(a.url, '_blank', 'noopener');
 }
 
 async function runFlow(a){
