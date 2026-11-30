@@ -1215,6 +1215,28 @@
     .grid tr.g-detail > td { display: block; border: 0; }
     .grid-foot { border: 0; padding: 8px 2px; flex-wrap: wrap; gap: 8px; }
     .grid-empty { border: 1px dashed var(--border); border-radius: 14px; }
+
+    /* Inspeção mobile: linhas que estouravam a largura */
+    .cc-labels, .cc-row { grid-template-columns: minmax(0, 1fr) 92px !important; }
+    .cc-box.multi .cc-labels, .cc-box.multi .cc-row { grid-template-columns: minmax(0, 1fr) 92px 40px !important; }
+    .mr-row { grid-template-columns: minmax(0, 1fr) 96px 40px; }
+    .fm-f[style*="span 3"], .fm-f[style*="span 4"] { grid-column: span 6 !important; }
+    .fm-f[style*="span 6"] { grid-column: span 12 !important; }
+    .cs, .cs-trigger { min-width: 0; }
+    /* Tabelas internas (detalhes, vínculo, diálogos) viram pilhas "rótulo: valor" */
+    table.tb-pilha, .grid .gd table.tb-pilha { display: block !important; width: 100%; }
+    table.tb-pilha > thead { display: none !important; }
+    table.tb-pilha > tbody, table.tb-pilha > tfoot { display: block !important; }
+    table.tb-pilha tr { display: block !important; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: var(--surface); }
+    table.tb-pilha td { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0 !important; border: 0 !important; text-align: right !important; white-space: normal !important; min-width: 0; overflow-wrap: anywhere; }
+    table.tb-pilha td::before { content: attr(data-label); color: var(--text-muted); font-size: .76rem; font-weight: 600; text-align: left; flex-shrink: 0; max-width: 45%; }
+    .grid table.tb-pilha td[data-label]::before, table.tb-pilha td[data-label]::before { display: block; }
+    .grid table.tb-pilha td[data-label=""]::before, table.tb-pilha td[data-label=""]::before { display: none; }
+    table.tb-pilha td .cs, table.tb-pilha td .cs-trigger { width: 100% !important; max-width: none !important; display: flex; }
+    table.tb-pilha td .cs { display: block; }
+    table.tb-pilha td:last-child { width: auto !important; }
+    table.tb-pilha td:has(.cs), table.tb-pilha td:has(select), table.tb-pilha td:has(input) { display: block !important; text-align: left !important; }
+    table.tb-pilha td:has(.cs)::before, table.tb-pilha td:has(select)::before, table.tb-pilha td:has(input)::before { display: block; margin-bottom: 4px; max-width: none; }
     /* Cadastros: abas roláveis numa linha */
     .ls-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -12px; margin-right: -12px; padding: 0 12px 4px; }
     .ls-tabs::-webkit-scrollbar { display: none; }
@@ -2941,6 +2963,20 @@ var Motion=(()=>{var ee=Object.defineProperty;var Ye=Object.getOwnPropertyDescri
     });
   }
   filtrosMobile();
+
+  // Celular: tabelas internas ganham rótulo por célula (vira pilha "rótulo: valor" no CSS)
+  function tabelasPilha(root) {
+    (root || document).querySelectorAll('.gd table, .vc-tab, dialog table, .dcard table').forEach(t => {
+      if (t.closest('.grid > tbody > tr.g-row')) return;
+      const ths = [...t.querySelectorAll(':scope > thead th')].map(th => th.textContent.trim());
+      if (!ths.length) return;
+      t.classList.add('tb-pilha');
+      t.querySelectorAll(':scope > tbody > tr, :scope > tfoot > tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.hasAttribute('data-label')) td.setAttribute('data-label', ths[i] || ''); }));
+    });
+  }
+  let tpAgendado = false;
+  new MutationObserver(() => { if (tpAgendado) return; tpAgendado = true; requestAnimationFrame(() => { tpAgendado = false; tabelasPilha(); }); }).observe(document.body, { childList: true, subtree: true });
+  tabelasPilha();
 
   // ===================== Dashboard: dados =====================
   // Hoje os dados vêm da simulação embutida (#dadosResumos), gerada a partir da aba Resumos da planilha.
