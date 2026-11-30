@@ -1150,26 +1150,49 @@
     .topbar-title { flex: 1; font-size: 1rem; }
     .tb-acoes { display: flex; gap: 6px; }
     .tb-acoes .sb-icon-btn { width: 36px; height: 36px; border-radius: 10px; }
+    /* ---------- Barra inferior com recorte côncavo ("curva para dentro") ----------
+       Como ajustar:
+       --bn-r     raio do recorte (a "mordida" na barra). Maior = curva mais funda e larga.
+       --bn-bola  diâmetro do círculo flutuante do item ativo. Deixe ~ (2 × --bn-r) − 12px
+                  para sobrar um anel transparente em volta do círculo.
+       --bn-icone quanto o ícone ativo sobe para ficar no centro do círculo (o centro do círculo
+                  fica na borda de cima da barra, no centro do recorte).
+       --bn-x     posição horizontal do recorte (o JavaScript move até o item ativo).
+       O recorte é feito com mask-image + radial-gradient, então fica 100% transparente:
+       o que estiver atrás da barra (cards, degradês, imagens) aparece pelo buraco. */
     .bnav {
-      display: grid; grid-template-columns: repeat(6, 1fr); align-items: center;
-      position: fixed; z-index: 90; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
-      height: 64px; padding: 0 4px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-      border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      --bn-h: 64px; --bn-r: 34px; --bn-bola: 54px; --bn-icone: 27px; --bn-x: 50%;
+      display: grid; grid-template-columns: repeat(6, 1fr); align-items: end;
+      position: fixed; z-index: 90; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+      height: var(--bn-h); padding: 0 2px;
+      transition: --bn-x .45s cubic-bezier(.34, 1.36, .64, 1);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .18)); /* sombra que respeita o recorte */
+    }
+    /* Fundo da barra: o "buraco" é o círculo transparente do radial-gradient no topo */
+    .bnav::before {
+      content: ""; position: absolute; inset: 0; border-radius: 22px; background: var(--surface-2);
+      -webkit-mask-image: radial-gradient(circle var(--bn-r) at var(--bn-x) 0, transparent calc(var(--bn-r) - .5px), #000 var(--bn-r));
+              mask-image: radial-gradient(circle var(--bn-r) at var(--bn-x) 0, transparent calc(var(--bn-r) - .5px), #000 var(--bn-r));
+    }
+    /* Indicador flutuante: círculo que desliza até o item ativo */
+    .bn-ind {
+      position: absolute; z-index: 1; top: calc(var(--bn-bola) / -2); left: var(--bn-x);
+      width: var(--bn-bola); height: var(--bn-bola); margin-left: calc(var(--bn-bola) / -2);
+      border-radius: 50%; background: var(--primary); box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
     }
     .bn-link {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      height: 54px; border-radius: 16px; color: var(--text-muted); text-decoration: none;
-      font-size: .64rem; font-weight: 600; letter-spacing: .01em; -webkit-tap-highlight-color: transparent;
-      transition: color .15s, background .15s;
+      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+      height: var(--bn-h); padding-bottom: 10px; color: var(--text-muted); text-decoration: none;
+      font-size: .64rem; font-weight: 600; -webkit-tap-highlight-color: transparent; min-width: 0;
     }
-    .bn-link svg { width: 22px; height: 22px; }
-    .bn-link.active { color: var(--primary); background: var(--primary-soft); }
-    .bn-link:active { transform: scale(.94); }
-    .bn-novo { justify-self: center; width: 50px; height: 50px; border-radius: 16px; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.25); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-    .bn-novo svg { width: 24px; height: 24px; }
-    .bn-novo:active { transform: scale(.94); }
+    .bn-link svg { width: 22px; height: 22px; transition: transform .45s cubic-bezier(.34, 1.36, .64, 1), color .2s; }
+    .bn-link span { transition: opacity .2s, transform .3s; white-space: nowrap; }
+    /* Item ativo: ícone sobe para dentro do círculo e muda de cor; o rótulo fica embaixo, no recorte */
+    .bn-link.active { color: var(--text); }
+    .bn-link.active svg { transform: translateY(calc(var(--bn-icone) * -1)); color: var(--primary-fg); }
+    .bn-link.active span { transform: translateY(-2px); }
+    .bn-link:active svg { scale: .92; }
+    @media (prefers-reduced-motion: reduce) { .bnav, .bn-ind, .bn-link svg { transition: none; } }
     .main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
     .toast[popover], .toast { bottom: calc(90px + env(safe-area-inset-bottom)) !important; left: 12px !important; right: 12px !important; inset: auto 12px calc(90px + env(safe-area-inset-bottom)) 12px !important; max-width: none; }
     .container, .container.wide { padding-left: 12px; padding-right: 12px; padding-top: 16px; }
@@ -1357,12 +1380,13 @@
 
   <!-- Barra inferior (celular / app instalado) -->
   <nav class="bnav" aria-label="Navegação">
-    <a class="bn-link" href="#dashboard" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</a>
-    <a class="bn-link" href="#solicitacoes" data-view="solicitacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Solicitações</a>
-    <a class="bn-novo" href="#cadastro" aria-label="Nova solicitação" title="Nova solicitação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
-    <a class="bn-link" href="#notas" data-view="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notas</a>
-    <a class="bn-link" href="#fretes" data-view="fretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>Fretes</a>
-    <a class="bn-link" href="#listas" data-view="listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cadastros</a>
+    <span class="bn-ind" aria-hidden="true"></span>
+    <a class="bn-link" href="#dashboard" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Painel</span></a>
+    <a class="bn-link" href="#solicitacoes" data-view="solicitacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>Solicitações</span></a>
+    <a class="bn-link" href="#cadastro" data-view="cadastro" title="Nova solicitação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Nova</span></a>
+    <a class="bn-link" href="#notas" data-view="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Notas</span></a>
+    <a class="bn-link" href="#fretes" data-view="fretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><span>Fretes</span></a>
+    <a class="bn-link" href="#listas" data-view="listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Cadastros</span></a>
   </nav>
 
 
@@ -2924,11 +2948,12 @@ var Motion=(()=>{var ee=Object.defineProperty;var Ye=Object.getOwnPropertyDescri
     if (v === 'listas') renderListas();
     if (v === 'notas' || v === 'fretes') { await garantirDocs(); renderDoc(v); }
     if (v === 'solicitacoes') { await garantirSolicitacoes(); renderGrid({ animar: animar && G.destaque == null }); }
-    document.querySelectorAll('.sb-link[data-view], .bn-link[data-view]').forEach(a => {
+    document.querySelectorAll('.sb-link[data-view]').forEach(a => {
       const on = a.dataset.view === (VIEWS[v].menu || v);
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    moverBnav(v);
     document.title = VIEWS[v].titulo + ' · Compras TRC';
     document.getElementById('topbarTitle').textContent = VIEWS[v].titulo;
     closePop();
@@ -2941,6 +2966,17 @@ var Motion=(()=>{var ee=Object.defineProperty;var Ye=Object.getOwnPropertyDescri
     }
   }
   window.addEventListener('hashchange', () => mostrarView(rota()));
+  // Barra inferior: leva o recorte e o círculo até o item da tela atual
+  if (window.CSS && CSS.registerProperty) { try { CSS.registerProperty({ name: '--bn-x', syntax: '<length-percentage>', inherits: true, initialValue: '50%' }); } catch (e) { } }
+  function moverBnav(v) {
+    const nav = document.querySelector('.bnav'); if (!nav) return;
+    const link = nav.querySelector('.bn-link[data-view="' + v + '"]');
+    nav.querySelectorAll('.bn-link').forEach(a => { a.classList.toggle('active', a === link); if (a === link) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (!link) return;
+    const x = link.offsetLeft + link.offsetWidth / 2;
+    nav.style.setProperty('--bn-x', x + 'px');
+  }
+  window.addEventListener('resize', () => moverBnav(viewAtual));
   // ===== Celular: tema pela barra do topo e filtros recolhidos =====
   document.getElementById('tbTema').addEventListener('click', () => document.getElementById('themeToggle').click());
   function filtrosMobile() {
