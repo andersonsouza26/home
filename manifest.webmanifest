@@ -6,6 +6,8 @@
   "start_url": "./main.html",
   "scope": "./",
   "display": "standalone",
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "handle_links": "preferred",
   "orientation": "any",
   "lang": "pt-BR",
   "background_color": "#09090b",
