@@ -2221,7 +2221,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v || "—") + '</dd>').join("") + '</dl>';
       const div = (r.itens || []).filter(x => !x.pulado && x.contado != null && Math.abs(x.contado - (x.saldoSistema != null ? x.saldoSistema : x.saldo)) > 1e-9).slice(0, 8);
       return linha + '<tr class="g-detail"><td colspan="8"><div class="gd">' +
-        '<div><h4>Planejamento</h4>' + dl([["Filtro", esc(planTxt(r))], ["Planejado por", esc(r.planejadoPor)], ["Planejado em", dtBR(r.planejadoEm)]]) + '</div>' +
+        '<div><h4>Planejamento</h4>' + dl([["Filtro", esc(planTxt(r))], ["Planejado por", esc(r.planejadoPor)], ["Planejado em", r.planejadoEm ? dtBR(r.planejadoEm) : "—"]]) + '</div>' +
         '<div><h4>Contagem</h4>' + dl([["Contado por", esc(r.por)], ["Iniciado em", dtBR(r.inicio)], ["Confirmado em", dtBR(r.criadoEm)]]) + '</div>' +
         '<div><h4>Resultado</h4>' + dl([["Itens", n], ["Contados", s.contados], ["Com diferença", s.divergencias], ["Mín/máx revistos", s.minmax], ["Pulados", s.pulados]]) + '</div>' +
         '<div><h4>Ajuste</h4>' + dl([["Situação", stPill(r)], ["Ajustado por", esc(r.ajustadoPor)], ["Ajustado em", dtBR(r.ajustadoEm)]]) + '</div>' +
@@ -2500,12 +2500,13 @@ button[hidden], .btn[hidden] { display: none !important; }
     const ja = new Set(await api({ acao: "listar", tabela: "tbMov", filtro: "contains(FONTE,'" + tag + "')", top: 5000, skip: 0 }).then(j => (j.linhas || []).map(l => +l["CÓDIGO"])));
     const [dia, hora] = serialHoje(new Date());
     const T = dif.filter(x => !ja.has(x.cod)).map(x => () => api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": x.contado > sx(x) ? "ENTRADA" : "SAÍDA", "MOTIVO": "AJUSTE INVENTÁRIO", "CÓDIGO": x.cod, "ITEM": x.nome || "", "QUANTIDADE": +Math.abs(x.contado - sx(x)).toFixed(4), "SOLICITANTE": "", "APLICAÇÃO/TAG": "", "RESPONSÁVEL": r.por || "", "FONTE": "Ajuste inventário " + tag } }));
-    mm.forEach(x => T.push(() => api({ acao: "atualizar", tabela: "tbEstoque", chaveColuna: "CÓDIGO", chaveValor: String(x.cod), item: { "ESTOQUE MÍNIMO": x.mn == null ? "" : x.mn, "ESTOQUE MÁXIMO": x.mx == null ? "" : x.mx } })));
+    L.forEach(x => { const mudou = x.mn !== x.mnAnt || x.mx !== x.mxAnt, item = Object.assign({ "INVENTARIADO": "SIM" }, mudou ? { "ESTOQUE MÍNIMO": x.mn == null ? "" : x.mn, "ESTOQUE MÁXIMO": x.mx == null ? "" : x.mx } : {});
+      T.push(() => api({ acao: "atualizar", tabela: "tbEstoque", chaveColuna: "CÓDIGO", chaveValor: String(x.cod), item }).then(() => { const it = BY.get(x.cod); if (it) { it.inv = true; if (mudou) { it.mn = x.mn; it.mx = x.mx; } it.sit = sitOf(it); } })); });
     await emLotes(T, 5, (k, n) => { $("#axBarTxt").textContent = "Inventário #" + r.num + " · ajustes " + k + " de " + n; });
     const r3 = Object.assign({}, r, { status: "ajustado", ajustadoEm: new Date().toISOString(), ajustadoPor: "Automático · " + (r.por || "—"), itens: (r.itens || []).map(x => Object.assign({}, x, { mnAnt: x.mn, mxAnt: x.mx })) });
     salvarRec(r3, true);
     await emLotes(linhasDeRec(r3).map(l => () => apiInv({ acao: "atualizar", chaveColuna: "CHAVE", chaveValor: l["CHAVE"], item: { "STATUS": l["STATUS"], "AJUSTE LANÇADO": "SIM", "AJUSTADO POR": l["AJUSTADO POR"], "AJUSTADO EM": l["AJUSTADO EM"] } })), 6, (k, n) => { $("#axBarTxt").textContent = "Inventário #" + r.num + " · finalizando " + k + " de " + n; });
-    await emLotes([...new Set(dif.concat(mm).map(x => x.cod))].map(c => () => recarregarItem(c).catch(() => {})), 5);
+    await emLotes([...new Set(L.map(x => x.cod))].map(c => () => recarregarItem(c).catch(() => {})), 5);
     renderAll(); toast("Inventário #" + r.num + " ajustado automaticamente", dif.length + " movimentação(ões) na tbMov · " + mm.length + " mín/máx atualizado(s)");
   }
   function recsDeLinhas(L) {
