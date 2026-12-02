@@ -1264,6 +1264,157 @@
     dialog.qedit { width: 100vw; max-width: 100vw; max-height: 92vh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
   }
 
+  /* ===== Almoxarifado ===== */
+  .ax-chip-demo { display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:600; padding:3px 10px; border-radius:99px; background:var(--warning-soft); color:var(--warning); white-space:nowrap; }
+  .ax-tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .ax-search { position:relative; flex:1 1 260px; min-width:0; }
+  .ax-search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
+  .ax-search input { width:100%; padding-left:38px !important; }
+  .ax-tools select { flex:0 1 240px; min-width:0; }
+  .ax-tools input, .ax-tools select, .ax-dlg input, .ax-dlg select { height:40px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); padding:0 12px; font:inherit; font-size:.92rem; }
+  .ax-tools input:focus, .ax-tools select:focus, .ax-dlg input:focus, .ax-dlg select:focus { outline:2px solid var(--primary); outline-offset:-1px; }
+  .ax-count { font-size:.82rem; color:var(--text-muted); margin:0 2px 10px; }
+  .ax-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .ax-chip { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:99px; padding:6px 12px; font:inherit; font-size:.84rem; cursor:pointer; }
+  .ax-chip b { font-variant-numeric:tabular-nums; }
+  .ax-chip i { width:8px; height:8px; border-radius:50%; background:var(--c, var(--text-muted)); }
+  .ax-chip[aria-pressed="true"] { background:var(--primary); color:var(--primary-fg); border-color:var(--primary); }
+  .ax-list { display:grid; gap:8px; }
+  .ax-list.cols { grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+  .ax-item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 12px; align-items:center; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:11px 14px; font:inherit; color:var(--text); cursor:pointer; box-shadow:var(--shadow); }
+  .ax-item:hover { border-color:var(--border-strong); background:var(--surface-2); }
+  .ax-item:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+  .ax-code { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight:600; font-size:.8rem; background:var(--neutral); color:var(--neutral-text); border-radius:6px; padding:3px 7px; min-width:46px; text-align:center; }
+  .ax-name { font-weight:600; font-size:.92rem; line-height:1.3; overflow-wrap:anywhere; }
+  .ax-sub { font-size:.78rem; color:var(--text-muted); margin-top:2px; overflow-wrap:anywhere; }
+  .ax-qty { text-align:right; white-space:nowrap; }
+  .ax-qty b { font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ax-qty small { font-size:.72rem; color:var(--text-muted); margin-left:3px; }
+  .ax-pill { display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; border-radius:99px; padding:2px 8px; margin-top:4px; white-space:nowrap; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
+  .s-OK { --c:#16a34a; } .s-COMPRAR { --c:#d97706; } .s-ZERADO { --c:#dc2626; } .s-SEM { --c:#71717a; } .s-DEFINIR { --c:#2a78d6; } .s-ACIMA { --c:#8b5cf6; }
+  .ax-day { font-size:.8rem; font-weight:650; color:var(--text-muted); text-transform:capitalize; margin:16px 2px 8px; }
+  .ax-day:first-child { margin-top:0; }
+  .ax-mv { grid-template-columns:40px minmax(0,1fr) auto; }
+  .ax-dir { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:1.2rem; }
+  .ax-dir.S { background:var(--danger-soft); color:var(--danger); } .ax-dir.E { background:var(--success-soft); color:var(--success); }
+  .ax-src { font-size:.68rem; font-weight:650; border-radius:5px; padding:1px 6px; margin-left:4px; background:var(--neutral); color:var(--text-muted); }
+  .ax-src.qr { background:rgba(42,120,214,.12); color:#2a78d6; } .ax-src.wa { background:var(--success-soft); color:var(--success); } .ax-src.inv { background:rgba(139,92,246,.12); color:#8b5cf6; }
+  .ax-empty { text-align:center; color:var(--text-muted); padding:30px 12px; border:1px dashed var(--border-strong); border-radius:var(--radius); font-size:.9rem; }
+  .ax-more { display:flex; margin:12px auto 0; }
+  .ax-h3 { font-size:.95rem; font-weight:650; margin:18px 2px 8px; display:flex; align-items:center; gap:8px; }
+  .ax-h3:first-child { margin-top:0; }
+  .ax-h3 span { color:var(--text-muted); font-weight:500; font-size:.82rem; }
+  .ax-painel { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:16px; margin-top:16px; }
+  .ax-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; min-width:0; }
+  .ax-card-h { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .ax-card-h h3 { margin:0; font-size:.98rem; }
+  .ax-card-h a { font-size:.82rem; color:var(--text-muted); text-decoration:none; }
+  .ax-card-h a:hover { color:var(--text); text-decoration:underline; }
+  .ax-card .ax-item { box-shadow:none; }
+  .kpi.ax-click { cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .kpi.ax-click:hover { border-color:var(--border-strong); }
+  /* ficha do item */
+  .ax-sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:80; }
+  .ax-sheet { position:fixed; top:0; right:0; bottom:0; width:min(460px, 100vw); z-index:81; background:var(--surface); border-left:1px solid var(--border); box-shadow:var(--shadow-lg); overflow:auto; padding:20px; }
+  .ax-sheet-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .ax-sheet h2 { font-size:1.25rem; margin:8px 0 2px; line-height:1.25; }
+  .ax-big { display:flex; align-items:flex-end; gap:14px; margin:16px 0 12px; flex-wrap:wrap; }
+  .ax-big b { font-size:2.6rem; line-height:.9; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ax-big span.u { color:var(--text-muted); font-size:.9rem; margin-left:4px; }
+  .ax-kv { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:14px; }
+  .ax-kv div { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; min-width:0; }
+  .ax-kv span { display:block; font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .ax-kv b { font-size:1rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .ax-hist { list-style:none; margin:0; padding:0; }
+  .ax-hist li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.84rem; align-items:center; }
+  .ax-hist li:last-child { border-bottom:0; }
+  .ax-hint { font-size:.8rem; color:var(--text-muted); margin:8px 2px 14px; }
+  .ax-hint.neg { color:var(--danger); font-weight:600; }
+  .ax-full { width:100%; justify-content:center; }
+  /* diálogos */
+  dialog.ax-dlg { border:1px solid var(--border); border-radius:16px; padding:0; width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); }
+  dialog.ax-dlg.wide { width:min(940px, calc(100vw - 24px)); }
+  dialog.ax-dlg.ask { width:min(440px, calc(100vw - 24px)); }
+  dialog.ax-dlg::backdrop { background:rgba(0,0,0,.45); }
+  .ax-dlg .in { padding:18px 20px 20px; overflow:auto; max-height:calc(100dvh - 26px); }
+  .ax-dlg-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
+  .ax-dlg-top h3 { margin:0; font-size:1.08rem; }
+  .ax-dlg-top .r { display:flex; gap:8px; align-items:center; }
+  .ax-form { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin:14px 0 16px; }
+  .ax-form label { display:grid; gap:6px; font-size:.8rem; font-weight:600; min-width:0; }
+  .ax-form label.full { grid-column:1 / -1; }
+  .ax-form input, .ax-form select { width:100%; }
+  .ax-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  .ax-actions.ax-3 { display:grid; grid-template-columns:1fr 1fr 1.4fr; }
+  .ax-actions.ax-2 { display:grid; grid-template-columns:1fr 1.4fr; }
+  .ax-actions .btn { justify-content:center; }
+  .ax-prog { height:8px; border-radius:9px; background:var(--neutral); overflow:hidden; margin:12px 0 4px; }
+  .ax-prog span { display:block; height:100%; background:var(--primary); transition:width .2s; }
+  .ax-cnt { margin:14px 0 10px; }
+  .ax-cnt h2 { font-size:1.3rem; margin:6px 0 2px; line-height:1.2; }
+  .ax-step { display:grid; grid-template-columns:60px minmax(0,1fr) 60px; gap:8px; }
+  .ax-step button { height:60px; border-radius:12px; border:1px solid var(--border); background:var(--neutral); color:var(--text); font-size:1.6rem; font-weight:700; cursor:pointer; }
+  .ax-step input { height:60px !important; border:2px solid var(--primary) !important; border-radius:12px !important; text-align:center; font-size:1.8rem !important; font-weight:700; min-width:0; width:100%; }
+  .ax-diff { min-height:22px; margin:8px 2px; font-size:.88rem; font-weight:600; color:var(--text-muted); }
+  .pos { color:var(--success) !important; } .neg { color:var(--danger) !important; }
+  .ax-mm { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 16px; }
+  .ax-mm label, .ax-por { display:grid; gap:5px; font-size:.75rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .ax-por { margin:14px 0 4px; }
+  .ax-mm input, .ax-por input { width:100%; text-transform:none; letter-spacing:0; }
+  .ax-stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin:12px 0 8px; }
+  .ax-stats div { border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; }
+  .ax-stats b { display:block; font-size:1.3rem; font-variant-numeric:tabular-nums; }
+  .ax-stats span { font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .ax-twrap { border:1px solid var(--border); border-radius:var(--radius-sm); overflow:auto; }
+  .ax-table { width:100%; border-collapse:collapse; font-size:.84rem; min-width:620px; }
+  .ax-table th { position:sticky; top:0; background:var(--surface-2); text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .ax-table td { padding:7px 10px; border-bottom:1px solid var(--border); }
+  .ax-table tr:last-child td { border-bottom:0; }
+  .ax-table .n { text-align:right; font-variant-numeric:tabular-nums; }
+  .ax-table tr.go { cursor:pointer; } .ax-table tr.go:hover td { background:var(--hover); }
+  .ax-chg { color:#2a78d6; font-weight:600; white-space:nowrap; }
+  .ax-meta { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:10px 0 12px; }
+  .ax-meta div { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; min-width:0; }
+  .ax-meta span { display:block; font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .ax-meta b { font-size:.88rem; overflow-wrap:anywhere; }
+  /* inventário */
+  .ax-planbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 2px 10px; }
+  .ax-planbar label { display:flex; align-items:center; gap:8px; font-size:.88rem; cursor:pointer; }
+  .ax-planbar .sp { flex:1; }
+  .ax-pick { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:4px 12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 14px; cursor:pointer; }
+  .ax-pick:has(input:checked) { border-color:var(--primary); background:var(--primary-soft); }
+  .ax-pick input, .ax-planbar input { width:18px; height:18px; accent-color:var(--primary); }
+  .ax-draft { display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--warning); background:var(--warning-soft); border-radius:var(--radius); padding:12px 14px; margin-bottom:16px; }
+  .ax-draft > div { flex:1; min-width:0; }
+  .ax-hcard { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:start; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; font:inherit; color:var(--text); cursor:pointer; box-shadow:var(--shadow); }
+  .ax-hcard:hover { border-color:var(--border-strong); }
+  .ax-hcard.done { border-left:4px solid var(--success); }
+  .ax-hnum { font-family:ui-monospace, Consolas, monospace; font-weight:600; background:var(--neutral); border-radius:8px; padding:6px 9px; min-width:46px; text-align:center; }
+  .ax-hmain { min-width:0; display:grid; gap:4px; }
+  .ax-htop { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+  .ax-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; }
+  .ax-tags span { font-size:.72rem; border:1px solid var(--border); border-radius:99px; padding:1px 8px; color:var(--text-muted); }
+  .ax-tags span.w { color:var(--warning); background:var(--warning-soft); border-color:transparent; }
+  .ax-st { display:inline-flex; align-items:center; gap:5px; font-size:.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; border-radius:99px; padding:3px 10px; white-space:nowrap; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
+  .ax-steps { display:flex; margin-top:6px; font-size:.74rem; color:var(--text-muted); max-width:560px; }
+  .ax-steps span { display:flex; align-items:center; gap:5px; flex:1; }
+  .ax-steps span:last-child { flex:none; }
+  .ax-steps span:not(:last-child)::after { content:""; flex:1; height:2px; background:var(--border); margin:0 8px; min-width:10px; }
+  .ax-steps span.on:not(:last-child)::after { background:var(--success); }
+  .ax-steps i { width:16px; height:16px; border-radius:50%; border:2px solid var(--border-strong); flex:none; }
+  .ax-steps span.on { color:var(--text); } .ax-steps span.on i { background:var(--success); border-color:var(--success); }
+  @media (max-width: 700px) {
+    .ax-sheet { top:auto; width:100vw; max-height:88dvh; border-left:0; border-top:1px solid var(--border); border-radius:16px 16px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+    dialog.ax-dlg, dialog.ax-dlg.wide { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; border:0; }
+    dialog.ax-dlg.ask { width:calc(100vw - 24px); height:auto; margin:auto; border-radius:16px; border:1px solid var(--border); }
+    .ax-dlg .in { max-height:100dvh; padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .ax-form { grid-template-columns:1fr; }
+    .ax-kv, .ax-stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .ax-tools select { flex:1 1 100%; }
+    .ax-actions.ax-3 { grid-template-columns:1fr 1fr; } .ax-actions.ax-3 .btn-primary { grid-column:1 / -1; }
+  }
+  .ax-planbar[hidden], .ax-sheet[hidden], .ax-sheet-bg[hidden] { display:none !important; }
+  .ax-sheet-bg { z-index:1200; } .ax-sheet { z-index:1201; }
 </style>
 </head>
 <body>
@@ -1287,22 +1438,22 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       <span class="sb-text">Painel</span>
     </a>
+    <a class="sb-link" href="#baixas" data-view="baixas" title="Baixas">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M7 12h11M7 17h7"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg>
+      <span class="sb-text">Baixas</span>
+    </a>
     <a class="sb-link" href="#estoque" data-view="estoque" title="Estoque">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
       <span class="sb-text">Estoque</span>
     </a>
-    <a class="sb-link" href="#entradas" data-view="entradas" title="Entradas">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-      <span class="sb-text">Entradas</span>
+    <a class="sb-link" href="#comprar" data-view="comprar" title="Comprar">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+      <span class="sb-text">Comprar</span>
     </a>
-    <a class="sb-link" href="#saidas" data-view="saidas" title="Saídas">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>
-      <span class="sb-text">Saídas</span>
-    </a>
-    <div class="sb-section">Configuração</div>
-    <a class="sb-link" href="#cadastros" data-view="cadastros" title="Cadastros">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
-      <span class="sb-text">Cadastros</span>
+    <div class="sb-section">Controle</div>
+    <a class="sb-link" href="#inventario" data-view="inventario" title="Inventário">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg>
+      <span class="sb-text">Inventário</span>
     </a>
     <div class="sb-section">Atalhos</div>
     <a class="sb-link" href="main.html" title="Portal">
@@ -1336,10 +1487,10 @@
   <nav class="bnav" aria-label="Navegação">
     <span class="bn-ind" aria-hidden="true"></span>
     <a class="bn-link" href="#painel" data-view="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Painel</span></a>
+    <a class="bn-link" href="#baixas" data-view="baixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M7 12h11M7 17h7"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg><span>Baixas</span></a>
     <a class="bn-link" href="#estoque" data-view="estoque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Estoque</span></a>
-    <a class="bn-link" href="#entradas" data-view="entradas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Entradas</span></a>
-    <a class="bn-link" href="#saidas" data-view="saidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg><span>Saídas</span></a>
-    <a class="bn-link" href="#cadastros" data-view="cadastros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Cadastros</span></a>
+    <a class="bn-link" href="#comprar" data-view="comprar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Comprar</span></a>
+    <a class="bn-link" href="#inventario" data-view="inventario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg><span>Inventário</span></a>
   </nav>
 
   <!-- ===== Tela: Painel ===== -->
@@ -1348,22 +1499,39 @@
       <header class="view-head">
         <div>
           <h1>Painel do Almoxarifado</h1>
-          <p>Resumo do estoque e das movimentações</p>
+          <p>Resumo do estoque e das últimas movimentações <span class="ax-chip-demo" title="Ainda sem ligação com a planilha">Dados de exemplo</span></p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary" data-novo-mov><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova movimentação</button>
         </div>
       </header>
-      <div class="kpis">
-        <div class="kpi"><div class="kpi-label"><span class="kpi-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>Itens cadastrados</div><div class="kpi-value">—</div><div class="kpi-sub">aguardando dados</div></div>
-        <div class="kpi"><div class="kpi-label"><span class="kpi-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>Entradas no mês</div><div class="kpi-value">—</div><div class="kpi-sub">aguardando dados</div></div>
-        <div class="kpi"><div class="kpi-label"><span class="kpi-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg></span>Saídas no mês</div><div class="kpi-value">—</div><div class="kpi-sub">aguardando dados</div></div>
-        <div class="kpi"><div class="kpi-label"><span class="kpi-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Abaixo do mínimo</div><div class="kpi-value">—</div><div class="kpi-sub">aguardando dados</div></div>
+      <div class="kpis" id="pKpis"></div>
+      <div class="ax-painel">
+        <section class="ax-card"><div class="ax-card-h"><h3>Últimas movimentações</h3><a href="#baixas">Ver todas</a></div><div class="ax-list" id="pMov"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Para comprar</h3><a href="#comprar">Ver lista</a></div><div class="ax-list" id="pBuy"></div></section>
       </div>
-      <section class="grid-card">
-        <div class="grid-empty">
-          <div class="ge-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div>
-          <h4>Em construção</h4>
-          <p class="muted">Esta área do almoxarifado será montada nas próximas etapas.</p>
+    </div>
+  </section>
+
+  <!-- ===== Tela: Baixas ===== -->
+  <section class="view" id="view-baixas" hidden>
+    <div class="container wide">
+      <header class="view-head">
+        <div>
+          <h1>Baixas e entradas</h1>
+          <p>Lançamentos do almoxarifado (QR code, WhatsApp e inventário)</p>
         </div>
-      </section>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary" data-novo-mov><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova movimentação</button>
+        </div>
+      </header>
+      <div class="ax-chips" id="srcChips" role="group" aria-label="Filtrar origem"></div>
+      <div class="ax-tools">
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qMov" type="search" placeholder="Buscar item, pessoa ou TAG" autocomplete="off" aria-label="Buscar nas movimentações"></label>
+      </div>
+      <p class="ax-count" id="cMov"></p>
+      <div id="movList"></div>
+      <button type="button" class="btn btn-neutral ax-more" id="moreMov" hidden>Mostrar mais</button>
     </div>
   </section>
 
@@ -1372,133 +1540,586 @@
     <div class="container wide">
       <header class="view-head">
         <div>
-          <h1>Itens em estoque</h1>
-          <p>Itens cadastrados, saldo e localização</p>
+          <h1>Estoque</h1>
+          <p>Saldo, mínimo, máximo e situação de cada item</p>
         </div>
       </header>
-      <section class="grid-card">
-        <div class="grid-empty">
-          <div class="ge-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
-          <h4>Em construção</h4>
-          <p class="muted">Esta área do almoxarifado será montada nas próximas etapas.</p>
-        </div>
-      </section>
+      <div class="ax-chips" id="sitChips" role="group" aria-label="Filtrar situação"></div>
+      <div class="ax-tools">
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qEst" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"></label>
+        <select id="cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      </div>
+      <p class="ax-count" id="cEst"></p>
+      <div class="ax-list cols" id="estList"></div>
+      <button type="button" class="btn btn-neutral ax-more" id="moreEst" hidden>Mostrar mais</button>
     </div>
   </section>
 
-  <!-- ===== Tela: Entradas ===== -->
-  <section class="view" id="view-entradas" hidden>
+  <!-- ===== Tela: Comprar ===== -->
+  <section class="view" id="view-comprar" hidden>
     <div class="container wide">
       <header class="view-head">
         <div>
-          <h1>Entradas</h1>
-          <p>Recebimento de materiais (notas e devoluções)</p>
+          <h1>Comprar</h1>
+          <p>Itens no mínimo ou zerados. A quantidade sugerida completa até o estoque máximo.</p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-neutral" id="copiarCompra"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copiar lista</button>
         </div>
       </header>
-      <section class="grid-card">
-        <div class="grid-empty">
-          <div class="ge-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
-          <h4>Em construção</h4>
-          <p class="muted">Esta área do almoxarifado será montada nas próximas etapas.</p>
-        </div>
-      </section>
+      <div id="buyList"></div>
     </div>
   </section>
 
-  <!-- ===== Tela: Saídas ===== -->
-  <section class="view" id="view-saidas" hidden>
+  <!-- ===== Tela: Inventário ===== -->
+  <section class="view" id="view-inventario" hidden>
     <div class="container wide">
       <header class="view-head">
         <div>
-          <h1>Saídas e requisições</h1>
-          <p>Materiais entregues para setores e centros de custo</p>
+          <h1>Inventário</h1>
+          <p>Monte pelo nome ou pela categoria, conte item a item e confirme</p>
         </div>
       </header>
-      <section class="grid-card">
-        <div class="grid-empty">
-          <div class="ge-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg></div>
-          <h4>Em construção</h4>
-          <p class="muted">Esta área do almoxarifado será montada nas próximas etapas.</p>
-        </div>
-      </section>
-    </div>
-  </section>
-
-  <!-- ===== Tela: Cadastros ===== -->
-  <section class="view" id="view-cadastros" hidden>
-    <div class="container wide">
-      <header class="view-head">
-        <div>
-          <h1>Cadastros</h1>
-          <p>Listas usadas nas telas do almoxarifado</p>
-        </div>
-      </header>
-      <section class="grid-card">
-        <div class="grid-empty">
-          <div class="ge-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
-          <h4>Em construção</h4>
-          <p class="muted">Esta área do almoxarifado será montada nas próximas etapas.</p>
-        </div>
-      </section>
+      <div id="invDraftBox"></div>
+      <h3 class="ax-h3">Planejar novo inventário</h3>
+      <div class="ax-tools">
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qInv" type="search" placeholder="Nome do item (ex.: correia)" autocomplete="off" aria-label="Buscar itens para o inventário"></label>
+        <select id="invCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      </div>
+      <div class="ax-planbar" id="invPlanBar" hidden>
+        <label><input type="checkbox" id="invAll"> Selecionar todos</label>
+        <span class="ax-sub" id="invPlanN"></span>
+        <span class="sp"></span>
+        <button type="button" class="btn btn-neutral" id="invSave">Salvar planejamento</button>
+        <button type="button" class="btn btn-primary" id="invStart">Contar agora</button>
+      </div>
+      <div id="invPlan"></div>
+      <h3 class="ax-h3">Histórico de inventários</h3>
+      <div id="invHist"></div>
     </div>
   </section>
 
 </div>
 </div>
 
+<!-- Ficha do item -->
+<div class="ax-sheet-bg" id="shBg" hidden></div>
+<aside class="ax-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="ax-sheet-top"><span></span><button type="button" class="sb-icon-btn" id="shClose" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div id="shBody"></div>
+</aside>
+
+<!-- Nova movimentação -->
+<dialog class="ax-dlg" id="movDlg" aria-labelledby="mvTitle">
+  <form class="in" id="mvForm" novalidate>
+    <div class="ax-dlg-top"><div><h3 id="mvTitle">Nova movimentação</h3><span class="ax-sub">Por enquanto fica só nesta tela (sem planilha)</span></div><button type="button" class="sb-icon-btn" id="mvX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="ax-form">
+      <label>Tipo<select id="mvTipo"><option value="S">Saída (baixa)</option><option value="E">Entrada</option></select></label>
+      <label>Motivo<select id="mvMot"><option value="">Padrão</option><option>CONSUMO</option><option>COMPRA</option><option>DEVOLUÇÃO</option><option>AJUSTE</option><option>EMPRÉSTIMO</option></select></label>
+      <label class="full">Item <input id="mvItem" list="mvItens" autocomplete="off" placeholder="Código ou nome do item"><span class="ax-sub" id="mvInfo" style="font-weight:400"></span></label>
+      <datalist id="mvItens"></datalist>
+      <label>Quantidade<input id="mvQtd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>Solicitante<input id="mvSol" type="text" autocomplete="name" placeholder="Nome"></label>
+      <label class="full">Aplicação / TAG<input id="mvTag" type="text" autocomplete="off" placeholder="Ex.: SERRA FITA 02"></label>
+    </div>
+    <p class="ax-hint neg" id="mvErro" style="min-height:1em"></p>
+    <div class="ax-actions"><button type="button" class="btn btn-neutral" id="mvCancel">Cancelar</button><button type="submit" class="btn btn-primary">Registrar</button></div>
+  </form>
+</dialog>
+
+<dialog class="ax-dlg" id="invDlg" aria-label="Inventário"><div class="in" id="invDlgBody"></div></dialog>
+<dialog class="ax-dlg ask" id="askDlg" aria-label="Confirmação"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-icon" id="toastIcon"></span>
+  <div class="toast-text">
+    <strong class="toast-title" id="toastTitle"></strong>
+    <span class="toast-msg" id="toastMsg"></span>
+  </div>
+  <button type="button" class="toast-close" id="toastClose" aria-label="Fechar aviso">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
 <script>
 (function () {
   "use strict";
-  // ===== Almoxarifado · estrutura (mesmo layout da Gestão de Compras) =====
+  // ===== Almoxarifado · telas (por enquanto com dados de exemplo, sem ligação com a planilha) =====
   const root = document.documentElement;
-  const VIEWS = { painel: 'Painel', estoque: 'Estoque', entradas: 'Entradas', saidas: 'Saídas', cadastros: 'Cadastros' };
-  const salvar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fmtN = n => n == null || n === "" || Number.isNaN(n) ? "—" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+  const r3 = n => Math.round(n * 1000) / 1000;
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const pad = n => String(n).padStart(2, "0");
+  const fData = ms => { const d = new Date(ms); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear(); };
+  const fHora = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  const dtBR = x => { const d = new Date(x); return isNaN(d) ? "—" : fData(d) + " " + fHora(d); };
+  const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const fDia = ms => DIAS[new Date(ms).getDay()] + ", " + fData(ms);
+  const VIEWS = { painel: "Painel", baixas: "Baixas e entradas", estoque: "Estoque", comprar: "Comprar", inventario: "Inventário" };
 
-  // Tema (mesma preferência da página de Compras: chave "tema")
+  // ---------- Dados de exemplo (serão trocados pela leitura da planilha via Power Automate) ----------
+  const DADOS = {"itens":[[101,"CORREIA B 58","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,3,6,0.6],[102,"CORREIA C 165","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,6,12,1.2],[103,"MANCAL F 210","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,2,4,1],[104,"MANCAL P 207","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,1,2,0.2],[105,"DISCO DE CORTE 7\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,11,21,13.2],[106,"DISCO DE FLAP 4\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,7,13,6.2],[107,"ELETRODO 7018 X 3,25MM","KG","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B2",1,52,103,56.6],[108,"CONTATOR CWB 18A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,1,2,0.4],[109,"FITA ISOLANTE 3M CLASSE A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,2,4,2.4],[110,"LAMPADA LED 50W","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C2",1,2,4,2.2],[111,"BOTINA COMPOSITE 41","PAR","EPI","PRAT. D1",1,2,4,null],[112,"LUVA DE VAQUETA 10","PAR","EPI","PRAT. D1",1,2,4,null],[113,"MÁSCARA PFF2","UNI","EPI","PRAT. D2",1,2,4,null],[114,"PROTETOR AURICULAR TIPO PLUG","UNI","EPI","PRAT. D2",0,2,4,null],[115,"CAFÉ 500G","PCT","REFEITÓRIO","DEPÓSITO",1,11,33,27.4],[116,"COPO DESCARTÁVEL 140ML","PCT","REFEITÓRIO","DEPÓSITO",1,15,44,36.6],[117,"PAPEL HIGIENICO ROLO 300MTS","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,39,117,104.2],[118,"DESINFETANTE 5L","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,3,7,6.4],[119,"PAPEL A4","RESMA","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,6,12,7.8],[120,"CANETA ESFEROGRÁFICA AZUL","UNI","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,null,null,null],[121,"FITA PET DE ARQUEAR 19MM","UNI","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,39.2],[122,"PREGO ROLO ESPIRAL 2,5 X 55MM","PCT","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,37.4],[123,"ÓLEO 2 TEMPOS MINERAL","UNID","LUBRIFICANTES","PRAT. E1",1,2,4,2.2],[124,"FILTRO COMBUSTIVEL RC 818","UNI","FILTROS","PRAT. E2",0,1,2,0.2]],"mov":[[1791896400000,"E","INVENTÁRIO",101,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",102,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",103,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",104,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",105,30,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",106,12,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",107,120,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",108,1,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",109,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",110,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",111,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",112,4,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",113,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",115,60,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",116,70,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",117,200,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",118,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",119,20,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",120,15,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",121,50,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",122,40,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",123,6,"Almoxarifado","","inv"],[1796041140000,"S","CONSUMO",101,2,"João Silva","SERRA FITA 02","wa"],[1795802520000,"S","CONSUMO",101,1,"Ana Rocha","PICADOR","qr"],[1795697760000,"S","CONSUMO",102,1,"Marcos Lima","SERRA FITA 02","wa"],[1796233560000,"S","CONSUMO",102,1,"Lucas Mendes","EMPILHADEIRA 1","wa"],[1795438620000,"S","CONSUMO",103,1,"Marcos Lima","SERRA FITA 02","wa"],[1795870260000,"S","CONSUMO",103,1,"Ana Rocha","SERRA FITA 02","wa"],[1795539240000,"S","CONSUMO",104,2,"Ana Rocha","ESTUFA 3","wa"],[1795800300000,"S","CONSUMO",105,1,"Lucas Mendes","SERRA FITA 02","wa"],[1795447740000,"S","CONSUMO",105,1,"Lucas Mendes","ESTUFA 3","qr"],[1795606620000,"S","CONSUMO",105,2,"Carlos Souza","PICADOR","qr"],[1795190100000,"S","CONSUMO",105,10,"Ana Rocha","CALDEIRA","wa"],[1795779720000,"S","CONSUMO",105,3,"Ana Rocha","SERRA FITA 02","qr"],[1795709520000,"S","CONSUMO",105,5,"Carlos Souza","PICADOR","qr"],[1796231520000,"S","CONSUMO",106,3,"Ana Rocha","ESTUFA 3","qr"],[1795267320000,"S","CONSUMO",106,2,"Pedro Alves","ESTUFA 3","qr"],[1796135400000,"S","CONSUMO",106,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795270740000,"S","CONSUMO",106,1,"Ana Rocha","EMPILHADEIRA 1","qr"],[1795262640000,"S","CONSUMO",106,2,"Lucas Mendes","CALDEIRA","qr"],[1795796460000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","qr"],[1795186320000,"S","CONSUMO",107,1,"Lucas Mendes","PICADOR","qr"],[1795629000000,"S","CONSUMO",107,3,"Pedro Alves","REFEITÓRIO","wa"],[1796040300000,"S","CONSUMO",107,2,"Ana Rocha","CALDEIRA","wa"],[1795783560000,"S","CONSUMO",107,3,"Marcos Lima","SERRA FITA 02","qr"],[1795968000000,"S","CONSUMO",107,1,"Pedro Alves","","wa"],[1795878000000,"S","CONSUMO",107,1,"Marcos Lima","REFEITÓRIO","wa"],[1795441920000,"S","CONSUMO",107,2,"Lucas Mendes","","wa"],[1795372260000,"S","CONSUMO",107,5,"Lucas Mendes","","wa"],[1795696500000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","wa"],[1796226960000,"S","CONSUMO",107,3,"Marcos Lima","REFEITÓRIO","qr"],[1795805640000,"S","CONSUMO",107,1,"João Silva","ESTUFA 3","qr"],[1796131260000,"S","CONSUMO",107,5,"João Silva","SERRA FITA 02","qr"],[1795710000000,"S","CONSUMO",107,5,"Carlos Souza","CALDEIRA","wa"],[1795629180000,"S","CONSUMO",107,2,"Pedro Alves","REFEITÓRIO","qr"],[1795888260000,"S","CONSUMO",107,3,"João Silva","EMPILHADEIRA 1","qr"],[1795864020000,"S","CONSUMO",107,10,"Lucas Mendes","PICADOR","wa"],[1795960260000,"S","CONSUMO",107,1,"Lucas Mendes","ESTUFA 3","qr"],[1795886160000,"S","CONSUMO",107,5,"Carlos Souza","ESTUFA 3","qr"],[1795793160000,"S","CONSUMO",107,1,"Ana Rocha","","wa"],[1795360860000,"S","CONSUMO",107,2,"Marcos Lima","","qr"],[1795276080000,"S","CONSUMO",107,3,"Ana Rocha","REFEITÓRIO","qr"],[1796235000000,"S","CONSUMO",107,10,"Carlos Souza","REFEITÓRIO","qr"],[1795267920000,"S","CONSUMO",108,1,"Lucas Mendes","CALDEIRA","qr"],[1795974360000,"S","CONSUMO",109,1,"Pedro Alves","PICADOR","qr"],[1795631400000,"S","CONSUMO",109,1,"Lucas Mendes","CALDEIRA","wa"],[1795366920000,"S","CONSUMO",110,1,"Pedro Alves","","wa"],[1795624380000,"S","CONSUMO",111,1,"Lucas Mendes","CALDEIRA","qr"],[1795692900000,"S","CONSUMO",111,4,"Lucas Mendes","SERRA FITA 02","wa"],[1796057940000,"S","CONSUMO",112,1,"Marcos Lima","ESTUFA 3","qr"],[1796037480000,"S","CONSUMO",112,1,"Carlos Souza","PICADOR","wa"],[1796065200000,"S","CONSUMO",113,4,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795278780000,"S","CONSUMO",115,5,"Marcos Lima","","qr"],[1795880520000,"S","CONSUMO",115,1,"Ana Rocha","PICADOR","wa"],[1795867620000,"S","CONSUMO",115,2,"Marcos Lima","SERRA FITA 02","wa"],[1795608480000,"S","CONSUMO",115,2,"Ana Rocha","PICADOR","wa"],[1795543500000,"S","CONSUMO",115,1,"Pedro Alves","","qr"],[1796230140000,"S","CONSUMO",115,5,"Marcos Lima","REFEITÓRIO","wa"],[1796150400000,"S","CONSUMO",115,10,"Lucas Mendes","ESTUFA 3","wa"],[1795626240000,"S","CONSUMO",115,5,"Ana Rocha","SERRA FITA 02","qr"],[1795889460000,"S","CONSUMO",115,1,"João Silva","ESTUFA 3","qr"],[1796232720000,"S","CONSUMO",115,5,"Carlos Souza","ESTUFA 3","wa"],[1795533360000,"S","CONSUMO",115,3,"Carlos Souza","REFEITÓRIO","wa"],[1795174080000,"S","CONSUMO",116,5,"Marcos Lima","EMPILHADEIRA 1","wa"],[1795532820000,"S","CONSUMO",116,2,"Pedro Alves","PICADOR","qr"],[1795693200000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796138280000,"S","CONSUMO",116,3,"Carlos Souza","","qr"],[1795269060000,"S","CONSUMO",116,1,"Carlos Souza","PICADOR","qr"],[1795282500000,"S","CONSUMO",116,1,"Pedro Alves","PICADOR","wa"],[1796041680000,"S","CONSUMO",116,1,"Pedro Alves","CALDEIRA","qr"],[1795787700000,"S","CONSUMO",116,1,"Lucas Mendes","CALDEIRA","qr"],[1795519920000,"S","CONSUMO",116,2,"Lucas Mendes","SERRA FITA 02","qr"],[1795530480000,"S","CONSUMO",116,2,"João Silva","SERRA FITA 02","qr"],[1796136180000,"S","CONSUMO",116,1,"João Silva","","qr"],[1795190880000,"S","CONSUMO",116,2,"Pedro Alves","","wa"],[1795710360000,"S","CONSUMO",116,2,"Ana Rocha","ESTUFA 3","qr"],[1795801380000,"S","CONSUMO",116,10,"João Silva","","wa"],[1795714980000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796140560000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796217900000,"S","CONSUMO",116,3,"Pedro Alves","CALDEIRA","wa"],[1796226780000,"S","CONSUMO",116,1,"Marcos Lima","CALDEIRA","qr"],[1795962000000,"S","CONSUMO",116,1,"Carlos Souza","ESTUFA 3","qr"],[1795624980000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796237940000,"S","CONSUMO",116,2,"Lucas Mendes","ESTUFA 3","wa"],[1795520700000,"S","CONSUMO",116,1,"Pedro Alves","SERRA FITA 02","wa"],[1795692360000,"S","CONSUMO",116,10,"Pedro Alves","ESTUFA 3","qr"],[1795966740000,"S","CONSUMO",116,1,"Marcos Lima","","wa"],[1795365300000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1796135580000,"S","CONSUMO",117,1,"Marcos Lima","SERRA FITA 02","qr"],[1795702920000,"S","CONSUMO",117,10,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795625400000,"S","CONSUMO",117,1,"Carlos Souza","REFEITÓRIO","qr"],[1795785900000,"S","CONSUMO",117,2,"Carlos Souza","PICADOR","qr"],[1795960140000,"S","CONSUMO",117,2,"João Silva","CALDEIRA","qr"],[1795616880000,"S","CONSUMO",117,1,"Lucas Mendes","PICADOR","qr"],[1795200900000,"S","CONSUMO",117,5,"Carlos Souza","","qr"],[1795718100000,"S","CONSUMO",117,1,"João Silva","CALDEIRA","qr"],[1795972980000,"S","CONSUMO",117,10,"Ana Rocha","","qr"],[1795263120000,"S","CONSUMO",117,10,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795885080000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","wa"],[1795276920000,"S","CONSUMO",117,3,"Ana Rocha","","wa"],[1795198080000,"S","CONSUMO",117,5,"Lucas Mendes","ESTUFA 3","wa"],[1795276500000,"S","CONSUMO",117,10,"João Silva","SERRA FITA 02","qr"],[1795800960000,"S","CONSUMO",117,10,"Pedro Alves","ESTUFA 3","qr"],[1796225340000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1795281480000,"S","CONSUMO",117,1,"Ana Rocha","SERRA FITA 02","wa"],[1795615740000,"S","CONSUMO",117,10,"João Silva","","qr"],[1795275960000,"S","CONSUMO",117,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795714200000,"S","CONSUMO",117,3,"Lucas Mendes","CALDEIRA","qr"],[1795362960000,"S","CONSUMO",117,5,"Ana Rocha","PICADOR","qr"],[1795357260000,"S","CONSUMO",117,2,"Ana Rocha","PICADOR","qr"],[1796211780000,"S","CONSUMO",117,3,"Lucas Mendes","SERRA FITA 02","wa"],[1795347720000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","qr"],[1795605060000,"S","CONSUMO",117,3,"João Silva","ESTUFA 3","qr"],[1796126340000,"S","CONSUMO",117,2,"Carlos Souza","REFEITÓRIO","qr"],[1795617360000,"S","CONSUMO",117,5,"Marcos Lima","PICADOR","qr"],[1796141580000,"S","CONSUMO",117,5,"Ana Rocha","CALDEIRA","qr"],[1795442640000,"S","CONSUMO",117,1,"João Silva","EMPILHADEIRA 1","qr"],[1795606500000,"S","CONSUMO",117,1,"João Silva","PICADOR","qr"],[1795347300000,"S","CONSUMO",117,3,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795783200000,"S","CONSUMO",117,2,"João Silva","","qr"],[1795784820000,"S","CONSUMO",118,1,"Pedro Alves","SERRA FITA 02","qr"],[1796222640000,"S","CONSUMO",118,1,"Carlos Souza","SERRA FITA 02","qr"],[1795455420000,"S","CONSUMO",119,3,"Pedro Alves","","qr"],[1795888620000,"S","CONSUMO",119,1,"Lucas Mendes","CALDEIRA","wa"],[1795962780000,"S","CONSUMO",119,1,"Ana Rocha","CALDEIRA","qr"],[1795176240000,"S","CONSUMO",119,2,"João Silva","","wa"],[1795533240000,"S","CONSUMO",119,3,"João Silva","SERRA FITA 02","wa"],[1795623540000,"S","CONSUMO",119,3,"Carlos Souza","REFEITÓRIO","qr"],[1796056200000,"S","CONSUMO",119,2,"Pedro Alves","CALDEIRA","qr"],[1795876500000,"S","CONSUMO",120,2,"Lucas Mendes","PICADOR","qr"],[1795524780000,"S","CONSUMO",120,1,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795951500000,"S","CONSUMO",121,1,"Marcos Lima","REFEITÓRIO","qr"],[1795710300000,"S","CONSUMO",121,3,"Marcos Lima","PICADOR","qr"],[1795801200000,"S","CONSUMO",121,1,"Marcos Lima","CALDEIRA","qr"],[1795975980000,"S","CONSUMO",121,5,"Pedro Alves","REFEITÓRIO","qr"],[1795534560000,"S","CONSUMO",121,10,"Carlos Souza","CALDEIRA","qr"],[1795873920000,"S","CONSUMO",121,3,"Lucas Mendes","ESTUFA 3","wa"],[1795190100000,"S","CONSUMO",121,2,"Carlos Souza","PICADOR","qr"],[1795347180000,"S","CONSUMO",122,3,"Carlos Souza","","qr"],[1796213700000,"S","CONSUMO",122,1,"Pedro Alves","ESTUFA 3","qr"],[1796126460000,"S","CONSUMO",122,1,"Ana Rocha","","qr"],[1795974360000,"S","CONSUMO",122,3,"Marcos Lima","PICADOR","wa"],[1796126100000,"S","CONSUMO",122,4,"Ana Rocha","","qr"],[1795193160000,"S","CONSUMO",123,1,"Ana Rocha","SERRA FITA 02","wa"],[1795882800000,"S","CONSUMO",123,3,"Carlos Souza","ESTUFA 3","wa"],[1796054400000,"E","COMPRA",107,20,"Compras","","wa"],[1796133600000,"E","COMPRA",116,10,"Compras","","wa"]]};
+  const sitOf = i => !i.inv ? "SEM INVENTÁRIO" : i.saldo <= 0 ? "ZERADO" : i.mn == null ? "DEFINIR MÍN/MÁX" : i.saldo <= i.mn ? "COMPRAR" : (i.mx != null && i.saldo > i.mx) ? "ACIMA DO MÁXIMO" : "OK";
+  const sitCls = s => "s-" + s.split(/[ /]/)[0];
+  const IT = DADOS.itens.map(([cod, nome, un, cat, loc, inv, mn, mx, cm]) => ({ cod, nome, un, cat, loc, inv, mn, mx, cm, key: norm(cod + " " + nome) }));
+  const BY = new Map(IT.map(i => [i.cod, i]));
+  let MOVS = DADOS.mov.map(([t, d, mot, cod, q, sol, tag, src]) => ({ t, d, mot, cod, q, sol, tag, src }));
+  let MV = [];
+  function recalcular() {
+    const ent = new Map(), sai = new Map(), ult = new Map();
+    MOVS.forEach(m => { if (m.d === "E") ent.set(m.cod, (ent.get(m.cod) || 0) + m.q); else { sai.set(m.cod, (sai.get(m.cod) || 0) + m.q); if (m.t > (ult.get(m.cod) || 0)) ult.set(m.cod, m.t); } });
+    IT.forEach(i => { i.ent = r3(ent.get(i.cod) || 0); i.sai = r3(sai.get(i.cod) || 0); i.ult = ult.get(i.cod) || null; i.saldo = r3(i.ent - i.sai); i.sit = sitOf(i); });
+    MV = MOVS.map(m => { const it = BY.get(m.cod); return Object.assign({}, m, { nome: it ? it.nome : "Item " + m.cod, un: it ? it.un : "", key: norm([m.cod, it && it.nome, m.sol, m.tag].join(" ")) }); }).sort((a, b) => b.t - a.t);
+  }
+  recalcular();
+  const cats = [...new Set(IT.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const catOpts = cats.map(c => '<option>' + esc(c) + '</option>').join("") + '<option value="__sem">(sem categoria)</option>';
+  $("#cat").insertAdjacentHTML("beforeend", catOpts);
+  $("#invCat").insertAdjacentHTML("beforeend", catOpts);
+
+  // ---------- Tema ----------
   const mq = matchMedia('(prefers-color-scheme: dark)');
   function aplicarTema() {
     let t = null; try { t = localStorage.getItem('tema'); } catch (e) {}
     if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
     const escuro = t ? t === 'dark' : mq.matches;
     root.setAttribute('data-mode', escuro ? 'dark' : 'light');
-    const lb = document.getElementById('themeLabel'); if (lb) lb.textContent = escuro ? 'Tema claro' : 'Tema escuro';
+    const lb = $('#themeLabel'); if (lb) lb.textContent = escuro ? 'Tema claro' : 'Tema escuro';
   }
   aplicarTema(); mq.addEventListener('change', aplicarTema);
-  document.getElementById('themeToggle').addEventListener('click', () => { salvar('tema', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark'); aplicarTema(); });
-  document.getElementById('tbTema').addEventListener('click', () => document.getElementById('themeToggle').click());
+  $('#themeToggle').addEventListener('click', () => { lsSetRaw('tema', root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark'); aplicarTema(); });
+  $('#tbTema').addEventListener('click', () => $('#themeToggle').click());
+  function lsSetRaw(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  // Sidebar (recolher no computador, abrir/fechar em telas médias)
-  document.getElementById('sbCollapse').addEventListener('click', () => { const c = root.classList.toggle('sb-collapsed'); salvar('sb', c ? '1' : '0'); });
-  const fechar = () => root.classList.remove('sb-open');
-  document.getElementById('sbOpen').addEventListener('click', () => root.classList.add('sb-open'));
-  document.getElementById('sbClose').addEventListener('click', fechar);
-  document.getElementById('sbOverlay').addEventListener('click', fechar);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  // ---------- Sidebar ----------
+  $('#sbCollapse').addEventListener('click', () => { const c = root.classList.toggle('sb-collapsed'); lsSetRaw('sb', c ? '1' : '0'); });
+  const fecharSb = () => root.classList.remove('sb-open');
+  $('#sbOpen').addEventListener('click', () => root.classList.add('sb-open'));
+  $('#sbClose').addEventListener('click', fecharSb);
+  $('#sbOverlay').addEventListener('click', fecharSb);
 
-  // Barra inferior com recorte: leva o recorte e o círculo até o item ativo
+  // ---------- Barra inferior ----------
   if (window.CSS && CSS.registerProperty) { try { CSS.registerProperty({ name: '--bn-x', syntax: '<length-percentage>', inherits: true, initialValue: '50%' }); } catch (e) { } }
   function moverBnav(v) {
-    const nav = document.querySelector('.bnav'); if (!nav) return;
+    const nav = $('.bnav'); if (!nav) return;
     const link = nav.querySelector('.bn-link[data-view="' + v + '"]');
     nav.querySelectorAll('.bn-link').forEach(a => { a.classList.toggle('active', a === link); a.toggleAttribute('aria-current', a === link); });
     if (link) nav.style.setProperty('--bn-x', (link.offsetLeft + link.offsetWidth / 2) + 'px');
   }
 
-  // Navegação entre telas (pelo #hash)
+  // ---------- Navegação ----------
   let atual = null;
   const rota = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'painel'; };
   function mostrar(v) {
     atual = v;
-    Object.keys(VIEWS).forEach(k => { document.getElementById('view-' + k).hidden = k !== v; });
-    document.querySelectorAll('.sb-link[data-view]').forEach(a => { const on = a.dataset.view === v; a.classList.toggle('active', on); a.toggleAttribute('aria-current', on); });
+    Object.keys(VIEWS).forEach(k => { $('#view-' + k).hidden = k !== v; });
+    $$('.sb-link[data-view]').forEach(a => { const on = a.dataset.view === v; a.classList.toggle('active', on); a.toggleAttribute('aria-current', on); });
     moverBnav(v);
     document.title = VIEWS[v] + ' · Almoxarifado TRC';
-    document.getElementById('topbarTitle').textContent = VIEWS[v];
-    fechar(); window.scrollTo(0, 0);
+    $('#topbarTitle').textContent = VIEWS[v];
+    fecharSb(); window.scrollTo(0, 0);
   }
   addEventListener('hashchange', () => mostrar(rota()));
   addEventListener('resize', () => moverBnav(atual));
-  mostrar(rota());
+
+  // ---------- Aviso (toast) ----------
+  let toastT = null;
+  function toast(titulo, msg, erro) {
+    const t = $('#toast'); t.classList.toggle('error', !!erro);
+    $('#toastTitle').textContent = titulo; $('#toastMsg').textContent = msg || '';
+    $('#toastIcon').innerHTML = erro ? '!' : '✓';
+    t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 5000);
+  }
+  $('#toastClose').addEventListener('click', () => $('#toast').classList.remove('show'));
+
+  // ---------- Pergunta com campos ----------
+  const askD = $('#askDlg');
+  function ask(o) {
+    return new Promise(res => {
+      const F = o.campos || [];
+      askD.innerHTML = '<div class="in"><div class="ax-dlg-top"><h3>' + esc(o.titulo || "Confirmar") + '</h3></div>' + (o.texto ? '<p class="ax-hint" style="margin:4px 0">' + esc(o.texto) + '</p>' : '') +
+        F.map(f => '<label class="ax-por">' + esc(f.label) + '<input data-k="' + esc(f.id) + '" type="text" autocomplete="off" value="' + esc(f.valor || "") + '" placeholder="' + esc(f.placeholder || "") + '"></label>').join("") +
+        '<p class="ax-hint neg" id="askErr" style="min-height:1em"></p><div class="ax-actions"><button class="btn btn-neutral" type="button" data-a="n">Voltar</button><button class="btn ' + (o.perigo ? 'btn-danger' : 'btn-primary') + '" type="button" data-a="s">' + esc(o.ok || "Confirmar") + '</button></div></div>';
+      let feito = false; const fim = v => { if (feito) return; feito = true; askD.close(); res(v); };
+      askD.onclick = e => {
+        const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "n") return fim(null);
+        const v = {}; let falta = null; askD.querySelectorAll("[data-k]").forEach(i => { v[i.dataset.k] = i.value.trim(); if (!v[i.dataset.k] && !falta) falta = i; });
+        if (falta) { $("#askErr").textContent = "Preencha todos os campos."; falta.focus(); return; } fim(v);
+      };
+      askD.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); askD.querySelector('[data-a="s"]').click(); } };
+      askD.oncancel = e => { e.preventDefault(); fim(null); };
+      askD.showModal(); const i = askD.querySelector("input"); (i || askD.querySelector('[data-a="s"]')).focus();
+    });
+  }
+
+  // ---------- Linhas ----------
+  const srcTag = m => m.src === "qr" ? '<span class="ax-src qr">QR</span>' : m.src === "wa" ? '<span class="ax-src wa">WhatsApp</span>' : m.src === "inv" ? '<span class="ax-src inv">Inventário</span>' : m.src === "tela" ? '<span class="ax-src">Tela</span>' : "";
+  const movRow = m => '<button type="button" class="ax-item ax-mv" data-cod="' + m.cod + '"><div class="ax-dir ' + m.d + '">' + (m.d === "S" ? "−" : "+") + '</div><div style="min-width:0"><div class="ax-name"><span class="ax-sub" style="font-family:ui-monospace,Consolas,monospace">#' + m.cod + '</span> ' + esc(m.nome) + '</div><div class="ax-sub">' + fHora(m.t) + ' · ' + esc(m.sol || "—") + (m.tag ? ' · ' + esc(m.tag) : '') + srcTag(m) + '</div></div><div class="ax-qty"><b>' + fmtN(m.q) + '</b><small>' + esc(m.un) + '</small></div></button>';
+  const itemRow = (i, sub) => '<button type="button" class="ax-item" data-cod="' + i.cod + '"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="ax-name">' + esc(i.nome) + '</div><div class="ax-sub">' + (sub || esc(i.cat || "Sem categoria") + (i.loc ? ' · ' + esc(i.loc) : '')) + '</div></div><div class="ax-qty"><b>' + fmtN(i.saldo) + '</b><small>' + esc(i.un) + '</small><br><span class="ax-pill ' + sitCls(i.sit) + '">' + esc(i.sit) + '</span></div></button>';
+  const sugestao = i => i.mx != null ? Math.max(0, i.mx - Math.max(0, i.saldo)) : null;
+  const paraComprar = () => IT.filter(i => (i.sit === "COMPRAR" || i.sit === "ZERADO") && i.mn != null);
+
+  // ---------- Painel ----------
+  const ICK = {
+    itens: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+    comprar: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
+    zero: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+    inv: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg>'
+  };
+  function renderPainel() {
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const movHoje = MV.filter(m => m.t >= hoje.getTime()).length;
+    const K = [["itens", "Itens cadastrados", IT.length, movHoje + (movHoje === 1 ? " movimentação" : " movimentações") + " hoje", ""],
+      ["comprar", "Para comprar", IT.filter(i => i.sit === "COMPRAR").length, "no mínimo ou abaixo", "COMPRAR"],
+      ["zero", "Zerados", IT.filter(i => i.sit === "ZERADO").length, "sem saldo", "ZERADO"],
+      ["inv", "Sem inventário", IT.filter(i => i.sit === "SEM INVENTÁRIO").length, "saldo não confiável", "SEM INVENTÁRIO"]];
+    $("#pKpis").innerHTML = K.map(([ic, l, v, s, f]) => '<button type="button" class="kpi ax-click" data-ir-sit="' + f + '"><div class="kpi-label"><span class="kpi-ic">' + ICK[ic] + '</span>' + l + '</div><div class="kpi-value">' + v.toLocaleString("pt-BR") + '</div><div class="kpi-sub">' + s + '</div></button>').join("");
+    $("#pMov").innerHTML = MV.length ? MV.slice(0, 6).map(movRow).join("") : '<div class="ax-empty">Nenhuma movimentação.</div>';
+    const B = paraComprar().sort((a, b) => a.saldo - b.saldo).slice(0, 6);
+    $("#pBuy").innerHTML = B.length ? B.map(i => itemRow(i, 'Saldo ' + fmtN(i.saldo) + ' · mín. ' + fmtN(i.mn) + (sugestao(i) != null ? ' · comprar ' + fmtN(sugestao(i)) : ''))).join("") : '<div class="ax-empty">Nada para comprar agora.</div>';
+  }
+  $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-ir-sit]"); if (!b) return; sitF = b.dataset.irSit; estLim = 60; renderEst(); location.hash = "#estoque"; });
+
+  // ---------- Baixas ----------
+  const SRC = [["todas", "Todas"], ["qr", "QR code"], ["wa", "WhatsApp"], ["S", "Só saídas"], ["E", "Só entradas"]];
+  let srcF = "todas", movLim = 60;
+  function renderMov() {
+    const q = norm($("#qMov").value.trim());
+    const L = MV.filter(m => (srcF === "todas" || (srcF === "S" || srcF === "E" ? m.d === srcF : m.src === srcF)) && (!q || m.key.includes(q)));
+    $("#srcChips").innerHTML = SRC.map(([k, l]) => '<button type="button" class="ax-chip" data-src="' + k + '" aria-pressed="' + (srcF === k) + '">' + l + '</button>').join("");
+    $("#cMov").textContent = L.length + " lançamento" + (L.length === 1 ? "" : "s");
+    let html = "", dia = null;
+    if (!L.length) html = '<div class="ax-empty">Nenhum lançamento com esse filtro.</div>';
+    L.slice(0, movLim).forEach(m => {
+      const d = fData(m.t);
+      if (d !== dia) { if (dia !== null) html += "</div>"; dia = d; html += '<h3 class="ax-day">' + fDia(m.t) + '</h3><div class="ax-list">'; }
+      html += movRow(m);
+    });
+    if (dia !== null) html += "</div>";
+    $("#movList").innerHTML = html; $("#moreMov").hidden = L.length <= movLim;
+  }
+  $("#srcChips").addEventListener("click", e => { const b = e.target.closest("[data-src]"); if (!b) return; srcF = b.dataset.src; movLim = 60; renderMov(); });
+  $("#qMov").addEventListener("input", () => { movLim = 60; renderMov(); });
+  $("#moreMov").addEventListener("click", () => { movLim += 100; renderMov(); });
+
+  // ---------- Estoque ----------
+  const SITS = [["", "Todos", "#71717a", () => true], ["SALDO", "Com saldo", "#16a34a", i => i.saldo > 0], ["COMPRAR", "Comprar", "#d97706"], ["ZERADO", "Zerados", "#dc2626"], ["DEFINIR MÍN/MÁX", "Definir mín/máx", "#2a78d6"], ["ACIMA DO MÁXIMO", "Acima do máx.", "#8b5cf6"], ["OK", "OK", "#16a34a"], ["SEM INVENTÁRIO", "Sem inventário", "#71717a"]];
+  const sitFn = k => { const s = SITS.find(x => x[0] === k); return s && s[3] ? s[3] : (i => i.sit === k); };
+  let sitF = "", estLim = 60;
+  function renderEst() {
+    $("#sitChips").innerHTML = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
+    const q = norm($("#qEst").value.trim()), c = $("#cat").value, fS = sitFn(sitF);
+    const L = IT.filter(i => fS(i) && (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q)));
+    if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q) || a.cod - b.cod);
+    $("#cEst").textContent = L.length.toLocaleString("pt-BR") + " ite" + (L.length === 1 ? "m" : "ns");
+    $("#estList").innerHTML = L.length ? L.slice(0, estLim).map(i => itemRow(i)).join("") : '<div class="ax-empty">Nenhum item encontrado. Tente o código ou parte do nome.</div>';
+    $("#moreEst").hidden = L.length <= estLim;
+  }
+  $("#sitChips").addEventListener("click", e => { const b = e.target.closest("[data-sit]"); if (!b) return; sitF = sitF === b.dataset.sit ? "" : b.dataset.sit; estLim = 60; renderEst(); });
+  $("#qEst").addEventListener("input", () => { estLim = 60; renderEst(); });
+  $("#cat").addEventListener("change", () => { estLim = 60; renderEst(); });
+  $("#moreEst").addEventListener("click", () => { estLim += 100; renderEst(); });
+
+  // ---------- Comprar ----------
+  function renderBuy() {
+    const L = paraComprar();
+    if (!L.length) { $("#buyList").innerHTML = '<div class="ax-empty">Nada para comprar agora.</div>'; return; }
+    const g = {}; L.forEach(i => (g[i.cat || "Sem categoria"] = g[i.cat || "Sem categoria"] || []).push(i));
+    $("#buyList").innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, "pt-BR")).map(k => '<h3 class="ax-h3">' + esc(k) + ' <span>(' + g[k].length + ')</span></h3><div class="ax-list cols">' +
+      g[k].sort((a, b) => a.saldo - b.saldo).map(i => { const s = sugestao(i);
+        return '<button type="button" class="ax-item" data-cod="' + i.cod + '"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="ax-name">' + esc(i.nome) + '</div><div class="ax-sub">Saldo ' + fmtN(i.saldo) + ' · mín. ' + fmtN(i.mn) + (i.mx != null ? ' · máx. ' + fmtN(i.mx) : '') + '</div></div><div class="ax-qty">' + (s != null ? '<b>' + fmtN(s) + '</b><small>' + esc(i.un) + '</small><br>' : '') + '<span class="ax-pill ' + sitCls(i.sit) + '">' + (s != null ? 'comprar' : esc(i.sit)) + '</span></div></button>'; }).join("") + '</div>').join("");
+  }
+  $("#copiarCompra").addEventListener("click", async () => {
+    const L = paraComprar(); if (!L.length) return toast("Nada para copiar", "A lista de compras está vazia.");
+    const txt = "LISTA DE COMPRAS – ALMOXARIFADO TRC (" + fData(Date.now()) + ")\n" + L.map(i => i.cod + " – " + i.nome + ": " + (sugestao(i) != null ? fmtN(sugestao(i)) : "?") + " " + i.un + " (saldo " + fmtN(i.saldo) + ")").join("\n");
+    try { await navigator.clipboard.writeText(txt); toast("Lista copiada", L.length + " itens prontos para colar."); } catch (e) { toast("Não consegui copiar", "Seu navegador bloqueou a área de transferência.", true); }
+  });
+
+  // ---------- Ficha do item ----------
+  let fichaCod = null, lastFocus = null;
+  function abrirFicha(cod) {
+    const i = BY.get(cod); if (!i) return; fichaCod = cod; if (!lastFocus) lastFocus = document.activeElement;
+    const H = MV.filter(m => m.cod === cod).slice(0, 12);
+    $("#shBody").innerHTML = '<span class="ax-code">#' + i.cod + '</span><h2 id="shTitle">' + esc(i.nome) + '</h2><div class="ax-sub">' + esc(i.cat || "Sem categoria") + (i.loc ? ' · ' + esc(i.loc) : '') + '</div>' +
+      '<div class="ax-big"><div><b>' + fmtN(i.saldo) + '</b><span class="u">' + esc(i.un || "un.") + ' em estoque</span></div><span class="ax-pill ' + sitCls(i.sit) + '">' + esc(i.sit) + '</span></div>' +
+      '<div class="ax-kv"><div><span>Mínimo</span><b>' + fmtN(i.mn) + '</b></div><div><span>Máximo</span><b>' + fmtN(i.mx) + '</b></div><div><span>Consumo/mês</span><b>' + fmtN(i.cm) + '</b></div><div><span>Entradas</span><b>' + fmtN(i.ent) + '</b></div><div><span>Saídas</span><b>' + fmtN(i.sai) + '</b></div><div><span>Última saída</span><b>' + (i.ult ? fData(i.ult) : "—") + '</b></div></div>' +
+      '<button type="button" class="btn btn-primary ax-full" data-baixa="' + i.cod + '">Dar baixa deste item</button><p class="ax-hint">Abre o lançamento já com o código e o nome preenchidos.</p>' +
+      '<h3 class="ax-h3">Últimos lançamentos</h3>' + (H.length ? '<ul class="ax-hist">' + H.map(m => '<li><span class="ax-sub">' + fData(m.t) + '</span><span style="min-width:0;overflow-wrap:anywhere">' + (m.d === "S" ? "Saída" : "Entrada") + ' · ' + esc(m.sol || m.mot) + (m.tag ? ' · ' + esc(m.tag) : '') + srcTag(m) + '</span><b class="' + (m.d === "S" ? "neg" : "pos") + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</b></li>').join("") + '</ul>' : '<p class="ax-sub">Nenhum lançamento ainda.</p>');
+    $("#shBg").hidden = false; $("#sheet").hidden = false; $("#sheet").scrollTop = 0; $("#shClose").focus();
+  }
+  function fecharFicha() { $("#shBg").hidden = true; $("#sheet").hidden = true; fichaCod = null; if (lastFocus) lastFocus.focus(); lastFocus = null; }
+  $("#shClose").addEventListener("click", fecharFicha); $("#shBg").addEventListener("click", fecharFicha);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden && !document.querySelector("dialog[open]")) fecharFicha(); });
+  document.addEventListener("click", e => {
+    const bx = e.target.closest("[data-baixa]"); if (bx) { abrirMov(+bx.dataset.baixa, "S"); return; }
+    const b = e.target.closest(".ax-item[data-cod]"); if (b) abrirFicha(+b.dataset.cod);
+  });
+
+  // ---------- Nova movimentação ----------
+  const movD = $("#movDlg");
+  $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
+  function abrirMov(cod, tipo) {
+    $("#mvForm").reset(); $("#mvErro").textContent = "";
+    $("#mvTipo").value = tipo || "S";
+    const it = cod ? BY.get(cod) : null; $("#mvItem").value = it ? it.cod + " – " + it.nome : "";
+    $("#mvSol").value = lsGet("alm-nome") || "";
+    mvInfo(); movD.showModal(); (it ? $("#mvQtd") : $("#mvItem")).focus();
+  }
+  const mvCod = () => { const m = $("#mvItem").value.trim().match(/^(\d+)/); return m && BY.has(+m[1]) ? +m[1] : null; };
+  function mvInfo() { const c = mvCod(), i = c && BY.get(c); $("#mvInfo").textContent = i ? "Saldo atual: " + fmtN(i.saldo) + " " + i.un + " · " + i.sit : "Digite o código ou parte do nome e escolha na lista."; }
+  $("#mvItem").addEventListener("input", mvInfo);
+  $$("[data-novo-mov]").forEach(b => b.addEventListener("click", () => abrirMov(null, "S")));
+  $("#mvX").addEventListener("click", () => movD.close()); $("#mvCancel").addEventListener("click", () => movD.close());
+  $("#mvForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cod = mvCod(), q = parseFloat(String($("#mvQtd").value).replace(",", ".")), tipo = $("#mvTipo").value, sol = $("#mvSol").value.trim();
+    const erro = t => { $("#mvErro").textContent = t; };
+    if (!cod) return erro("Escolha um item da lista.");
+    if (!(q > 0)) return erro("Informe uma quantidade maior que zero.");
+    if (!sol) return erro("Informe o solicitante.");
+    const it = BY.get(cod);
+    if (tipo === "S" && q > it.saldo && it.inv) return erro("Quantidade maior que o saldo (" + fmtN(it.saldo) + " " + it.un + ").");
+    MOVS.push({ t: Date.now(), d: tipo, mot: $("#mvMot").value || (tipo === "S" ? "CONSUMO" : "COMPRA"), cod, q, sol, tag: $("#mvTag").value.trim(), src: "tela" });
+    lsSet("alm-nome", sol);
+    movD.close(); recalcular(); renderAll();
+    toast(tipo === "S" ? "Baixa registrada" : "Entrada registrada", "#" + cod + " " + it.nome + " · ainda só nesta tela (sem planilha).");
+  });
+
+  // ---------- Inventário ----------
+  const INV_LS = "alm-inv-rascunho", INV_HLS = "alm-inv-historico", INV_NOME = "alm-nome", EDIT_MS = 20 * 60000;
+  const numIn = v => { v = String(v == null ? "" : v).trim().replace(",", "."); if (v === "") return null; const n = parseFloat(v); return isFinite(n) && n >= 0 && /^\d*\.?\d*$/.test(v) ? n : NaN; };
+  const vIn = x => x == null ? "" : String(x);
+  const difTxt = d => d == null ? "—" : Math.abs(d) < 1e-9 ? "0" : (d > 0 ? "+" : "−") + fmtN(Math.abs(d));
+  let invDraft = lsGet(INV_LS), invSel = new Set(), invLim = 80, invMode = "";
+  const dlg = $("#invDlg"), dlgB = $("#invDlgBody");
+  const hist = () => (lsGet(INV_HLS) || []).sort((a, b) => String(b.criadoEm || b.planejadoEm).localeCompare(String(a.criadoEm || a.planejadoEm)));
+  const proxNum = () => Math.max(0, ...hist().map(r => +r.num || 0)) + 1;
+  function salvarRec(rec) { const H = lsGet(INV_HLS) || [], i = H.findIndex(x => x.id === rec.id); if (i >= 0) H[i] = rec; else H.unshift(rec); lsSet(INV_HLS, H.slice(0, 100)); return true; }
+
+  function invList() { const q = norm($("#qInv").value.trim()), c = $("#invCat").value; if (!q && !c) return [];
+    return IT.filter(i => (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q))); }
+  function invFiltroTxt() { const q = $("#qInv").value.trim(), c = $("#invCat").value; return [q ? '"' + q + '"' : "", c ? (c === "__sem" ? "sem categoria" : c) : ""].filter(Boolean).join(" · "); }
+  function resetSel() { invSel = new Set(invList().map(i => i.cod)); invLim = 80; renderPlan(); }
+  function renderPlan() {
+    const L = invList(), box = $("#invPlan"), tem = $("#qInv").value.trim() || $("#invCat").value;
+    if (!L.length) { box.innerHTML = '<div class="ax-empty">' + (tem ? 'Nenhum item encontrado.' : 'Digite um nome (ex.: correia) ou escolha uma categoria para montar o inventário.') + '</div>'; $("#invPlanBar").hidden = true; return; }
+    $("#invPlanBar").hidden = false;
+    const n = L.filter(i => invSel.has(i.cod)).length;
+    $("#invPlanN").textContent = n + " de " + L.length + " selecionado" + (n === 1 ? "" : "s");
+    $("#invAll").checked = n === L.length; $("#invAll").indeterminate = n > 0 && n < L.length;
+    $("#invStart").disabled = !n; $("#invStart").textContent = "Contar agora (" + n + ")";
+    $("#invSave").disabled = !n; $("#invSave").textContent = "Salvar planejamento (" + n + ")";
+    box.innerHTML = '<div class="ax-list cols">' + L.slice(0, invLim).map(i => '<label class="ax-pick"><input type="checkbox" data-inv="' + i.cod + '"' + (invSel.has(i.cod) ? ' checked' : '') + '><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="ax-name">' + esc(i.nome) + '</div><div class="ax-sub">' + esc(i.cat || "Sem categoria") + ' · saldo ' + fmtN(i.saldo) + ' ' + esc(i.un) + '</div></div></label>').join("") + '</div>' + (L.length > invLim ? '<button class="btn btn-neutral ax-more" id="invMore" type="button">Mostrar mais</button>' : '');
+  }
+  $("#qInv").addEventListener("input", resetSel); $("#invCat").addEventListener("change", resetSel);
+  $("#invPlan").addEventListener("change", e => { const cb = e.target.closest("[data-inv]"); if (!cb) return; const c = +cb.dataset.inv; cb.checked ? invSel.add(c) : invSel.delete(c); renderPlan(); });
+  $("#invPlan").addEventListener("click", e => { if (e.target.id === "invMore") { invLim += 100; renderPlan(); } });
+  $("#invAll").addEventListener("change", e => { invSel = e.target.checked ? new Set(invList().map(i => i.cod)) : new Set(); renderPlan(); });
+  const novoId = () => "inv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+  $("#invStart").addEventListener("click", async () => {
+    const L = invList().filter(i => invSel.has(i.cod)); if (!L.length) return;
+    if (invDraft && !(await ask({ titulo: "Inventário em andamento", texto: "Já existe um inventário em andamento. Descartar o rascunho e começar este?", ok: "Descartar e começar", perigo: true }))) return;
+    invDraft = { id: novoId(), ini: new Date().toISOString(), filtro: invFiltroTxt(), cods: L.map(i => i.cod), i: 0, r: {} };
+    lsSet(INV_LS, invDraft); openCount();
+  });
+  $("#invSave").addEventListener("click", async () => {
+    const L = invList().filter(i => invSel.has(i.cod)); if (!L.length) return;
+    const v = await ask({ titulo: "Salvar planejamento", texto: L.length + " ite" + (L.length === 1 ? "m" : "ns") + " · " + (invFiltroTxt() || "sem filtro") + ". A contagem pode ser iniciada depois pelo histórico.", campos: [{ id: "nome", label: "Quem está planejando", valor: lsGet(INV_NOME) || "" }], ok: "Salvar planejamento" }); if (!v) return;
+    lsSet(INV_NOME, v.nome);
+    const rec = { num: proxNum(), id: novoId(), status: "planejado", planejadoEm: new Date().toISOString(), planejadoPor: v.nome, filtro: invFiltroTxt(), cods: L.map(i => i.cod), resumo: { itens: L.length, contados: 0, divergencias: 0, minmax: 0, pulados: 0 } };
+    salvarRec(rec); $("#qInv").value = ""; $("#invCat").value = ""; invSel = new Set(); renderPlan(); renderHist();
+    toast("Planejamento #" + rec.num + " salvo", "Abra no histórico para iniciar a contagem.");
+  });
+
+  function openDlg(wide) { dlg.classList.toggle("wide", !!wide); if (!dlg.open) dlg.showModal(); dlgB.scrollTop = 0; }
+  const curR = cod => invDraft.r[cod] || (invDraft.r[cod] = {});
+  const feitos = d => d.cods.filter(c => d.r[c] && (d.r[c].c != null || d.r[c].skip)).length;
+  function itemDe(d, cod) { const it = BY.get(cod) || { cod, nome: "(item " + cod + ")", un: "", saldo: 0, mn: null, mx: null }; const b = d && d.base && d.base.find(x => x.cod === cod); return b ? Object.assign({}, it, { nome: b.nome, un: b.un, saldo: b.saldoSistema }) : it; }
+  function openCount() { invMode = "count"; openDlg(false); renderCount(); }
+  const X_BTN = '<button class="sb-icon-btn" type="button" data-act="fechar" aria-label="Fechar e continuar depois"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+  function renderCount() {
+    const d = invDraft, N = d.cods.length, cod = d.cods[d.i], it = itemDe(d, cod), r = curR(cod), done = feitos(d);
+    dlgB.innerHTML = '<div class="ax-dlg-top"><div style="min-width:0"><h3>Contagem</h3><span class="ax-sub">' + esc(d.filtro || "") + '</span></div><div class="r"><button class="btn btn-neutral btn-sm" type="button" data-act="revisar">Revisar</button>' + X_BTN + '</div></div>' +
+      '<div class="ax-prog"><span style="width:' + (done / N * 100) + '%"></span></div><div class="ax-sub">Item ' + (d.i + 1) + ' de ' + N + ' · ' + done + ' concluído' + (done === 1 ? '' : 's') + '</div>' +
+      '<div class="ax-cnt"><span class="ax-code">' + cod + '</span><h2>' + esc(it.nome) + '</h2><div class="ax-sub">' + esc(it.cat || "Sem categoria") + '</div><div style="margin-top:8px">Saldo no sistema: <b>' + fmtN(it.saldo) + '</b> ' + esc(it.un) + '</div></div>' +
+      '<label class="ax-por" for="invQ" style="margin-top:0">Quantidade contada</label><div class="ax-step"><button type="button" data-act="menos" aria-label="Diminuir">−</button><input id="invQ" type="text" inputmode="decimal" autocomplete="off" value="' + esc(vIn(r.c)) + '" placeholder="0"><button type="button" data-act="mais" aria-label="Aumentar">+</button></div>' +
+      '<div class="ax-diff" id="invDiff" aria-live="polite"></div>' +
+      '<div class="ax-mm"><label>Mínimo<input id="invMn" type="text" inputmode="decimal" autocomplete="off" value="' + esc(vIn(r.mn !== undefined ? r.mn : it.mn)) + '" placeholder="—"></label><label>Máximo<input id="invMx" type="text" inputmode="decimal" autocomplete="off" value="' + esc(vIn(r.mx !== undefined ? r.mx : it.mx)) + '" placeholder="—"></label></div>' +
+      (r.skip ? '<p class="ax-hint">Este item foi pulado. Digite a quantidade para contá-lo.</p>' : '') +
+      '<div class="ax-actions ax-3"><button class="btn btn-neutral" type="button" data-act="ant"' + (d.i ? '' : ' disabled') + '>Anterior</button><button class="btn btn-neutral" type="button" data-act="pular">Pular</button><button class="btn btn-primary" type="button" data-act="prox">' + (d.i === N - 1 ? 'Revisar' : 'Próximo') + '</button></div>';
+    updDiff(); setTimeout(() => { const q = $("#invQ"); if (q) { q.focus(); q.select(); } }, 40);
+  }
+  function updDiff() {
+    const it = itemDe(invDraft, invDraft.cods[invDraft.i]), c = numIn($("#invQ").value), el = $("#invDiff");
+    if (c == null) { el.className = "ax-diff"; el.textContent = ""; return; }
+    if (Number.isNaN(c)) { el.className = "ax-diff neg"; el.textContent = "Quantidade inválida"; return; }
+    const df = c - (it.saldo || 0); el.className = "ax-diff " + (df > 1e-9 ? "pos" : df < -1e-9 ? "neg" : "");
+    el.textContent = Math.abs(df) < 1e-9 ? "Bate com o sistema" : "Diferença: " + difTxt(df) + " " + it.un;
+  }
+  function saveCur() {
+    if (invMode !== "count" || !invDraft || !$("#invQ")) return;
+    const r = curR(invDraft.cods[invDraft.i]), c = numIn($("#invQ").value), mn = numIn($("#invMn").value), mx = numIn($("#invMx").value);
+    r.c = Number.isNaN(c) ? null : c; if (!Number.isNaN(mn)) r.mn = mn; if (!Number.isNaN(mx)) r.mx = mx; if (r.c != null) r.skip = false;
+    lsSet(INV_LS, invDraft);
+  }
+  const avisa = t => { const el = $("#invDiff"); el.className = "ax-diff neg"; el.textContent = t; };
+  function proximo() { const d = invDraft; if (d.i < d.cods.length - 1) { d.i++; lsSet(INV_LS, d); renderCount(); } else openReview(); }
+  function draftItens(d) {
+    const B = d.base ? new Map(d.base.map(x => [x.cod, x])) : null;
+    return d.cods.map(cod => { const b = B && B.get(cod), it = BY.get(cod) || { nome: "(item " + cod + ")", un: "", saldo: 0, mn: null, mx: null }, r = d.r[cod] || {};
+      const mnA = b ? b.mnAnt : it.mn, mxA = b ? b.mxAnt : it.mx;
+      return { cod, nome: b ? b.nome : it.nome, un: b ? b.un : it.un, saldoSistema: b ? b.saldoSistema : (it.saldo || 0), contado: r.c != null ? r.c : null, mnAnt: mnA, mxAnt: mxA, mn: r.mn !== undefined ? r.mn : mnA, mx: r.mx !== undefined ? r.mx : mxA, pulado: r.c == null }; });
+  }
+  function resumo(L) { const c = L.filter(x => !x.pulado); return { itens: L.length, contados: c.length, divergencias: c.filter(x => Math.abs(x.contado - x.saldoSistema) > 1e-9).length, minmax: L.filter(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt).length, pulados: L.length - c.length }; }
+  const resumoHTML = s => '<div class="ax-stats">' + [["pos", s.contados, "Contados"], ["", s.divergencias, "Com diferença"], ["", s.minmax, "Mín/máx alterados"], ["", s.pulados, "Pulados"]].map(([c, n, l]) => '<div><b class="' + c + '">' + (n || 0) + '</b><span>' + l + '</span></div>').join("") + '</div>';
+  function tabelaItens(L, editavel) {
+    const mm = (a, b) => a === b ? fmtN(b) : '<span class="ax-chg">' + fmtN(a) + ' → ' + fmtN(b) + '</span>';
+    return '<div class="ax-twrap"><table class="ax-table"><thead><tr><th>Código</th><th>Item</th><th class="n">Sistema</th><th class="n">Contado</th><th class="n">Dif.</th><th class="n">Mín.</th><th class="n">Máx.</th></tr></thead><tbody>' +
+      L.map((x, i) => { const df = x.pulado ? null : x.contado - x.saldoSistema;
+        return '<tr' + (editavel ? ' class="go" data-act="ir" data-i="' + i + '" title="Corrigir este item"' : '') + '><td><span class="ax-code">' + x.cod + '</span></td><td>' + esc(x.nome) + '</td><td class="n">' + fmtN(x.saldoSistema) + '</td><td class="n">' + (x.pulado ? '<span class="ax-pill s-SEM">pulado</span>' : fmtN(x.contado)) + '</td><td class="n ' + (df > 1e-9 ? "pos" : df < -1e-9 ? "neg" : "") + '">' + difTxt(df) + '</td><td class="n">' + mm(x.mnAnt, x.mn) + '</td><td class="n">' + mm(x.mxAnt, x.mx) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+  }
+  const restante = r => { const t = new Date(r && r.criadoEm).getTime(); return isNaN(t) ? 0 : Math.max(0, EDIT_MS - (Date.now() - t)); };
+  function openReview() {
+    invMode = "review"; openDlg(true);
+    const d = invDraft, ed = !!d.editando, L = draftItens(d), s = resumo(L), nome = d.por != null ? d.por : (lsGet(INV_NOME) || ""), falta = ed ? restante(d.rec0) : 0;
+    dlgB.innerHTML = '<div class="ax-dlg-top"><div style="min-width:0"><h3>' + (ed ? 'Corrigir inventário' : 'Revisar inventário') + '</h3><span class="ax-sub">' + esc(d.filtro || "") + '</span></div>' + X_BTN + '</div>' +
+      (ed ? '<p class="ax-hint ' + (falta > 0 ? '' : 'neg') + '">' + (falta > 0 ? 'Correção aberta: restam ' + Math.ceil(falta / 60000) + ' min. Cada alteração fica registrada no histórico de edições.' : 'O prazo de 20 minutos para correção terminou.') + '</p>' : '') +
+      resumoHTML(s) + '<p class="ax-hint" style="margin:4px 2px 8px">Toque numa linha para corrigir o item.</p>' + tabelaItens(L, true) +
+      '<label class="ax-por">' + (ed ? 'Corrigido por' : 'Contado por') + '<input id="invPor" type="text" autocomplete="name" value="' + esc(nome) + '" placeholder="Seu nome"></label>' +
+      (ed ? '<label class="ax-por">Motivo da correção<input id="invMot" type="text" autocomplete="off" value="' + esc(d.motivo || "") + '" placeholder="Ex.: digitei 10 em vez de 11"></label>' : '') +
+      '<p class="ax-hint" id="invMsg">' + (ed ? 'Ao salvar, a versão anterior fica registrada no histórico de edições.' : (s.contados ? 'Ao confirmar, o inventário fica aguardando lançamento na planilha. Você terá 20 minutos para corrigir.' : 'Conte pelo menos um item para confirmar.')) + '</p>' +
+      '<div class="ax-actions ax-2"><button class="btn btn-neutral" type="button" data-act="voltar">Voltar à contagem</button><button class="btn btn-primary" type="button" data-act="confirmar"' + (s.contados && (!ed || falta > 0) ? '' : ' disabled') + '>' + (ed ? 'Salvar correção' : 'Confirmar inventário') + '</button></div>';
+  }
+  function act(a, b) {
+    const d = invDraft;
+    if (a === "fechar") { saveCur(); dlg.close(); return; }
+    if (!d) return;
+    if (a === "menos" || a === "mais") { const q = $("#invQ"), v = numIn(q.value); q.value = String(Math.max(0, (v == null || Number.isNaN(v) ? 0 : v) + (a === "mais" ? 1 : -1))); updDiff(); q.focus(); return; }
+    if (a === "ant") { saveCur(); if (d.i > 0) { d.i--; lsSet(INV_LS, d); renderCount(); } return; }
+    if (a === "pular") { saveCur(); const r = curR(d.cods[d.i]); r.skip = true; r.c = null; lsSet(INV_LS, d); return proximo(); }
+    if (a === "prox") {
+      const c = numIn($("#invQ").value), mn = numIn($("#invMn").value), mx = numIn($("#invMx").value);
+      if (c == null) { avisa("Digite a quantidade contada ou use Pular."); $("#invQ").focus(); return; }
+      if (Number.isNaN(c)) { avisa("Quantidade inválida."); $("#invQ").focus(); return; }
+      if (Number.isNaN(mn) || Number.isNaN(mx)) { avisa("Mínimo ou máximo inválido."); return; }
+      if (mn != null && mx != null && mn > mx) { avisa("O mínimo não pode ser maior que o máximo."); return; }
+      saveCur(); return proximo();
+    }
+    if (a === "revisar") { saveCur(); return openReview(); }
+    if (a === "voltar") { invMode = "count"; openDlg(false); return renderCount(); }
+    if (a === "ir") { d.i = +b.dataset.i; lsSet(INV_LS, d); invMode = "count"; openDlg(false); return renderCount(); }
+    if (a === "confirmar") return confirmInv(b);
+  }
+  function confirmInv(b) {
+    if (invDraft.editando) return salvarCorrecao(b);
+    const por = $("#invPor").value.trim(), msg = $("#invMsg");
+    if (!por) { msg.className = "ax-hint neg"; msg.textContent = "Informe quem fez a contagem."; $("#invPor").focus(); return; }
+    const L = draftItens(invDraft), P = invDraft.planRec || null;
+    const rec = { num: P && P.num ? P.num : proxNum(), planejadoEm: P ? P.planejadoEm : null, planejadoPor: P ? P.planejadoPor : null, id: invDraft.id, criadoEm: new Date().toISOString(), inicio: invDraft.ini, por, filtro: invDraft.filtro || "", status: "pendente", resumo: resumo(L), itens: L };
+    lsSet(INV_NOME, por); salvarRec(rec);
+    invDraft = null; lsSet(INV_LS, null); $("#qInv").value = ""; $("#invCat").value = ""; invSel = new Set(); renderPlan();
+    dlg.close(); toast("Inventário #" + rec.num + " confirmado", "Aguardando lançamento na planilha (ainda sem ligação).");
+  }
+  function salvarCorrecao(b) {
+    const d = invDraft, r0 = d.rec0, por = $("#invPor").value.trim(), mot = ($("#invMot") || {}).value || "", msg = $("#invMsg");
+    const erro = t => { msg.className = "ax-hint neg"; msg.textContent = t; };
+    if (restante(r0) <= 0) return erro("O prazo de 20 minutos para correção terminou.");
+    if (!por) { erro("Informe quem está corrigindo."); return $("#invPor").focus(); }
+    if (!mot.trim()) { erro("Informe o motivo da correção."); return $("#invMot").focus(); }
+    const L = draftItens(d), A = new Map((r0.itens || []).map(x => [x.cod, x])), alt = [], f = v => v == null ? null : v;
+    L.forEach(x => { const o = A.get(x.cod) || {}; [["contado", "Contado"], ["mn", "Mínimo"], ["mx", "Máximo"]].forEach(([k, l]) => { if (f(o[k]) !== f(x[k])) alt.push({ cod: x.cod, nome: x.nome, campo: l, de: f(o[k]), para: f(x[k]) }); }); });
+    if (!alt.length) return erro("Nenhuma alteração em relação à versão salva.");
+    const agora = new Date().toISOString();
+    salvarRec(Object.assign({}, r0, { itens: L, resumo: resumo(L), editadoEm: agora, edicoes: (r0.edicoes || []).concat([{ em: agora, por, motivo: mot.trim(), alteracoes: alt }]) }));
+    lsSet(INV_NOME, por); invDraft = null; lsSet(INV_LS, null); dlg.close(); toast("Correção salva", "Registrada no histórico de edições.");
+  }
+  dlgB.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) act(b.dataset.act, b); });
+  dlgB.addEventListener("input", e => { if (e.target.id === "invQ") updDiff(); if (e.target.id === "invPor" && invDraft) { invDraft.por = e.target.value; lsSet(INV_LS, invDraft); } if (e.target.id === "invMot" && invDraft) { invDraft.motivo = e.target.value; lsSet(INV_LS, invDraft); } });
+  dlgB.addEventListener("keydown", e => { if (e.key === "Enter" && invMode === "count" && e.target.tagName === "INPUT") { e.preventDefault(); act("prox"); } });
+  dlg.addEventListener("cancel", () => saveCur());
+  dlg.addEventListener("close", () => { invMode = ""; renderInv(); });
+
+  // histórico
+  const etapa = r => r.status === "ajustado" ? 4 : r.status === "gravado" ? 3 : r.status === "planejado" ? 1 : r.status === "cancelado" ? 0 : 2;
+  const travado = r => ["gravado", "ajustado", "cancelado", "planejado"].includes(r.status);
+  const planTxt = r => String(r.filtro || "").replace(/"/g, "").trim() || "sem filtro";
+  function stPill(r) { const e = etapa(r);
+    return r.status === "cancelado" ? '<span class="ax-st" style="--c:#71717a">Cancelado</span>' : e === 1 ? '<span class="ax-st" style="--c:#8b5cf6">Planejado · aguardando contagem</span>' : e === 4 ? '<span class="ax-st" style="--c:#16a34a">Ajuste feito</span>' : e === 3 ? '<span class="ax-st" style="--c:#2a78d6">Lançado na planilha</span>' : '<span class="ax-st" style="--c:#d97706">Aguardando lançamento</span>'; }
+  const passos = r => { const e = etapa(r); return '<div class="ax-steps">' + ["Planejado", "Confirmado", "Lançado", "Ajustado"].map((l, i) => '<span class="' + (i < e ? 'on' : '') + '"><i></i>' + l + '</span>').join('') + '</div>'; };
+  function renderDraft() {
+    const box = $("#invDraftBox"); if (!invDraft) { box.innerHTML = ""; return; }
+    const ed = invDraft.editando;
+    box.innerHTML = '<div class="ax-draft"><div><b>' + (ed ? 'Correção de inventário em andamento' : 'Inventário em andamento') + '</b><div class="ax-sub">' + esc(invDraft.filtro || "") + ' · ' + (ed ? (restante(invDraft.rec0) > 0 ? 'restam ' + Math.ceil(restante(invDraft.rec0) / 60000) + ' min para corrigir' : 'prazo de correção encerrado') : feitos(invDraft) + ' de ' + invDraft.cods.length + ' itens · iniciado ' + dtBR(invDraft.ini)) + '</div></div><button class="btn btn-neutral" type="button" id="invDescartar">Descartar</button><button class="btn btn-primary" type="button" id="invContinuar">Continuar</button></div>';
+  }
+  $("#invDraftBox").addEventListener("click", e => {
+    if (e.target.closest("#invContinuar")) invDraft.editando ? openReview() : openCount();
+    if (e.target.closest("#invDescartar")) ask({ titulo: "Descartar rascunho?", texto: "O que já foi contado neste rascunho será perdido. Planejamentos salvos continuam no histórico.", ok: "Descartar", perigo: true }).then(v => { if (v) { invDraft = null; lsSet(INV_LS, null); renderInv(); toast("Rascunho descartado"); } });
+  });
+  function renderHist() {
+    const H = hist(), box = $("#invHist");
+    if (!H.length) { box.innerHTML = '<div class="ax-empty">Nenhum inventário registrado ainda.</div>'; return; }
+    box.innerHTML = '<div class="ax-list">' + H.map(r => { const s = r.resumo || {};
+      return '<button class="ax-hcard' + (etapa(r) === 4 ? ' done' : '') + '" type="button" data-hist="' + esc(r.id) + '"><span class="ax-hnum">#' + esc(r.num || "—") + '</span><div class="ax-hmain"><div class="ax-htop"><span class="ax-name">' + esc(planTxt(r)) + '</span>' + stPill(r) + '</div><div class="ax-sub">' + (r.status === "planejado" || r.status === "cancelado" ? 'Planejado ' + dtBR(r.planejadoEm) + ' por ' + esc(r.planejadoPor || "—") : dtBR(r.criadoEm) + ' · por ' + esc(r.por || "—")) + (r.edicoes && r.edicoes.length ? ' · corrigido ' + r.edicoes.length + '×' : '') + '</div><div class="ax-tags"><span>' + (s.itens || 0) + ' itens</span><span>' + (s.contados || 0) + ' contados</span><span class="' + (s.divergencias ? 'w' : '') + '">' + (s.divergencias || 0) + ' com diferença</span>' + (s.minmax ? '<span>' + s.minmax + ' mín/máx</span>' : '') + (s.pulados ? '<span>' + s.pulados + ' pulado' + (s.pulados > 1 ? 's' : '') + '</span>' : '') + '</div>' + passos(r) + '</div></button>'; }).join("") + '</div>';
+  }
+  $("#invHist").addEventListener("click", e => { const b = e.target.closest("[data-hist]"); if (!b) return; const r = hist().find(x => x.id === b.dataset.hist); if (r) openView(r); });
+  function viewPlan(r) {
+    const L = (r.cods || []).map(c => ({ c, it: BY.get(c) || { nome: "(item " + c + ")", un: "", saldo: null } })), canc = r.status === "cancelado";
+    dlgB.innerHTML = '<div class="ax-dlg-top"><div style="min-width:0"><h3>Inventário #' + esc(r.num || "—") + '</h3><span class="ax-sub">Planejamento: ' + esc(planTxt(r)) + '</span></div>' + X_BTN + '</div>' +
+      '<div class="ax-meta"><div><span>Planejado por</span><b>' + esc(r.planejadoPor || "—") + '</b></div><div><span>Planejado em</span><b>' + dtBR(r.planejadoEm) + '</b></div><div><span>Itens</span><b>' + L.length + '</b></div><div><span>Situação</span><b>' + stPill(r) + '</b></div></div>' + passos(r) +
+      (canc ? '<p class="ax-hint neg">Cancelado em ' + dtBR(r.canceladoEm) + ' por ' + esc(r.canceladoPor || "—") + (r.canceladoMotivo ? ' · motivo: ' + esc(r.canceladoMotivo) : '') + '</p>' : '<p class="ax-hint">Qualquer pessoa pode iniciar a contagem deste planejamento. O número #' + esc(r.num || "") + ' se mantém até o fim.</p>') +
+      '<div class="ax-twrap"><table class="ax-table" style="min-width:0"><thead><tr><th>Código</th><th>Item</th><th class="n">Saldo atual</th></tr></thead><tbody>' + L.map(({ c, it }) => '<tr><td><span class="ax-code">' + c + '</span></td><td>' + esc(it.nome) + '</td><td class="n">' + fmtN(it.saldo) + ' ' + esc(it.un) + '</td></tr>').join("") + '</tbody></table></div>' +
+      (canc ? '' : '<div class="ax-actions ax-2" style="margin-top:14px"><button class="btn btn-neutral" type="button" data-cancelplan="' + esc(r.id) + '">Cancelar planejamento</button><button class="btn btn-primary" type="button" data-iniciar="' + esc(r.id) + '">Iniciar contagem</button></div>');
+  }
+  function edicoesHTML(r) { const E = r.edicoes || [];
+    if (!E.length) return '<p class="ax-sub" style="margin:12px 2px">Sem correções após a confirmação.</p>';
+    return '<h3 class="ax-h3" style="margin-top:16px">Histórico de edições (' + E.length + ')</h3><ul class="ax-hist">' + E.slice().reverse().map(e => '<li style="grid-template-columns:1fr"><div><b>' + dtBR(e.em) + '</b> · ' + esc(e.por || "—") + ' · motivo: ' + esc(e.motivo || "—") + '<div class="ax-sub">' + (e.alteracoes || []).map(a => '#' + a.cod + ' ' + esc(a.nome || "") + ' — ' + esc(a.campo) + ': ' + fmtN(a.de) + ' → ' + fmtN(a.para)).join('<br>') + '</div></div></li>').join("") + '</ul>'; }
+  function openView(r) {
+    invMode = "view"; openDlg(true); if (r.status === "planejado" || r.status === "cancelado") return viewPlan(r); const s = r.resumo || {};
+    dlgB.innerHTML = '<div class="ax-dlg-top"><div style="min-width:0"><h3>Inventário #' + esc(r.num || "—") + '</h3><span class="ax-sub">Planejamento: ' + esc(planTxt(r)) + '</span></div>' + X_BTN + '</div>' +
+      '<div class="ax-meta"><div><span>Contado por</span><b>' + esc(r.por || "—") + '</b></div><div><span>Confirmado em</span><b>' + dtBR(r.criadoEm) + '</b></div><div><span>Iniciado em</span><b>' + dtBR(r.inicio) + '</b></div><div><span>Situação</span><b>' + stPill(r) + '</b></div></div>' + passos(r) +
+      resumoHTML(s) + tabelaItens(r.itens || [], false) +
+      (!travado(r) && restante(r) > 0 ? '<button class="btn btn-primary ax-full" type="button" data-editar="' + esc(r.id) + '" style="margin-top:12px">Corrigir inventário (restam ' + Math.ceil(restante(r) / 60000) + ' min)</button>' : '<p class="ax-hint">' + (travado(r) ? 'Já lançado na planilha: não pode mais ser corrigido.' : 'Prazo de correção (20 min após a confirmação) encerrado.') + '</p>') +
+      edicoesHTML(r) +
+      (etapa(r) === 4 ? '<p class="ax-hint pos">Ajuste feito em ' + dtBR(r.ajustadoEm) + ' · confirmado por ' + esc(r.ajustadoPor || "—") + '</p>' : '<button class="btn btn-neutral ax-full" type="button" data-ajustado="' + esc(r.id) + '" style="margin-top:12px">Marcar ajuste como feito</button><p class="ax-hint">Use depois que o ajuste aparecer no estoque. Fica registrado quem marcou e quando.</p>');
+  }
+  async function startEdit(r) {
+    if (travado(r)) return toast("Não é possível corrigir", "Este inventário já foi lançado.", true);
+    if (restante(r) <= 0) return toast("Prazo encerrado", "A correção só pode ser feita até 20 minutos após a confirmação.", true);
+    if (invDraft && !(invDraft.editando && invDraft.id === r.id) && !(await ask({ titulo: "Inventário em andamento", texto: "Existe outro inventário em andamento. Descartar o rascunho e corrigir este?", ok: "Descartar e corrigir", perigo: true }))) return;
+    if (!(invDraft && invDraft.editando && invDraft.id === r.id)) {
+      const R = {}; (r.itens || []).forEach(x => { R[x.cod] = { c: x.contado, mn: x.mn, mx: x.mx, skip: !!x.pulado }; });
+      invDraft = { id: r.id, editando: true, rec0: r, base: r.itens || [], ini: r.inicio, filtro: r.filtro, cods: (r.itens || []).map(x => x.cod), i: 0, r: R }; lsSet(INV_LS, invDraft);
+    }
+    openReview();
+  }
+  async function startPlan(r) {
+    if (r.status !== "planejado") return;
+    const mesmo = invDraft && invDraft.planId === r.id;
+    if (invDraft && !mesmo && !(await ask({ titulo: "Inventário em andamento", texto: "Existe outro inventário em andamento. Descartar o rascunho e iniciar este?", ok: "Descartar e iniciar", perigo: true }))) return;
+    if (!mesmo) { invDraft = { id: r.id, planId: r.id, planRec: r, ini: new Date().toISOString(), filtro: r.filtro, cods: (r.cods || []).slice(), i: 0, r: {} }; lsSet(INV_LS, invDraft); }
+    openCount();
+  }
+  dlgB.addEventListener("click", async e => {
+    const byId = id => hist().find(x => x.id === id);
+    let b = e.target.closest("[data-editar]"); if (b) { const r = byId(b.dataset.editar); if (r) startEdit(r); return; }
+    b = e.target.closest("[data-iniciar]"); if (b) { const r = byId(b.dataset.iniciar); if (r) startPlan(r); return; }
+    b = e.target.closest("[data-cancelplan]");
+    if (b) { const r = byId(b.dataset.cancelplan); if (!r) return;
+      const v = await ask({ titulo: "Cancelar planejamento #" + (r.num || ""), texto: "O planejamento continua no histórico marcado como cancelado.", campos: [{ id: "nome", label: "Quem está cancelando", valor: lsGet(INV_NOME) || "" }, { id: "mot", label: "Motivo", placeholder: "Ex.: itens já contados em outro inventário" }], ok: "Cancelar planejamento", perigo: true }); if (!v) return;
+      const rec = Object.assign({}, r, { status: "cancelado", canceladoEm: new Date().toISOString(), canceladoPor: v.nome, canceladoMotivo: v.mot });
+      salvarRec(rec); if (invDraft && invDraft.planId === r.id) { invDraft = null; lsSet(INV_LS, null); } toast("Planejamento #" + (rec.num || "") + " cancelado"); openView(rec); renderInv(); return; }
+    b = e.target.closest("[data-ajustado]");
+    if (b) { const r = byId(b.dataset.ajustado); if (!r) return;
+      const v = await ask({ titulo: "Marcar ajuste como feito", texto: "Confirme só depois que o ajuste aparecer no estoque.", campos: [{ id: "nome", label: "Quem está confirmando", valor: lsGet(INV_NOME) || "" }], ok: "Marcar como feito" }); if (!v) return;
+      const rec = Object.assign({}, r, { status: "ajustado", ajustadoEm: new Date().toISOString(), ajustadoPor: v.nome });
+      salvarRec(rec); toast("Inventário #" + (rec.num || "") + " ajustado"); openView(rec); renderHist(); }
+  });
+  function renderInv() { renderDraft(); renderHist(); }
+
+  function renderAll() { renderPainel(); renderMov(); renderEst(); renderBuy(); if (fichaCod) abrirFicha(fichaCod); }
+  renderAll(); renderPlan(); renderInv(); mostrar(rota());
 })();
 </script>
 </body>
