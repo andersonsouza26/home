@@ -2,7 +2,7 @@
 // Páginas: rede primeiro (sempre a versão mais nova); sem internet, usa a última cópia salva.
 // Chamadas ao Power Automate e a outros sites NÃO passam por aqui (dados sempre ao vivo).
 const VERSAO = 'trc-v1';
-const BASE = ['./', './main.html', './compras-trc.html', './rateio-trc.html', './manifest.webmanifest',
+const BASE = ['./', './main.html', './compras-trc.html', './rateio-trc.html', './almoxarifado-trc.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
