@@ -1335,6 +1335,7 @@
   dialog.ax-dlg { border:1px solid var(--border); border-radius:16px; padding:0; width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); }
   dialog.ax-dlg.wide { width:min(940px, calc(100vw - 24px)); }
   dialog.ax-dlg.ask { width:min(440px, calc(100vw - 24px)); }
+  dialog.ax-dlg { margin: auto; }
   dialog.ax-dlg::backdrop { background:rgba(0,0,0,.45); }
   .ax-dlg .in { padding:18px 20px 20px; overflow:auto; max-height:calc(100dvh - 26px); }
   .ax-dlg-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
@@ -1541,7 +1542,10 @@
       <header class="view-head">
         <div>
           <h1>Estoque</h1>
-          <p>Saldo, mínimo, máximo e situação de cada item</p>
+          <p>Saldo, mínimo, máximo e situação de cada item <span class="ax-chip-demo">Dados de exemplo</span></p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary" id="novoItem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Novo item</button>
         </div>
       </header>
       <div class="ax-chips" id="sitChips" role="group" aria-label="Filtrar situação"></div>
@@ -1627,6 +1631,27 @@
   </form>
 </dialog>
 
+<!-- Editar / novo item -->
+<dialog class="ax-dlg" id="itemDlg" aria-labelledby="ieTitle">
+  <form class="in" id="ieForm" novalidate>
+    <div class="ax-dlg-top"><div><h3 id="ieTitle">Editar item</h3><span class="ax-sub" id="ieSub"></span></div><button type="button" class="sb-icon-btn" id="ieX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="ax-form">
+      <label>Código<input id="ieCod" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label>Unidade<input id="ieUn" type="text" autocomplete="off" placeholder="UNI, PAR, KG…"></label>
+      <label class="full">Nome do item<input id="ieNome" type="text" autocomplete="off"></label>
+      <label>Categoria<input id="ieCat" type="text" list="ieCats" autocomplete="off"></label>
+      <datalist id="ieCats"></datalist>
+      <label>Localização<input id="ieLoc" type="text" autocomplete="off" placeholder="Prateleira, armário…"></label>
+      <label>Estoque mínimo<input id="ieMn" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label>Estoque máximo<input id="ieMx" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label>Inventariado<select id="ieInv"><option>SIM</option><option>NÃO</option></select></label>
+    </div>
+    <p class="ax-hint">Saldo, entradas, saídas e situação são calculados pela planilha e não são editados aqui.</p>
+    <p class="ax-hint neg" id="ieErro" style="min-height:1em"></p>
+    <div class="ax-actions"><button type="button" class="btn btn-neutral" id="ieCancel">Cancelar</button><button type="submit" class="btn btn-primary" id="ieSalvar">Salvar</button></div>
+  </form>
+</dialog>
+
 <dialog class="ax-dlg" id="invDlg" aria-label="Inventário"><div class="in" id="invDlgBody"></div></dialog>
 <dialog class="ax-dlg ask" id="askDlg" aria-label="Confirmação"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite">
@@ -1663,21 +1688,28 @@
   const DADOS = {"itens":[[101,"CORREIA B 58","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,3,6,0.6],[102,"CORREIA C 165","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,6,12,1.2],[103,"MANCAL F 210","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,2,4,1],[104,"MANCAL P 207","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,1,2,0.2],[105,"DISCO DE CORTE 7\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,11,21,13.2],[106,"DISCO DE FLAP 4\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,7,13,6.2],[107,"ELETRODO 7018 X 3,25MM","KG","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B2",1,52,103,56.6],[108,"CONTATOR CWB 18A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,1,2,0.4],[109,"FITA ISOLANTE 3M CLASSE A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,2,4,2.4],[110,"LAMPADA LED 50W","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C2",1,2,4,2.2],[111,"BOTINA COMPOSITE 41","PAR","EPI","PRAT. D1",1,2,4,null],[112,"LUVA DE VAQUETA 10","PAR","EPI","PRAT. D1",1,2,4,null],[113,"MÁSCARA PFF2","UNI","EPI","PRAT. D2",1,2,4,null],[114,"PROTETOR AURICULAR TIPO PLUG","UNI","EPI","PRAT. D2",0,2,4,null],[115,"CAFÉ 500G","PCT","REFEITÓRIO","DEPÓSITO",1,11,33,27.4],[116,"COPO DESCARTÁVEL 140ML","PCT","REFEITÓRIO","DEPÓSITO",1,15,44,36.6],[117,"PAPEL HIGIENICO ROLO 300MTS","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,39,117,104.2],[118,"DESINFETANTE 5L","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,3,7,6.4],[119,"PAPEL A4","RESMA","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,6,12,7.8],[120,"CANETA ESFEROGRÁFICA AZUL","UNI","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,null,null,null],[121,"FITA PET DE ARQUEAR 19MM","UNI","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,39.2],[122,"PREGO ROLO ESPIRAL 2,5 X 55MM","PCT","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,37.4],[123,"ÓLEO 2 TEMPOS MINERAL","UNID","LUBRIFICANTES","PRAT. E1",1,2,4,2.2],[124,"FILTRO COMBUSTIVEL RC 818","UNI","FILTROS","PRAT. E2",0,1,2,0.2]],"mov":[[1791896400000,"E","INVENTÁRIO",101,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",102,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",103,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",104,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",105,30,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",106,12,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",107,120,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",108,1,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",109,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",110,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",111,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",112,4,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",113,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",115,60,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",116,70,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",117,200,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",118,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",119,20,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",120,15,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",121,50,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",122,40,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",123,6,"Almoxarifado","","inv"],[1796041140000,"S","CONSUMO",101,2,"João Silva","SERRA FITA 02","wa"],[1795802520000,"S","CONSUMO",101,1,"Ana Rocha","PICADOR","qr"],[1795697760000,"S","CONSUMO",102,1,"Marcos Lima","SERRA FITA 02","wa"],[1796233560000,"S","CONSUMO",102,1,"Lucas Mendes","EMPILHADEIRA 1","wa"],[1795438620000,"S","CONSUMO",103,1,"Marcos Lima","SERRA FITA 02","wa"],[1795870260000,"S","CONSUMO",103,1,"Ana Rocha","SERRA FITA 02","wa"],[1795539240000,"S","CONSUMO",104,2,"Ana Rocha","ESTUFA 3","wa"],[1795800300000,"S","CONSUMO",105,1,"Lucas Mendes","SERRA FITA 02","wa"],[1795447740000,"S","CONSUMO",105,1,"Lucas Mendes","ESTUFA 3","qr"],[1795606620000,"S","CONSUMO",105,2,"Carlos Souza","PICADOR","qr"],[1795190100000,"S","CONSUMO",105,10,"Ana Rocha","CALDEIRA","wa"],[1795779720000,"S","CONSUMO",105,3,"Ana Rocha","SERRA FITA 02","qr"],[1795709520000,"S","CONSUMO",105,5,"Carlos Souza","PICADOR","qr"],[1796231520000,"S","CONSUMO",106,3,"Ana Rocha","ESTUFA 3","qr"],[1795267320000,"S","CONSUMO",106,2,"Pedro Alves","ESTUFA 3","qr"],[1796135400000,"S","CONSUMO",106,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795270740000,"S","CONSUMO",106,1,"Ana Rocha","EMPILHADEIRA 1","qr"],[1795262640000,"S","CONSUMO",106,2,"Lucas Mendes","CALDEIRA","qr"],[1795796460000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","qr"],[1795186320000,"S","CONSUMO",107,1,"Lucas Mendes","PICADOR","qr"],[1795629000000,"S","CONSUMO",107,3,"Pedro Alves","REFEITÓRIO","wa"],[1796040300000,"S","CONSUMO",107,2,"Ana Rocha","CALDEIRA","wa"],[1795783560000,"S","CONSUMO",107,3,"Marcos Lima","SERRA FITA 02","qr"],[1795968000000,"S","CONSUMO",107,1,"Pedro Alves","","wa"],[1795878000000,"S","CONSUMO",107,1,"Marcos Lima","REFEITÓRIO","wa"],[1795441920000,"S","CONSUMO",107,2,"Lucas Mendes","","wa"],[1795372260000,"S","CONSUMO",107,5,"Lucas Mendes","","wa"],[1795696500000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","wa"],[1796226960000,"S","CONSUMO",107,3,"Marcos Lima","REFEITÓRIO","qr"],[1795805640000,"S","CONSUMO",107,1,"João Silva","ESTUFA 3","qr"],[1796131260000,"S","CONSUMO",107,5,"João Silva","SERRA FITA 02","qr"],[1795710000000,"S","CONSUMO",107,5,"Carlos Souza","CALDEIRA","wa"],[1795629180000,"S","CONSUMO",107,2,"Pedro Alves","REFEITÓRIO","qr"],[1795888260000,"S","CONSUMO",107,3,"João Silva","EMPILHADEIRA 1","qr"],[1795864020000,"S","CONSUMO",107,10,"Lucas Mendes","PICADOR","wa"],[1795960260000,"S","CONSUMO",107,1,"Lucas Mendes","ESTUFA 3","qr"],[1795886160000,"S","CONSUMO",107,5,"Carlos Souza","ESTUFA 3","qr"],[1795793160000,"S","CONSUMO",107,1,"Ana Rocha","","wa"],[1795360860000,"S","CONSUMO",107,2,"Marcos Lima","","qr"],[1795276080000,"S","CONSUMO",107,3,"Ana Rocha","REFEITÓRIO","qr"],[1796235000000,"S","CONSUMO",107,10,"Carlos Souza","REFEITÓRIO","qr"],[1795267920000,"S","CONSUMO",108,1,"Lucas Mendes","CALDEIRA","qr"],[1795974360000,"S","CONSUMO",109,1,"Pedro Alves","PICADOR","qr"],[1795631400000,"S","CONSUMO",109,1,"Lucas Mendes","CALDEIRA","wa"],[1795366920000,"S","CONSUMO",110,1,"Pedro Alves","","wa"],[1795624380000,"S","CONSUMO",111,1,"Lucas Mendes","CALDEIRA","qr"],[1795692900000,"S","CONSUMO",111,4,"Lucas Mendes","SERRA FITA 02","wa"],[1796057940000,"S","CONSUMO",112,1,"Marcos Lima","ESTUFA 3","qr"],[1796037480000,"S","CONSUMO",112,1,"Carlos Souza","PICADOR","wa"],[1796065200000,"S","CONSUMO",113,4,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795278780000,"S","CONSUMO",115,5,"Marcos Lima","","qr"],[1795880520000,"S","CONSUMO",115,1,"Ana Rocha","PICADOR","wa"],[1795867620000,"S","CONSUMO",115,2,"Marcos Lima","SERRA FITA 02","wa"],[1795608480000,"S","CONSUMO",115,2,"Ana Rocha","PICADOR","wa"],[1795543500000,"S","CONSUMO",115,1,"Pedro Alves","","qr"],[1796230140000,"S","CONSUMO",115,5,"Marcos Lima","REFEITÓRIO","wa"],[1796150400000,"S","CONSUMO",115,10,"Lucas Mendes","ESTUFA 3","wa"],[1795626240000,"S","CONSUMO",115,5,"Ana Rocha","SERRA FITA 02","qr"],[1795889460000,"S","CONSUMO",115,1,"João Silva","ESTUFA 3","qr"],[1796232720000,"S","CONSUMO",115,5,"Carlos Souza","ESTUFA 3","wa"],[1795533360000,"S","CONSUMO",115,3,"Carlos Souza","REFEITÓRIO","wa"],[1795174080000,"S","CONSUMO",116,5,"Marcos Lima","EMPILHADEIRA 1","wa"],[1795532820000,"S","CONSUMO",116,2,"Pedro Alves","PICADOR","qr"],[1795693200000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796138280000,"S","CONSUMO",116,3,"Carlos Souza","","qr"],[1795269060000,"S","CONSUMO",116,1,"Carlos Souza","PICADOR","qr"],[1795282500000,"S","CONSUMO",116,1,"Pedro Alves","PICADOR","wa"],[1796041680000,"S","CONSUMO",116,1,"Pedro Alves","CALDEIRA","qr"],[1795787700000,"S","CONSUMO",116,1,"Lucas Mendes","CALDEIRA","qr"],[1795519920000,"S","CONSUMO",116,2,"Lucas Mendes","SERRA FITA 02","qr"],[1795530480000,"S","CONSUMO",116,2,"João Silva","SERRA FITA 02","qr"],[1796136180000,"S","CONSUMO",116,1,"João Silva","","qr"],[1795190880000,"S","CONSUMO",116,2,"Pedro Alves","","wa"],[1795710360000,"S","CONSUMO",116,2,"Ana Rocha","ESTUFA 3","qr"],[1795801380000,"S","CONSUMO",116,10,"João Silva","","wa"],[1795714980000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796140560000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796217900000,"S","CONSUMO",116,3,"Pedro Alves","CALDEIRA","wa"],[1796226780000,"S","CONSUMO",116,1,"Marcos Lima","CALDEIRA","qr"],[1795962000000,"S","CONSUMO",116,1,"Carlos Souza","ESTUFA 3","qr"],[1795624980000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796237940000,"S","CONSUMO",116,2,"Lucas Mendes","ESTUFA 3","wa"],[1795520700000,"S","CONSUMO",116,1,"Pedro Alves","SERRA FITA 02","wa"],[1795692360000,"S","CONSUMO",116,10,"Pedro Alves","ESTUFA 3","qr"],[1795966740000,"S","CONSUMO",116,1,"Marcos Lima","","wa"],[1795365300000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1796135580000,"S","CONSUMO",117,1,"Marcos Lima","SERRA FITA 02","qr"],[1795702920000,"S","CONSUMO",117,10,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795625400000,"S","CONSUMO",117,1,"Carlos Souza","REFEITÓRIO","qr"],[1795785900000,"S","CONSUMO",117,2,"Carlos Souza","PICADOR","qr"],[1795960140000,"S","CONSUMO",117,2,"João Silva","CALDEIRA","qr"],[1795616880000,"S","CONSUMO",117,1,"Lucas Mendes","PICADOR","qr"],[1795200900000,"S","CONSUMO",117,5,"Carlos Souza","","qr"],[1795718100000,"S","CONSUMO",117,1,"João Silva","CALDEIRA","qr"],[1795972980000,"S","CONSUMO",117,10,"Ana Rocha","","qr"],[1795263120000,"S","CONSUMO",117,10,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795885080000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","wa"],[1795276920000,"S","CONSUMO",117,3,"Ana Rocha","","wa"],[1795198080000,"S","CONSUMO",117,5,"Lucas Mendes","ESTUFA 3","wa"],[1795276500000,"S","CONSUMO",117,10,"João Silva","SERRA FITA 02","qr"],[1795800960000,"S","CONSUMO",117,10,"Pedro Alves","ESTUFA 3","qr"],[1796225340000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1795281480000,"S","CONSUMO",117,1,"Ana Rocha","SERRA FITA 02","wa"],[1795615740000,"S","CONSUMO",117,10,"João Silva","","qr"],[1795275960000,"S","CONSUMO",117,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795714200000,"S","CONSUMO",117,3,"Lucas Mendes","CALDEIRA","qr"],[1795362960000,"S","CONSUMO",117,5,"Ana Rocha","PICADOR","qr"],[1795357260000,"S","CONSUMO",117,2,"Ana Rocha","PICADOR","qr"],[1796211780000,"S","CONSUMO",117,3,"Lucas Mendes","SERRA FITA 02","wa"],[1795347720000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","qr"],[1795605060000,"S","CONSUMO",117,3,"João Silva","ESTUFA 3","qr"],[1796126340000,"S","CONSUMO",117,2,"Carlos Souza","REFEITÓRIO","qr"],[1795617360000,"S","CONSUMO",117,5,"Marcos Lima","PICADOR","qr"],[1796141580000,"S","CONSUMO",117,5,"Ana Rocha","CALDEIRA","qr"],[1795442640000,"S","CONSUMO",117,1,"João Silva","EMPILHADEIRA 1","qr"],[1795606500000,"S","CONSUMO",117,1,"João Silva","PICADOR","qr"],[1795347300000,"S","CONSUMO",117,3,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795783200000,"S","CONSUMO",117,2,"João Silva","","qr"],[1795784820000,"S","CONSUMO",118,1,"Pedro Alves","SERRA FITA 02","qr"],[1796222640000,"S","CONSUMO",118,1,"Carlos Souza","SERRA FITA 02","qr"],[1795455420000,"S","CONSUMO",119,3,"Pedro Alves","","qr"],[1795888620000,"S","CONSUMO",119,1,"Lucas Mendes","CALDEIRA","wa"],[1795962780000,"S","CONSUMO",119,1,"Ana Rocha","CALDEIRA","qr"],[1795176240000,"S","CONSUMO",119,2,"João Silva","","wa"],[1795533240000,"S","CONSUMO",119,3,"João Silva","SERRA FITA 02","wa"],[1795623540000,"S","CONSUMO",119,3,"Carlos Souza","REFEITÓRIO","qr"],[1796056200000,"S","CONSUMO",119,2,"Pedro Alves","CALDEIRA","qr"],[1795876500000,"S","CONSUMO",120,2,"Lucas Mendes","PICADOR","qr"],[1795524780000,"S","CONSUMO",120,1,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795951500000,"S","CONSUMO",121,1,"Marcos Lima","REFEITÓRIO","qr"],[1795710300000,"S","CONSUMO",121,3,"Marcos Lima","PICADOR","qr"],[1795801200000,"S","CONSUMO",121,1,"Marcos Lima","CALDEIRA","qr"],[1795975980000,"S","CONSUMO",121,5,"Pedro Alves","REFEITÓRIO","qr"],[1795534560000,"S","CONSUMO",121,10,"Carlos Souza","CALDEIRA","qr"],[1795873920000,"S","CONSUMO",121,3,"Lucas Mendes","ESTUFA 3","wa"],[1795190100000,"S","CONSUMO",121,2,"Carlos Souza","PICADOR","qr"],[1795347180000,"S","CONSUMO",122,3,"Carlos Souza","","qr"],[1796213700000,"S","CONSUMO",122,1,"Pedro Alves","ESTUFA 3","qr"],[1796126460000,"S","CONSUMO",122,1,"Ana Rocha","","qr"],[1795974360000,"S","CONSUMO",122,3,"Marcos Lima","PICADOR","wa"],[1796126100000,"S","CONSUMO",122,4,"Ana Rocha","","qr"],[1795193160000,"S","CONSUMO",123,1,"Ana Rocha","SERRA FITA 02","wa"],[1795882800000,"S","CONSUMO",123,3,"Carlos Souza","ESTUFA 3","wa"],[1796054400000,"E","COMPRA",107,20,"Compras","","wa"],[1796133600000,"E","COMPRA",116,10,"Compras","","wa"]]};
   const sitOf = i => !i.inv ? "SEM INVENTÁRIO" : i.saldo <= 0 ? "ZERADO" : i.mn == null ? "DEFINIR MÍN/MÁX" : i.saldo <= i.mn ? "COMPRAR" : (i.mx != null && i.saldo > i.mx) ? "ACIMA DO MÁXIMO" : "OK";
   const sitCls = s => "s-" + s.split(/[ /]/)[0];
-  const IT = DADOS.itens.map(([cod, nome, un, cat, loc, inv, mn, mx, cm]) => ({ cod, nome, un, cat, loc, inv, mn, mx, cm, key: norm(cod + " " + nome) }));
-  const BY = new Map(IT.map(i => [i.cod, i]));
+  const API_URL = "https://defaultbef34cc325ad4433b5d5c8ebb053b2.4f.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/23/workflows/eb9c925b27324cb3a10b069bf252b821/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=eMnBc0ob7AScE4rYYcqWp6OR4sxNei0it0mEh9Ub1eQ";
+  const API_CHAVE = "NHEO5njydKLVkJLavIdh5R8T";
+  let LIVE = false;
+  let IT = DADOS.itens.map(([cod, nome, un, cat, loc, inv, mn, mx, cm]) => ({ cod, nome, un, cat, loc, inv, mn, mx, cm, key: norm(cod + " " + nome) }));
+  let BY = new Map(IT.map(i => [i.cod, i]));
   let MOVS = DADOS.mov.map(([t, d, mot, cod, q, sol, tag, src]) => ({ t, d, mot, cod, q, sol, tag, src }));
   let MV = [];
   function recalcular() {
     const ent = new Map(), sai = new Map(), ult = new Map();
     MOVS.forEach(m => { if (m.d === "E") ent.set(m.cod, (ent.get(m.cod) || 0) + m.q); else { sai.set(m.cod, (sai.get(m.cod) || 0) + m.q); if (m.t > (ult.get(m.cod) || 0)) ult.set(m.cod, m.t); } });
-    IT.forEach(i => { i.ent = r3(ent.get(i.cod) || 0); i.sai = r3(sai.get(i.cod) || 0); i.ult = ult.get(i.cod) || null; i.saldo = r3(i.ent - i.sai); i.sit = sitOf(i); });
+    if (!LIVE) IT.forEach(i => { i.ent = r3(ent.get(i.cod) || 0); i.sai = r3(sai.get(i.cod) || 0); i.ult = ult.get(i.cod) || null; i.saldo = r3(i.ent - i.sai); i.sit = sitOf(i); });
     MV = MOVS.map(m => { const it = BY.get(m.cod); return Object.assign({}, m, { nome: it ? it.nome : "Item " + m.cod, un: it ? it.un : "", key: norm([m.cod, it && it.nome, m.sol, m.tag].join(" ")) }); }).sort((a, b) => b.t - a.t);
   }
   recalcular();
-  const cats = [...new Set(IT.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const catOpts = cats.map(c => '<option>' + esc(c) + '</option>').join("") + '<option value="__sem">(sem categoria)</option>';
-  $("#cat").insertAdjacentHTML("beforeend", catOpts);
-  $("#invCat").insertAdjacentHTML("beforeend", catOpts);
+  let cats = [];
+  function montarCategorias() {
+    cats = [...new Set(IT.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const opts = '<option value="">Todas as categorias</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join("") + '<option value="__sem">(sem categoria)</option>';
+    ["#cat", "#invCat"].forEach(id => { const el = $(id), v = el.value; el.innerHTML = opts; el.value = v; });
+    const dl = $("#ieCats"); if (dl) dl.innerHTML = cats.map(c => '<option value="' + esc(c) + '">').join("");
+  }
+  montarCategorias();
 
   // ---------- Tema ----------
   const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -1845,7 +1877,7 @@
     $("#shBody").innerHTML = '<span class="ax-code">#' + i.cod + '</span><h2 id="shTitle">' + esc(i.nome) + '</h2><div class="ax-sub">' + esc(i.cat || "Sem categoria") + (i.loc ? ' · ' + esc(i.loc) : '') + '</div>' +
       '<div class="ax-big"><div><b>' + fmtN(i.saldo) + '</b><span class="u">' + esc(i.un || "un.") + ' em estoque</span></div><span class="ax-pill ' + sitCls(i.sit) + '">' + esc(i.sit) + '</span></div>' +
       '<div class="ax-kv"><div><span>Mínimo</span><b>' + fmtN(i.mn) + '</b></div><div><span>Máximo</span><b>' + fmtN(i.mx) + '</b></div><div><span>Consumo/mês</span><b>' + fmtN(i.cm) + '</b></div><div><span>Entradas</span><b>' + fmtN(i.ent) + '</b></div><div><span>Saídas</span><b>' + fmtN(i.sai) + '</b></div><div><span>Última saída</span><b>' + (i.ult ? fData(i.ult) : "—") + '</b></div></div>' +
-      '<button type="button" class="btn btn-primary ax-full" data-baixa="' + i.cod + '">Dar baixa deste item</button><p class="ax-hint">Abre o lançamento já com o código e o nome preenchidos.</p>' +
+      '<div class="ax-actions ax-2" style="margin-top:0"><button type="button" class="btn btn-neutral" data-editar-item="' + i.cod + '">Editar item</button><button type="button" class="btn btn-primary" data-baixa="' + i.cod + '">Dar baixa</button></div><p class="ax-hint">Abre o lançamento já com o código e o nome preenchidos.</p>' +
       '<h3 class="ax-h3">Últimos lançamentos</h3>' + (H.length ? '<ul class="ax-hist">' + H.map(m => '<li><span class="ax-sub">' + fData(m.t) + '</span><span style="min-width:0;overflow-wrap:anywhere">' + (m.d === "S" ? "Saída" : "Entrada") + ' · ' + esc(m.sol || m.mot) + (m.tag ? ' · ' + esc(m.tag) : '') + srcTag(m) + '</span><b class="' + (m.d === "S" ? "neg" : "pos") + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</b></li>').join("") + '</ul>' : '<p class="ax-sub">Nenhum lançamento ainda.</p>');
     $("#shBg").hidden = false; $("#sheet").hidden = false; $("#sheet").scrollTop = 0; $("#shClose").focus();
   }
@@ -2119,7 +2151,95 @@
   function renderInv() { renderDraft(); renderHist(); }
 
   function renderAll() { renderPainel(); renderMov(); renderEst(); renderBuy(); if (fichaCod) abrirFicha(fichaCod); }
+
+  // ---------- Planilha (Power Automate) ----------
+  const COLS_EDIT = ["ITEM", "UNIDADE", "CATEGORIA", "LOCALIZAÇÃO", "INVENTARIADO", "ESTOQUE MÍNIMO", "ESTOQUE MÁXIMO"];
+  const num = v => { if (v == null || v === "") return null; const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; };
+  const serialMs = v => { const n = num(v); return n ? Math.round((n - 25569) * 864e5 + new Date().getTimezoneOffset() * 6e4) : null; };
+  async function api(corpo) {
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ chave: API_CHAVE }, corpo)) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.ok === false) throw new Error((j && (j.erro || j.mensagem)) || ("HTTP " + r.status));
+    return j;
+  }
+  function deLinha(l) {
+    const it = { cod: num(l["CÓDIGO"]), nome: l["ITEM"] || "", un: l["UNIDADE"] || "", cat: l["CATEGORIA"] || "", loc: l["LOCALIZAÇÃO"] || "",
+      inv: String(l["INVENTARIADO"] || "").toUpperCase().startsWith("S"), mn: num(l["ESTOQUE MÍNIMO"]), mx: num(l["ESTOQUE MÁXIMO"]), cm: num(l["CONSUMO MÉDIO/MÊS"]),
+      ent: num(l["ENTRADAS"]) || 0, sai: num(l["SAÍDAS"]) || 0, saldo: num(l["SALDO ATUAL"]) || 0, sit: l["SITUAÇÃO"] || "", ult: serialMs(l["ÚLTIMA SAÍDA"]) };
+    if (!it.sit) it.sit = sitOf(it);
+    it.key = norm(it.cod + " " + it.nome); return it;
+  }
+  function aplicarLinhas(linhas) {
+    LIVE = true;
+    IT = linhas.map(deLinha).filter(i => i.cod != null).sort((a, b) => a.cod - b.cod);
+    BY = new Map(IT.map(i => [i.cod, i]));
+    MOVS = []; recalcular(); montarCategorias();
+    $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
+  }
+  function statusPlanilha(txt, tipo) {
+    $$(".ax-chip-demo").forEach(c => { c.textContent = txt; c.style.background = tipo === "ok" ? "var(--success-soft)" : tipo === "err" ? "var(--danger-soft)" : ""; c.style.color = tipo === "ok" ? "var(--success)" : tipo === "err" ? "var(--danger)" : ""; });
+  }
+  async function carregarEstoque() {
+    if (!API_URL) return;
+    const cache = lsGet("alm-cache-estoque");
+    if (cache && cache.linhas) { aplicarLinhas(cache.linhas); renderAll(); renderPlan(); statusPlanilha("Planilha · " + dtBR(cache.em) + " · atualizando…"); }
+    else statusPlanilha("Carregando a planilha…");
+    try {
+      const j = await api({ acao: "listar", tabela: "tbEstoque" });
+      const linhas = (j.linhas || []).map(l => { const o = {}; Object.keys(l).forEach(k => { if (k[0] !== "@" && k !== "ItemInternalId") o[k] = l[k]; }); return o; });
+      lsSet("alm-cache-estoque", { em: Date.now(), linhas });
+      aplicarLinhas(linhas); renderAll(); renderPlan(); statusPlanilha("Planilha · atualizado às " + fHora(Date.now()), "ok");
+    } catch (e) {
+      statusPlanilha(cache ? "Sem conexão · mostrando " + dtBR(cache.em) : "Não consegui ler a planilha", "err");
+      toast("Não consegui ler a planilha", String(e.message || e), true);
+    }
+  }
+
+  // ---------- Editar / novo item ----------
+  const ieD = $("#itemDlg");
+  let ieCod = null;
+  function abrirEditor(cod) {
+    const i = cod != null ? BY.get(cod) : null; ieCod = i ? i.cod : null;
+    $("#ieTitle").textContent = i ? "Editar item #" + i.cod : "Novo item";
+    $("#ieSub").textContent = LIVE ? "As alterações vão direto para a planilha (aba ESTOQUE)." : "Sem ligação com a planilha: a alteração fica só nesta tela.";
+    const prox = Math.max(0, ...IT.map(x => x.cod)) + 1;
+    $("#ieCod").value = i ? i.cod : prox; $("#ieCod").disabled = !!i;
+    $("#ieNome").value = i ? i.nome : ""; $("#ieUn").value = i ? i.un : "UNI"; $("#ieCat").value = i ? i.cat : ""; $("#ieLoc").value = i ? i.loc : "";
+    $("#ieInv").value = i && i.inv ? "SIM" : "NÃO"; $("#ieMn").value = i && i.mn != null ? i.mn : ""; $("#ieMx").value = i && i.mx != null ? i.mx : "";
+    $("#ieErro").textContent = ""; ieD.showModal(); $("#ieNome").focus();
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-editar-item]"); if (b) abrirEditor(+b.dataset.editarItem); });
+  $("#novoItem").addEventListener("click", () => abrirEditor(null));
+  $("#ieX").addEventListener("click", () => ieD.close()); $("#ieCancel").addEventListener("click", () => ieD.close());
+  $("#ieForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const erro = t => { $("#ieErro").textContent = t; };
+    const cod = num($("#ieCod").value), nome = $("#ieNome").value.trim().toUpperCase(), mn = num($("#ieMn").value), mx = num($("#ieMx").value);
+    if (cod == null || cod <= 0) return erro("Informe um código válido.");
+    if (!nome) return erro("Informe o nome do item.");
+    if (ieCod == null && BY.has(cod)) return erro("Já existe um item com o código " + cod + ".");
+    if (mn != null && mx != null && mn > mx) return erro("O mínimo não pode ser maior que o máximo.");
+    const item = { "ITEM": nome, "UNIDADE": $("#ieUn").value.trim().toUpperCase(), "CATEGORIA": $("#ieCat").value.trim().toUpperCase(), "LOCALIZAÇÃO": $("#ieLoc").value.trim().toUpperCase(),
+      "INVENTARIADO": $("#ieInv").value, "ESTOQUE MÍNIMO": mn == null ? "" : mn, "ESTOQUE MÁXIMO": mx == null ? "" : mx };
+    const btn = $("#ieSalvar"); btn.disabled = true; btn.textContent = "Salvando…";
+    try {
+      if (LIVE) {
+        if (ieCod == null) await api({ acao: "criar", tabela: "tbEstoque", item: Object.assign({ "CÓDIGO": cod, "CADASTRO": "Tela almoxarifado" }, item) });
+        else await api({ acao: "atualizar", tabela: "tbEstoque", chaveColuna: "CÓDIGO", chaveValor: String(cod), item });
+      }
+      let it = BY.get(cod);
+      if (!it) { it = { cod, ent: 0, sai: 0, saldo: 0, cm: null, ult: null }; IT.push(it); IT.sort((a, b) => a.cod - b.cod); BY.set(cod, it); }
+      Object.assign(it, { nome, un: item["UNIDADE"], cat: item["CATEGORIA"], loc: item["LOCALIZAÇÃO"], inv: item["INVENTARIADO"] === "SIM", mn, mx });
+      it.sit = sitOf(it); it.key = norm(cod + " " + nome);
+      const c = lsGet("alm-cache-estoque"); if (c) lsSet("alm-cache-estoque", null);
+      ieD.close(); montarCategorias(); renderAll(); renderPlan();
+      toast(ieCod == null ? "Item cadastrado" : "Item atualizado", "#" + cod + " " + nome + (LIVE ? " · gravado na planilha" : " · só nesta tela"));
+    } catch (err) { erro("Não consegui gravar na planilha: " + (err.message || err)); }
+    finally { btn.disabled = false; btn.textContent = "Salvar"; }
+  });
+
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
+  carregarEstoque();
 })();
 </script>
 </body>
