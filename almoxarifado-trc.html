@@ -1416,6 +1416,25 @@
   }
   .ax-planbar[hidden], .ax-sheet[hidden], .ax-sheet-bg[hidden] { display:none !important; }
   .ax-sheet-bg { z-index:1200; } .ax-sheet { z-index:1201; }
+
+/* carregamento */
+#axBar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2000; overflow: hidden; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#axBar.on { opacity: 1; }
+#axBar::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--accent, #2563eb); border-radius: 3px; animation: axBar 1.1s ease-in-out infinite; }
+@keyframes axBar { 0% { left: -40%; } 100% { left: 100%; } }
+#axBarTxt { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2000; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface, #fff); color: var(--text-2, #555); box-shadow: 0 2px 10px rgba(0,0,0,.15); pointer-events: none; }
+#axBarTxt:empty { display: none; }
+.ax-spin { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: axSpin .7s linear infinite; flex: none; }
+.ax-spin[hidden] { display: none !important; }
+@keyframes axSpin { to { transform: rotate(360deg); } }
+.ax-search .ax-spin { color: var(--accent, #2563eb); margin: 0 4px 0 6px; }
+.ax-busy { opacity: .7; pointer-events: none; }
+.ax-busy #ieSalvar { opacity: 1; }
+.ax-item.ax-sync { animation: axPulse 1s ease-in-out infinite; }
+.ax-item.ax-ok { box-shadow: inset 3px 0 0 var(--success, #16a34a); background: var(--success-soft, #dcfce7) !important; transition: background .4s; }
+@keyframes axPulse { 50% { opacity: .55; } }
+.ax-chip-demo { user-select: none; }
+button[hidden], .btn[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -1550,7 +1569,7 @@
       </header>
       <div class="ax-chips" id="sitChips" role="group" aria-label="Filtrar situação"></div>
       <div class="ax-tools">
-        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qEst" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"></label>
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qEst" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"><span class="ax-spin" id="qEstSpin" hidden title="Buscando na planilha"></span></label>
         <select id="cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
       </div>
       <p class="ax-count" id="cEst"></p>
@@ -1664,6 +1683,7 @@
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
   </button>
 </div>
+<div id="axBar" aria-hidden="true"></div><div id="axBarTxt" role="status" aria-live="polite"></div>
 <script>
 (function () {
   "use strict";
@@ -2169,30 +2189,81 @@
     if (!it.sit) it.sit = sitOf(it);
     it.key = norm(it.cod + " " + it.nome); return it;
   }
-  function aplicarLinhas(linhas) {
+  const limpa = l => { const o = {}; Object.keys(l).forEach(k => { if (k[0] !== "@" && k !== "ItemInternalId") o[k] = l[k]; }); return o; };
+  let ROWS = new Map(), FULL = false;
+  function aplicarLinhas(linhas, substituir) {
     LIVE = true;
-    IT = linhas.map(deLinha).filter(i => i.cod != null).sort((a, b) => a.cod - b.cod);
+    if (substituir) ROWS = new Map();
+    linhas.forEach(l => { const c = num(l["CÓDIGO"]); if (c != null) ROWS.set(c, l); });
+    IT = [...ROWS.values()].map(deLinha).sort((a, b) => a.cod - b.cod);
     BY = new Map(IT.map(i => [i.cod, i]));
     MOVS = []; recalcular(); montarCategorias();
     $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
   }
-  function statusPlanilha(txt, tipo) {
-    $$(".ax-chip-demo").forEach(c => { c.textContent = txt; c.style.background = tipo === "ok" ? "var(--success-soft)" : tipo === "err" ? "var(--danger-soft)" : ""; c.style.color = tipo === "ok" ? "var(--success)" : tipo === "err" ? "var(--danger)" : ""; });
+  // barra de carregamento global
+  let busyN = 0;
+  function busy(on, txt) {
+    busyN = Math.max(0, busyN + (on ? 1 : -1));
+    const b = $("#axBar"); b.classList.toggle("on", busyN > 0);
+    if (txt != null) $("#axBarTxt").textContent = txt;
+    if (!busyN) $("#axBarTxt").textContent = "";
   }
-  async function carregarEstoque() {
-    if (!API_URL) return;
+  async function comBarra(txt, fn) { busy(true, txt); try { return await fn(); } finally { busy(false); } }
+  function statusPlanilha(txt, tipo, carregando) {
+    $$(".ax-chip-demo").forEach(c => { c.innerHTML = (carregando ? '<span class="ax-spin"></span>' : '<span aria-hidden="true">↻</span>') + esc(txt); c.title = "Toque para recarregar da planilha"; c.style.cursor = "pointer";
+      c.style.background = tipo === "ok" ? "var(--success-soft)" : tipo === "err" ? "var(--danger-soft)" : ""; c.style.color = tipo === "ok" ? "var(--success)" : tipo === "err" ? "var(--danger)" : ""; });
+  }
+  const listar = (filtro, top, skip) => api({ acao: "listar", tabela: "tbEstoque", filtro: filtro || "ITEM ne ''", top: top || 50, skip: skip || 0 }).then(j => (j.linhas || []).map(limpa));
+  const salvarCache = () => lsSet("alm-cache-estoque", { em: Date.now(), linhas: [...ROWS.values()] });
+  let carregando = false;
+  async function carregarEstoque(forcar) {
+    if (!API_URL || carregando) return; carregando = true;
     const cache = lsGet("alm-cache-estoque");
-    if (cache && cache.linhas) { aplicarLinhas(cache.linhas); renderAll(); renderPlan(); statusPlanilha("Planilha · " + dtBR(cache.em) + " · atualizando…"); }
-    else statusPlanilha("Carregando a planilha…");
+    busy(true, "Lendo a planilha…");
     try {
-      const j = await api({ acao: "listar", tabela: "tbEstoque" });
-      const linhas = (j.linhas || []).map(l => { const o = {}; Object.keys(l).forEach(k => { if (k[0] !== "@" && k !== "ItemInternalId") o[k] = l[k]; }); return o; });
-      lsSet("alm-cache-estoque", { em: Date.now(), linhas });
-      aplicarLinhas(linhas); renderAll(); renderPlan(); statusPlanilha("Planilha · atualizado às " + fHora(Date.now()), "ok");
+      if (cache && cache.linhas && !forcar) { aplicarLinhas(cache.linhas, true); FULL = true; renderAll(); renderPlan(); }
+      else {
+        statusPlanilha("Carregando os primeiros itens…", "", true);
+        aplicarLinhas(await listar("", 50, 0), true); renderAll(); renderPlan();
+      }
+      // restante em paralelo, 500 por vez
+      const PAG = 500, PAR = 3; let novos = [], skip = 0, fim = false;
+      while (!fim) {
+        statusPlanilha((FULL ? "Atualizando" : "Carregando") + " · " + (skip ? skip.toLocaleString("pt-BR") + " itens lidos" : "lendo…"), "", true);
+        const lotes = await Promise.all(Array.from({ length: PAR }, (_, k) => listar("", PAG, skip + k * PAG)));
+        lotes.forEach(l => { novos = novos.concat(l); if (l.length < PAG) fim = true; });
+        skip += PAR * PAG;
+        if (!FULL) { aplicarLinhas(novos); renderAll(); }
+      }
+      aplicarLinhas(novos, true); FULL = true; salvarCache(); renderAll(); renderPlan();
+      statusPlanilha("Planilha · " + IT.length.toLocaleString("pt-BR") + " itens · " + fHora(Date.now()), "ok");
     } catch (e) {
       statusPlanilha(cache ? "Sem conexão · mostrando " + dtBR(cache.em) : "Não consegui ler a planilha", "err");
       toast("Não consegui ler a planilha", String(e.message || e), true);
-    }
+    } finally { carregando = false; busy(false); }
+  }
+  document.addEventListener("click", e => { if (e.target.closest(".ax-chip-demo") && LIVE) { toast("Recarregando da planilha…"); carregarEstoque(true); } });
+  // busca no servidor enquanto a lista completa não chegou (1 s após parar de digitar)
+  let qT = null, qSeq = 0;
+  $("#qEst").addEventListener("input", () => {
+    clearTimeout(qT); $("#qEstSpin").hidden = true;
+    const q = $("#qEst").value.trim(); if (!LIVE || FULL || q.length < 2) return;
+    $("#qEstSpin").hidden = false;
+    qT = setTimeout(async () => {
+      const id = ++qSeq, v = q.toUpperCase().replace(/'/g, "''");
+      try {
+        const reqs = [comBarra("Buscando “" + q + "” na planilha…", () => listar("contains(ITEM,'" + v + "')", 50, 0))];
+        if (/^\d+$/.test(q)) reqs.push(listar("CÓDIGO eq '" + q + "'", 5, 0));
+        const res = (await Promise.all(reqs)).flat();
+        if (id === qSeq && !FULL) { aplicarLinhas(res); renderEst(); }
+      } catch (e) { toast("Falha na busca", String(e.message || e), true); }
+      finally { if (id === qSeq) $("#qEstSpin").hidden = true; }
+    }, 1000);
+  });
+  async function recarregarItem(cod) {
+    const l = await listar("CÓDIGO eq '" + cod + "'", 5, 0);
+    if (l.length) { aplicarLinhas(l); if (FULL) salvarCache(); }
+    return l.length > 0;
   }
 
   // ---------- Editar / novo item ----------
@@ -2221,7 +2292,7 @@
     if (mn != null && mx != null && mn > mx) return erro("O mínimo não pode ser maior que o máximo.");
     const item = { "ITEM": nome, "UNIDADE": $("#ieUn").value.trim().toUpperCase(), "CATEGORIA": $("#ieCat").value.trim().toUpperCase(), "LOCALIZAÇÃO": $("#ieLoc").value.trim().toUpperCase(),
       "INVENTARIADO": $("#ieInv").value, "ESTOQUE MÍNIMO": mn == null ? "" : mn, "ESTOQUE MÁXIMO": mx == null ? "" : mx };
-    const btn = $("#ieSalvar"); btn.disabled = true; btn.textContent = "Salvando…";
+    const btn = $("#ieSalvar"); btn.disabled = true; btn.innerHTML = '<span class="ax-spin"></span>Salvando na planilha…'; $("#ieForm").classList.add("ax-busy"); busy(true, "Gravando #" + cod + "…");
     try {
       if (LIVE) {
         if (ieCod == null) await api({ acao: "criar", tabela: "tbEstoque", item: Object.assign({ "CÓDIGO": cod, "CADASTRO": "Tela almoxarifado" }, item) });
@@ -2231,12 +2302,18 @@
       if (!it) { it = { cod, ent: 0, sai: 0, saldo: 0, cm: null, ult: null }; IT.push(it); IT.sort((a, b) => a.cod - b.cod); BY.set(cod, it); }
       Object.assign(it, { nome, un: item["UNIDADE"], cat: item["CATEGORIA"], loc: item["LOCALIZAÇÃO"], inv: item["INVENTARIADO"] === "SIM", mn, mx });
       it.sit = sitOf(it); it.key = norm(cod + " " + nome);
-      const c = lsGet("alm-cache-estoque"); if (c) lsSet("alm-cache-estoque", null);
       ieD.close(); montarCategorias(); renderAll(); renderPlan();
       toast(ieCod == null ? "Item cadastrado" : "Item atualizado", "#" + cod + " " + nome + (LIVE ? " · gravado na planilha" : " · só nesta tela"));
+      if (LIVE) { flash(cod, "sync"); comBarra("Conferindo #" + cod + " na planilha…", () => recarregarItem(cod)).then(ok => { renderAll(); renderPlan(); flash(cod, ok ? "ok" : ""); }).catch(() => flash(cod, "")); }
     } catch (err) { erro("Não consegui gravar na planilha: " + (err.message || err)); }
-    finally { btn.disabled = false; btn.textContent = "Salvar"; }
+    finally { btn.disabled = false; btn.textContent = "Salvar"; $("#ieForm").classList.remove("ax-busy"); busy(false); }
   });
+
+  // destaca a linha do item enquanto confere / depois de atualizado
+  const FLASH = new Map();
+  function flash(cod, st) { if (st) FLASH.set(cod, st); else FLASH.delete(cod); pintaFlash(); if (st === "ok") setTimeout(() => { FLASH.delete(cod); pintaFlash(); }, 2500); }
+  function pintaFlash() { $$(".ax-item[data-cod]").forEach(row => { const st = FLASH.get(+row.dataset.cod); row.classList.toggle("ax-sync", st === "sync"); row.classList.toggle("ax-ok", st === "ok"); }); }
+  new MutationObserver(() => { if (FLASH.size) pintaFlash(); }).observe(document.body, { childList: true, subtree: true });
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
   carregarEstoque();
