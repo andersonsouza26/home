@@ -2265,7 +2265,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       (!travado(r) && restante(r) > 0 ? '<button class="btn btn-primary ax-full" type="button" data-editar="' + esc(r.id) + '" style="margin-top:12px">Corrigir inventário (restam ' + Math.ceil(restante(r) / 60000) + ' min)</button>' : '<p class="ax-hint">' + (travado(r) ? 'Já lançado na planilha: não pode mais ser corrigido.' : 'Prazo de correção (20 min após a confirmação) encerrado.') + '</p>') +
       edicoesHTML(r) +
       (LIVE && etapa(r) >= 2 && (r.itens || []).some(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt) ? '<button class="btn btn-neutral ax-full" type="button" data-minmax="' + esc(r.id) + '" style="margin-top:12px">Aplicar mínimo/máximo revistos no estoque (' + (r.itens || []).filter(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt).length + ')</button>' : '') +
-      (etapa(r) === 4 ? '<p class="ax-hint pos">Ajuste feito em ' + dtBR(r.ajustadoEm) + ' · confirmado por ' + esc(r.ajustadoPor || "—") + '</p>' : '<button class="btn btn-neutral ax-full" type="button" data-ajustado="' + esc(r.id) + '" style="margin-top:12px">Marcar ajuste como feito</button><p class="ax-hint">Use depois que o ajuste aparecer no estoque. Fica registrado quem marcou e quando.</p>');
+      (etapa(r) === 4 ? '<p class="ax-hint pos">Ajuste feito em ' + dtBR(r.ajustadoEm) + ' · confirmado por ' + esc(r.ajustadoPor || "—") + '</p>' : '<button class="btn btn-neutral ax-full" type="button" data-ajustado="' + esc(r.id) + '" style="margin-top:12px">Marcar ajuste como feito</button><p class="ax-hint">O ajuste é lançado automaticamente (tbMov e mín/máx). Use só se precisar marcar manualmente.</p>');
   }
   async function startEdit(r) {
     if (travado(r)) return toast("Não é possível corrigir", "Este inventário já foi lançado.", true);
@@ -2487,8 +2487,26 @@ button[hidden], .btn[hidden] { display: none !important; }
       // confirmado e gravado → etapa "Lançado"
       let r2 = rec; if (rec.status === "pendente") { r2 = Object.assign({}, rec, { status: "gravado", lancadoEm: new Date().toISOString() }); salvarRec(r2, true);
         await emLotes(linhasDeRec(r2).map(l => () => apiInv({ acao: "atualizar", chaveColuna: "CHAVE", chaveValor: l["CHAVE"], item: { "STATUS": l["STATUS"] } })), 6); }
+      if (r2.status === "gravado") await ajustarAuto(r2);
       renderInv(); if (T.length) toast("Inventário #" + rec.num + " gravado na planilha", T.length + " linha" + (T.length > 1 ? "s" : "") + " atualizada" + (T.length > 1 ? "s" : ""));
     } finally { busy(false); }
+  }
+  // ajuste automático: diferenças viram movimentos na tbMov e mín/máx vão para a tbEstoque
+  const serialHoje = d => [(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5, +((d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400).toFixed(6)];
+  async function ajustarAuto(r) {
+    const tag = invId(r.num) + "-", L = (r.itens || []).filter(x => !x.pulado && x.contado != null);
+    const dif = L.filter(x => Math.abs(x.contado - sx(x)) > 1e-9), mm = L.filter(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt);
+    $("#axBarTxt").textContent = "Inventário #" + r.num + " · conferindo ajustes já lançados…";
+    const ja = new Set(await api({ acao: "listar", tabela: "tbMov", filtro: "contains(FONTE,'" + tag + "')", top: 5000, skip: 0 }).then(j => (j.linhas || []).map(l => +l["CÓDIGO"])));
+    const [dia, hora] = serialHoje(new Date());
+    const T = dif.filter(x => !ja.has(x.cod)).map(x => () => api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": x.contado > sx(x) ? "ENTRADA" : "SAÍDA", "MOTIVO": "AJUSTE INVENTÁRIO", "CÓDIGO": x.cod, "ITEM": x.nome || "", "QUANTIDADE": +Math.abs(x.contado - sx(x)).toFixed(4), "SOLICITANTE": "", "APLICAÇÃO/TAG": "", "RESPONSÁVEL": r.por || "", "FONTE": "Ajuste inventário " + tag } }));
+    mm.forEach(x => T.push(() => api({ acao: "atualizar", tabela: "tbEstoque", chaveColuna: "CÓDIGO", chaveValor: String(x.cod), item: { "ESTOQUE MÍNIMO": x.mn == null ? "" : x.mn, "ESTOQUE MÁXIMO": x.mx == null ? "" : x.mx } })));
+    await emLotes(T, 5, (k, n) => { $("#axBarTxt").textContent = "Inventário #" + r.num + " · ajustes " + k + " de " + n; });
+    const r3 = Object.assign({}, r, { status: "ajustado", ajustadoEm: new Date().toISOString(), ajustadoPor: "Automático · " + (r.por || "—"), itens: (r.itens || []).map(x => Object.assign({}, x, { mnAnt: x.mn, mxAnt: x.mx })) });
+    salvarRec(r3, true);
+    await emLotes(linhasDeRec(r3).map(l => () => apiInv({ acao: "atualizar", chaveColuna: "CHAVE", chaveValor: l["CHAVE"], item: { "STATUS": l["STATUS"], "AJUSTE LANÇADO": "SIM", "AJUSTADO POR": l["AJUSTADO POR"], "AJUSTADO EM": l["AJUSTADO EM"] } })), 6, (k, n) => { $("#axBarTxt").textContent = "Inventário #" + r.num + " · finalizando " + k + " de " + n; });
+    await emLotes([...new Set(dif.concat(mm).map(x => x.cod))].map(c => () => recarregarItem(c).catch(() => {})), 5);
+    renderAll(); toast("Inventário #" + r.num + " ajustado automaticamente", dif.length + " movimentação(ões) na tbMov · " + mm.length + " mín/máx atualizado(s)");
   }
   function recsDeLinhas(L) {
     const G = new Map(); L.forEach(l => { const id = String(l["ID INVENTÁRIO"] || ""); if (!/^INV\d+$/.test(id)) return; (G.get(id) || G.set(id, []).get(id)).push(l); });
@@ -2510,6 +2528,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       const merged = P.map(p => { const l = LM.get(p.num); LM.delete(p.num); return l ? Object.assign({}, p, { id: l.id, edicoes: l.edicoes, editadoEm: l.editadoEm, inicio: l.inicio || p.inicio, itens: p.itens ? p.itens.map(x => { const o = (l.itens || []).find(y => y.cod === x.cod); return o ? Object.assign({}, x, { mnAnt: o.mnAnt, mxAnt: o.mxAnt }) : x; }) : p.itens }) : p; });
       const soLocais = [...LM.values()]; lsSet(INV_HLS, merged.concat(soLocais));
       soLocais.forEach(r => sincronizarInv(r)); // envia o que só existia neste aparelho
+      merged.filter(r => r.status === "pendente" || r.status === "gravado").forEach(r => sincronizarInv(r)); // conclui ajustes pendentes
       $("#invFonte").textContent = "Planilha · " + merged.length + " inventário" + (merged.length === 1 ? "" : "s") + (soLocais.length ? " · enviando " + soLocais.length + " deste aparelho" : "");
       renderInv();
     } catch (e) { $("#invFonte").textContent = "sem conexão · mostrando dados deste aparelho"; toast("Não consegui ler os inventários", String(e.message || e), true); }
