@@ -1435,6 +1435,27 @@
 @keyframes axPulse { 50% { opacity: .55; } }
 .ax-chip-demo { user-select: none; }
 button[hidden], .btn[hidden] { display: none !important; }
+
+/* inventário: grade */
+.ax-ring { position: relative; width: 36px; height: 36px; flex: none; }
+.ax-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ax-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke .3s; }
+.ax-ring-c { position: absolute; inset: 0; display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--text-muted); }
+.ax-ring-ok { color: var(--success); }
+.ax-etapa { display: flex; align-items: center; gap: 10px; }
+.ax-etapa-n { font-weight: 600; font-size: .86rem; }
+.ax-mini { padding: 6px 12px; font-size: .8rem; min-height: 0; }
+.ax-plancard { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 16px 18px; margin-bottom: 18px; }
+.ax-plancard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.ax-plancard-top h3 { margin: 0; font-size: 1rem; }
+#view-inventario .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { #view-inventario .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* etapas com círculo + check */
+.ax-steps i { width: 20px; height: 20px; display: grid; place-items: center; font-style: normal; font-size: .66rem; font-weight: 700; color: var(--text-muted); }
+.ax-steps span.on i { color: #fff; }
+.ax-steps span.cur i { border-color: var(--primary); color: var(--primary); }
+#ihGrid tr.g-row > td:first-child { box-shadow: inset 5px 0 0 var(--st, transparent); }
+@media (max-width: 760px) { #ihGrid tr.g-row > td:first-child { box-shadow: none; } #ihGrid tr.g-row { border-left: 5px solid var(--st, transparent); } }
 </style>
 </head>
 <body>
@@ -1600,25 +1621,68 @@ button[hidden], .btn[hidden] { display: none !important; }
       <header class="view-head">
         <div>
           <h1>Inventário</h1>
-          <p>Monte pelo nome ou pela categoria, conte item a item e confirme</p>
+          <p>Planeje, conte item a item, confirme e acompanhe o ajuste · <span id="invFonte">neste aparelho</span></p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary" id="invNovo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Novo inventário</button>
         </div>
       </header>
       <div id="invDraftBox"></div>
-      <h3 class="ax-h3">Planejar novo inventário</h3>
-      <div class="ax-tools">
-        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qInv" type="search" placeholder="Nome do item (ex.: correia)" autocomplete="off" aria-label="Buscar itens para o inventário"></label>
-        <select id="invCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
-      </div>
-      <div class="ax-planbar" id="invPlanBar" hidden>
-        <label><input type="checkbox" id="invAll"> Selecionar todos</label>
-        <span class="ax-sub" id="invPlanN"></span>
-        <span class="sp"></span>
-        <button type="button" class="btn btn-neutral" id="invSave">Salvar planejamento</button>
-        <button type="button" class="btn btn-primary" id="invStart">Contar agora</button>
-      </div>
-      <div id="invPlan"></div>
-      <h3 class="ax-h3">Histórico de inventários</h3>
-      <div id="invHist"></div>
+      <section class="ax-plancard" id="invPlanCard" hidden aria-label="Planejar novo inventário">
+        <div class="ax-plancard-top"><div><h3>Planejar novo inventário</h3><p class="ax-sub">Monte pelo nome ou pela categoria e escolha os itens</p></div>
+          <button type="button" class="ibtn" id="invPlanFechar" aria-label="Fechar" title="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="ax-tools">
+          <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qInv" type="search" placeholder="Nome do item (ex.: correia)" autocomplete="off" aria-label="Buscar itens para o inventário"></label>
+          <select id="invCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+        </div>
+        <div class="ax-planbar" id="invPlanBar" hidden>
+          <label><input type="checkbox" id="invAll"> Selecionar todos</label>
+          <span class="ax-sub" id="invPlanN"></span>
+          <span class="sp"></span>
+          <button type="button" class="btn btn-neutral" id="invSave">Salvar planejamento</button>
+          <button type="button" class="btn btn-primary" id="invStart">Contar agora</button>
+        </div>
+        <div id="invPlan"></div>
+      </section>
+
+      <section class="kpis dk-kpis" id="invKpis" aria-label="Resumo dos inventários"></section>
+
+      <section class="filters" aria-label="Filtros">
+        <div class="f-field f-busca">
+          <label for="ihBusca">Buscar</label>
+          <div class="input-wrap has-icon">
+            <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="ihBusca" placeholder="Nº, planejamento, responsável, item…" autocomplete="off">
+          </div>
+        </div>
+        <div class="f-field"><label for="ihStatus">Etapa</label>
+          <select id="ihStatus"><option value="*">Todas</option><option value="1">Planejado</option><option value="2">Confirmado</option><option value="3">Lançado</option><option value="4">Ajustado</option><option value="0">Cancelado</option></select></div>
+        <div class="f-field"><label for="ihResp">Responsável</label><select id="ihResp"><option value="*">Todos</option></select></div>
+        <div class="f-field"><label for="ihDe">Data de</label><div class="input-wrap"><input type="date" id="ihDe"></div></div>
+        <div class="f-field"><label for="ihAte">Data até</label><div class="input-wrap"><input type="date" id="ihAte"></div></div>
+        <div class="f-field f-acao"><button type="button" class="btn btn-neutral" id="ihLimpar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Limpar filtros</button></div>
+      </section>
+
+      <section class="grid-card" aria-label="Histórico de inventários">
+        <div class="grid-top">
+          <div class="grid-sum" id="ihResumo" aria-live="polite"></div>
+          <div class="grid-size"><label for="ihTam">Por página</label><select id="ihTam"><option>10</option><option selected>15</option><option>25</option><option>50</option></select></div>
+        </div>
+        <div class="grid-scroll">
+          <table class="grid" id="ihGrid">
+            <thead><tr>
+              <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
+              <th>Nº / Planejamento</th><th>Data</th><th>Responsável</th><th class="num">Itens</th><th class="num">Diferenças</th><th>Etapas</th><th class="g-acoes-h">Ações</th>
+            </tr></thead>
+            <tbody id="invHist"></tbody>
+          </table>
+        </div>
+        <div class="grid-empty" id="ihVazio" hidden>
+          <div class="ge-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h4>Nenhum inventário encontrado</h4><p>Ajuste a busca ou os filtros, ou planeje um novo inventário.</p>
+        </div>
+        <footer class="grid-foot"><span id="ihInfo"></span><nav class="pager" id="ihPager" aria-label="Paginação"></nav></footer>
+      </section>
     </div>
   </section>
 
@@ -1948,7 +2012,7 @@ button[hidden], .btn[hidden] { display: none !important; }
   const dlg = $("#invDlg"), dlgB = $("#invDlgBody");
   const hist = () => (lsGet(INV_HLS) || []).sort((a, b) => String(b.criadoEm || b.planejadoEm).localeCompare(String(a.criadoEm || a.planejadoEm)));
   const proxNum = () => Math.max(0, ...hist().map(r => +r.num || 0)) + 1;
-  function salvarRec(rec) { const H = lsGet(INV_HLS) || [], i = H.findIndex(x => x.id === rec.id); if (i >= 0) H[i] = rec; else H.unshift(rec); lsSet(INV_HLS, H.slice(0, 100)); return true; }
+  function salvarRec(rec, semSync) { const H = lsGet(INV_HLS) || [], i = H.findIndex(x => x.id === rec.id); if (i >= 0) H[i] = rec; else H.unshift(rec); lsSet(INV_HLS, H.slice(0, 200)); if (!semSync && typeof sincronizarInv === "function") sincronizarInv(rec); return true; }
 
   function invList() { const q = norm($("#qInv").value.trim()), c = $("#invCat").value; if (!q && !c) return [];
     return IT.filter(i => (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q))); }
@@ -2072,7 +2136,7 @@ button[hidden], .btn[hidden] { display: none !important; }
     const rec = { num: P && P.num ? P.num : proxNum(), planejadoEm: P ? P.planejadoEm : null, planejadoPor: P ? P.planejadoPor : null, id: invDraft.id, criadoEm: new Date().toISOString(), inicio: invDraft.ini, por, filtro: invDraft.filtro || "", status: "pendente", resumo: resumo(L), itens: L };
     lsSet(INV_NOME, por); salvarRec(rec);
     invDraft = null; lsSet(INV_LS, null); $("#qInv").value = ""; $("#invCat").value = ""; invSel = new Set(); renderPlan();
-    dlg.close(); toast("Inventário #" + rec.num + " confirmado", "Aguardando lançamento na planilha (ainda sem ligação).");
+    dlg.close(); toast("Inventário #" + rec.num + " confirmado", LIVE ? "Gravando na planilha…" : "Sem ligação com a planilha.");
   }
   function salvarCorrecao(b) {
     const d = invDraft, r0 = d.rec0, por = $("#invPor").value.trim(), mot = ($("#invMot") || {}).value || "", msg = $("#invMsg");
@@ -2095,11 +2159,12 @@ button[hidden], .btn[hidden] { display: none !important; }
 
   // histórico
   const etapa = r => r.status === "ajustado" ? 4 : r.status === "gravado" ? 3 : r.status === "planejado" ? 1 : r.status === "cancelado" ? 0 : 2;
-  const travado = r => ["gravado", "ajustado", "cancelado", "planejado"].includes(r.status);
+  const travado = r => ["ajustado", "cancelado", "planejado"].includes(r.status);
   const planTxt = r => String(r.filtro || "").replace(/"/g, "").trim() || "sem filtro";
   function stPill(r) { const e = etapa(r);
     return r.status === "cancelado" ? '<span class="ax-st" style="--c:#71717a">Cancelado</span>' : e === 1 ? '<span class="ax-st" style="--c:#8b5cf6">Planejado · aguardando contagem</span>' : e === 4 ? '<span class="ax-st" style="--c:#16a34a">Ajuste feito</span>' : e === 3 ? '<span class="ax-st" style="--c:#2a78d6">Lançado na planilha</span>' : '<span class="ax-st" style="--c:#d97706">Aguardando lançamento</span>'; }
-  const passos = r => { const e = etapa(r); return '<div class="ax-steps">' + ["Planejado", "Confirmado", "Lançado", "Ajustado"].map((l, i) => '<span class="' + (i < e ? 'on' : '') + '"><i></i>' + l + '</span>').join('') + '</div>'; };
+  const OKI = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const passos = r => { const e = etapa(r); return '<div class="ax-steps">' + ["Planejado", "Confirmado", "Lançado", "Ajustado"].map((l, i) => '<span class="' + (i < e ? 'on' : '') + (i === e ? ' cur' : '') + '"><i>' + (i < e ? OKI : i + 1) + '</i>' + l + '</span>').join('') + '</div>'; };
   function renderDraft() {
     const box = $("#invDraftBox"); if (!invDraft) { box.innerHTML = ""; return; }
     const ed = invDraft.editando;
@@ -2109,13 +2174,78 @@ button[hidden], .btn[hidden] { display: none !important; }
     if (e.target.closest("#invContinuar")) invDraft.editando ? openReview() : openCount();
     if (e.target.closest("#invDescartar")) ask({ titulo: "Descartar rascunho?", texto: "O que já foi contado neste rascunho será perdido. Planejamentos salvos continuam no histórico.", ok: "Descartar", perigo: true }).then(v => { if (v) { invDraft = null; lsSet(INV_LS, null); renderInv(); toast("Rascunho descartado"); } });
   });
-  function renderHist() {
-    const H = hist(), box = $("#invHist");
-    if (!H.length) { box.innerHTML = '<div class="ax-empty">Nenhum inventário registrado ainda.</div>'; return; }
-    box.innerHTML = '<div class="ax-list">' + H.map(r => { const s = r.resumo || {};
-      return '<button class="ax-hcard' + (etapa(r) === 4 ? ' done' : '') + '" type="button" data-hist="' + esc(r.id) + '"><span class="ax-hnum">#' + esc(r.num || "—") + '</span><div class="ax-hmain"><div class="ax-htop"><span class="ax-name">' + esc(planTxt(r)) + '</span>' + stPill(r) + '</div><div class="ax-sub">' + (r.status === "planejado" || r.status === "cancelado" ? 'Planejado ' + dtBR(r.planejadoEm) + ' por ' + esc(r.planejadoPor || "—") : dtBR(r.criadoEm) + ' · por ' + esc(r.por || "—")) + (r.edicoes && r.edicoes.length ? ' · corrigido ' + r.edicoes.length + '×' : '') + '</div><div class="ax-tags"><span>' + (s.itens || 0) + ' itens</span><span>' + (s.contados || 0) + ' contados</span><span class="' + (s.divergencias ? 'w' : '') + '">' + (s.divergencias || 0) + ' com diferença</span>' + (s.minmax ? '<span>' + s.minmax + ' mín/máx</span>' : '') + (s.pulados ? '<span>' + s.pulados + ' pulado' + (s.pulados > 1 ? 's' : '') + '</span>' : '') + '</div>' + passos(r) + '</div></button>'; }).join("") + '</div>';
+  // ---------- Histórico em grade (padrão Solicitações) ----------
+  const COR_ET = { 0: "#71717a", 1: "#8b5cf6", 2: "#d97706", 3: "#2a78d6", 4: "#16a34a" };
+  const ET_NOME = ["Cancelado", "Planejado", "Confirmado", "Lançado", "Ajustado"];
+  const resp = r => r.status === "planejado" || r.status === "cancelado" ? (r.planejadoPor || "") : (r.por || "");
+  const dataRec = r => r.status === "planejado" || r.status === "cancelado" ? r.planejadoEm : (r.criadoEm || r.planejadoEm);
+  function anel(r) { // 4 etapas: arco por etapa concluída, check no fim
+    const e = etapa(r), C = 2 * Math.PI * 15, seg = C / 4, gap = 3, cor = COR_ET[e];
+    let arcs = ""; for (let i = 0; i < 4; i++) arcs += '<circle cx="18" cy="18" r="15" stroke="' + (i < e ? cor : 'var(--hover)') + '" stroke-dasharray="' + (seg - gap).toFixed(2) + ' ' + (C - seg + gap).toFixed(2) + '" stroke-dashoffset="' + (-(i * seg)).toFixed(2) + '"/>';
+    const centro = e === 4 ? '<svg class="ax-ring-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : r.status === "cancelado" ? '<span style="color:' + cor + '">×</span>' : '<b>' + e + '</b>';
+    return '<div class="ax-ring" title="' + ET_NOME[e] + ' · etapa ' + e + ' de 4"><svg viewBox="0 0 36 36">' + arcs + '</svg><span class="ax-ring-c">' + centro + '</span></div>';
   }
-  $("#invHist").addEventListener("click", e => { const b = e.target.closest("[data-hist]"); if (!b) return; const r = hist().find(x => x.id === b.dataset.hist); if (r) openView(r); });
+  const sx = x => x.saldoSistema != null ? x.saldoSistema : x.saldo;
+  const IH = { pag: 1, kpi: null, abertos: new Set() };
+  function ihFiltrados() {
+    const q = norm($("#ihBusca").value.trim()), st = $("#ihStatus").value, rp = $("#ihResp").value, de = $("#ihDe").value, ate = $("#ihAte").value;
+    return hist().filter(r => { const e = etapa(r), d = String(dataRec(r) || "").slice(0, 10);
+      return (IH.kpi == null || e === IH.kpi) && (st === "*" || e === +st) && (rp === "*" || resp(r) === rp) && (!de || d >= de) && (!ate || d <= ate) &&
+        (!q || norm(["#" + (r.num || ""), planTxt(r), resp(r), r.planejadoPor, ...(r.itens || []).map(x => x.cod + " " + (x.nome || ""))].join(" ")).includes(q)); });
+  }
+  function renderHist() {
+    const H = hist();
+    // KPIs
+    const K = [["Inventários", null, "#a1a1aa"], ["Planejados", 1, COR_ET[1]], ["Confirmados", 2, COR_ET[2]], ["Lançados", 3, COR_ET[3]], ["Ajustados", 4, COR_ET[4]]];
+    $("#invKpis").innerHTML = K.map(([rot, e, cor]) => { const L = e == null ? H : H.filter(r => etapa(r) === e), on = IH.kpi === e && e != null;
+      return '<div class="kpi' + (on ? ' on' : '') + '" role="button" tabindex="0" data-kpi="' + (e == null ? '' : e) + '"><div class="kpi-label"><span class="kpi-ic" style="background:' + cor + '22;color:' + cor + '">●</span>' + rot + '</div><div class="kpi-value">' + L.length + '</div><div class="kpi-sub">' + L.reduce((s, r) => s + ((r.resumo && r.resumo.itens) || (r.cods || []).length || 0), 0) + ' itens</div></div>'; }).join("");
+    // responsáveis
+    const sel = $("#ihResp"), cur = sel.value, nomes = [...new Set(H.map(resp).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="*">Todos</option>' + nomes.map(n => '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>').join("");
+    const L = ihFiltrados(), tam = +$("#ihTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); IH.pag = Math.min(IH.pag, pags);
+    const P = L.slice((IH.pag - 1) * tam, IH.pag * tam), dif = L.reduce((s, r) => s + ((r.resumo && r.resumo.divergencias) || 0), 0);
+    $("#ihResumo").innerHTML = '<b>' + L.length + ' inventário' + (L.length === 1 ? '' : 's') + '</b> · <b>' + dif + '</b> ite' + (dif === 1 ? 'm' : 'ns') + ' com diferença' + (IH.kpi != null ? ' · filtro: ' + ET_NOME[IH.kpi] : '');
+    $("#ihVazio").hidden = L.length > 0; $("#ihGrid").parentElement.hidden = !L.length;
+    $("#invHist").innerHTML = P.map(r => { const s = r.resumo || {}, e = etapa(r), ab = IH.abertos.has(r.id), n = s.itens || (r.cods || []).length || 0;
+      const linha = '<tr class="g-row' + (ab ? ' open' : '') + '" data-ih="' + esc(r.id) + '" style="--st:' + COR_ET[e] + '">' +
+        '<td class="g-exp-c"><button type="button" class="ibtn exp" data-ihacao="ver" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></td>' +
+        '<td class="g-id" data-label="Nº / Planejamento"><div>Inventário #' + esc(r.num || "—") + '</div><div class="g-sub clamp1" title="' + esc(planTxt(r)) + '">' + esc(planTxt(r)) + '</div>' + (r.edicoes && r.edicoes.length ? '<span class="dk-nfbadge" style="color:var(--warning)">● corrigido ' + r.edicoes.length + '×</span>' : '') + '</td>' +
+        '<td data-label="Data"><div>' + dtBR(dataRec(r)).split(" ")[0] + '</div><div class="g-sub">' + (e <= 1 ? 'Planejado' : 'Confirmado') + '</div></td>' +
+        '<td class="g-wrap" data-label="Responsável">' + esc(resp(r) || "—") + '</td>' +
+        '<td class="num" data-label="Itens"><div>' + n + '</div><div class="g-sub">' + (e >= 2 ? (s.contados || 0) + ' contados' : 'a contar') + '</div></td>' +
+        '<td class="num" data-label="Diferenças">' + (e >= 2 ? (s.divergencias ? '<span style="color:var(--warning);font-weight:600">' + s.divergencias + '</span>' : '0') : '<span class="muted">—</span>') + '</td>' +
+        '<td data-label="Etapas"><div class="ax-etapa">' + anel(r) + '<div><div class="ax-etapa-n">' + ET_NOME[e] + '</div><div class="g-sub">' + (e === 0 ? 'cancelado' : e === 4 ? 'concluído' : 'etapa ' + e + ' de 4') + '</div></div></div></td>' +
+        '<td class="g-acoes-c"><div class="g-acoes">' + (e === 1 ? '<button type="button" class="btn btn-primary ax-mini" data-ihacao="contar">Contar</button>' : '<button type="button" class="ibtn" data-ihacao="abrir" aria-label="Abrir inventário" title="Abrir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>') + '</div></td></tr>';
+      if (!ab) return linha;
+      const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v || "—") + '</dd>').join("") + '</dl>';
+      const div = (r.itens || []).filter(x => !x.pulado && x.contado != null && Math.abs(x.contado - (x.saldoSistema != null ? x.saldoSistema : x.saldo)) > 1e-9).slice(0, 8);
+      return linha + '<tr class="g-detail"><td colspan="8"><div class="gd">' +
+        '<div><h4>Planejamento</h4>' + dl([["Filtro", esc(planTxt(r))], ["Planejado por", esc(r.planejadoPor)], ["Planejado em", dtBR(r.planejadoEm)]]) + '</div>' +
+        '<div><h4>Contagem</h4>' + dl([["Contado por", esc(r.por)], ["Iniciado em", dtBR(r.inicio)], ["Confirmado em", dtBR(r.criadoEm)]]) + '</div>' +
+        '<div><h4>Resultado</h4>' + dl([["Itens", n], ["Contados", s.contados], ["Com diferença", s.divergencias], ["Mín/máx revistos", s.minmax], ["Pulados", s.pulados]]) + '</div>' +
+        '<div><h4>Ajuste</h4>' + dl([["Situação", stPill(r)], ["Ajustado por", esc(r.ajustadoPor)], ["Ajustado em", dtBR(r.ajustadoEm)]]) + '</div>' +
+        '<div class="gd-wide"><h4>Etapas</h4>' + passos(r) + '</div>' +
+        (div.length ? '<div class="gd-wide"><h4>Itens com diferença' + (s.divergencias > div.length ? ' (primeiros ' + div.length + ')' : '') + '</h4><table><thead><tr><th>Código</th><th>Item</th><th class="num">Sistema</th><th class="num">Contado</th><th class="num">Diferença</th></tr></thead><tbody>' +
+          div.map(x => '<tr><td>' + x.cod + '</td><td>' + esc(x.nome || "") + '</td><td class="num">' + fmtN(sx(x)) + '</td><td class="num">' + fmtN(x.contado) + '</td><td class="num">' + difTxt(x.contado - sx(x)) + '</td></tr>').join("") + '</tbody></table></div>' : '') +
+        '</div></td></tr>'; }).join("");
+    // paginação
+    const nav = $("#ihPager"); let h = '<button type="button" data-pag="' + (IH.pag - 1) + '"' + (IH.pag <= 1 ? ' disabled' : '') + ' aria-label="Página anterior">‹</button>';
+    for (let p = 1; p <= pags; p++) h += '<button type="button" data-pag="' + p + '"' + (p === IH.pag ? ' aria-current="page"' : '') + '>' + p + '</button>';
+    nav.innerHTML = h + '<button type="button" data-pag="' + (IH.pag + 1) + '"' + (IH.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
+    $("#ihInfo").textContent = L.length ? 'Mostrando ' + ((IH.pag - 1) * tam + 1) + '–' + Math.min(IH.pag * tam, L.length) + ' de ' + L.length : '';
+  }
+  $("#invKpis").addEventListener("click", e => { const k = e.target.closest("[data-kpi]"); if (!k) return; const v = k.dataset.kpi === "" ? null : +k.dataset.kpi; IH.kpi = IH.kpi === v ? null : v; IH.pag = 1; renderHist(); });
+  ["ihBusca", "ihStatus", "ihResp", "ihDe", "ihAte", "ihTam"].forEach(id => $("#" + id).addEventListener(id === "ihBusca" ? "input" : "change", () => { IH.pag = 1; renderHist(); }));
+  $("#ihLimpar").addEventListener("click", () => { ["ihBusca", "ihDe", "ihAte"].forEach(id => $("#" + id).value = ""); $("#ihStatus").value = "*"; $("#ihResp").value = "*"; IH.kpi = null; IH.pag = 1; renderHist(); });
+  $("#ihPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; IH.pag = +b.dataset.pag; renderHist(); });
+  $("#invHist").addEventListener("click", e => { const tr = e.target.closest("tr.g-row"); if (!tr) return; const r = hist().find(x => x.id === tr.dataset.ih); if (!r) return;
+    const b = e.target.closest("[data-ihacao]"), ac = b ? b.dataset.ihacao : "ver";
+    if (ac === "contar") return startPlan(r); if (ac === "abrir") return openView(r);
+    IH.abertos.has(r.id) ? IH.abertos.delete(r.id) : IH.abertos.add(r.id); renderHist(); });
+  const planCard = $("#invPlanCard");
+  $("#invNovo").addEventListener("click", () => { planCard.hidden = false; planCard.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#qInv").focus(), 250); });
+  $("#invPlanFechar").addEventListener("click", () => { planCard.hidden = true; });
   function viewPlan(r) {
     const L = (r.cods || []).map(c => ({ c, it: BY.get(c) || { nome: "(item " + c + ")", un: "", saldo: null } })), canc = r.status === "cancelado";
     dlgB.innerHTML = '<div class="ax-dlg-top"><div style="min-width:0"><h3>Inventário #' + esc(r.num || "—") + '</h3><span class="ax-sub">Planejamento: ' + esc(planTxt(r)) + '</span></div>' + X_BTN + '</div>' +
@@ -2134,6 +2264,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       resumoHTML(s) + tabelaItens(r.itens || [], false) +
       (!travado(r) && restante(r) > 0 ? '<button class="btn btn-primary ax-full" type="button" data-editar="' + esc(r.id) + '" style="margin-top:12px">Corrigir inventário (restam ' + Math.ceil(restante(r) / 60000) + ' min)</button>' : '<p class="ax-hint">' + (travado(r) ? 'Já lançado na planilha: não pode mais ser corrigido.' : 'Prazo de correção (20 min após a confirmação) encerrado.') + '</p>') +
       edicoesHTML(r) +
+      (LIVE && etapa(r) >= 2 && (r.itens || []).some(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt) ? '<button class="btn btn-neutral ax-full" type="button" data-minmax="' + esc(r.id) + '" style="margin-top:12px">Aplicar mínimo/máximo revistos no estoque (' + (r.itens || []).filter(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt).length + ')</button>' : '') +
       (etapa(r) === 4 ? '<p class="ax-hint pos">Ajuste feito em ' + dtBR(r.ajustadoEm) + ' · confirmado por ' + esc(r.ajustadoPor || "—") + '</p>' : '<button class="btn btn-neutral ax-full" type="button" data-ajustado="' + esc(r.id) + '" style="margin-top:12px">Marcar ajuste como feito</button><p class="ax-hint">Use depois que o ajuste aparecer no estoque. Fica registrado quem marcou e quando.</p>');
   }
   async function startEdit(r) {
@@ -2162,6 +2293,13 @@ button[hidden], .btn[hidden] { display: none !important; }
       const v = await ask({ titulo: "Cancelar planejamento #" + (r.num || ""), texto: "O planejamento continua no histórico marcado como cancelado.", campos: [{ id: "nome", label: "Quem está cancelando", valor: lsGet(INV_NOME) || "" }, { id: "mot", label: "Motivo", placeholder: "Ex.: itens já contados em outro inventário" }], ok: "Cancelar planejamento", perigo: true }); if (!v) return;
       const rec = Object.assign({}, r, { status: "cancelado", canceladoEm: new Date().toISOString(), canceladoPor: v.nome, canceladoMotivo: v.mot });
       salvarRec(rec); if (invDraft && invDraft.planId === r.id) { invDraft = null; lsSet(INV_LS, null); } toast("Planejamento #" + (rec.num || "") + " cancelado"); openView(rec); renderInv(); return; }
+    b = e.target.closest("[data-minmax]");
+    if (b) { const r = byId(b.dataset.minmax); if (!r) return; const L = (r.itens || []).filter(x => x.mn !== x.mnAnt || x.mx !== x.mxAnt);
+      if (!(await ask({ titulo: "Aplicar mínimo/máximo", texto: L.length + " item(ns) terão ESTOQUE MÍNIMO/MÁXIMO atualizados na aba ESTOQUE.", ok: "Aplicar" }))) return;
+      b.disabled = true; b.innerHTML = '<span class="ax-spin"></span>Aplicando…';
+      try { await comBarra("Aplicando mín/máx…", () => emLotes(L.map(x => () => api({ acao: "atualizar", tabela: "tbEstoque", chaveColuna: "CÓDIGO", chaveValor: String(x.cod), item: { "ESTOQUE MÍNIMO": x.mn == null ? "" : x.mn, "ESTOQUE MÁXIMO": x.mx == null ? "" : x.mx } }).then(() => { const it = BY.get(x.cod); if (it) { it.mn = x.mn; it.mx = x.mx; it.sit = sitOf(it); } })), 5));
+        const rec = Object.assign({}, r, { itens: r.itens.map(x => Object.assign({}, x, { mnAnt: x.mn, mxAnt: x.mx })) }); salvarRec(rec, true); renderAll(); toast("Mínimo/máximo aplicados", L.length + " item(ns) atualizados no estoque"); openView(rec);
+      } catch (err) { toast("Falha ao aplicar", String(err.message || err), true); b.disabled = false; b.textContent = "Tentar de novo"; } return; }
     b = e.target.closest("[data-ajustado]");
     if (b) { const r = byId(b.dataset.ajustado); if (!r) return;
       const v = await ask({ titulo: "Marcar ajuste como feito", texto: "Confirme só depois que o ajuste aparecer no estoque.", campos: [{ id: "nome", label: "Quem está confirmando", valor: lsGet(INV_NOME) || "" }], ok: "Marcar como feito" }); if (!v) return;
@@ -2215,7 +2353,7 @@ button[hidden], .btn[hidden] { display: none !important; }
   }
   const listar = (filtro, top, skip) => api({ acao: "listar", tabela: "tbEstoque", filtro: filtro || "ITEM ne ''", top: top || 50, skip: skip || 0 }).then(j => (j.linhas || []).map(limpa));
   const salvarCache = () => lsSet("alm-cache-estoque", { em: Date.now(), linhas: [...ROWS.values()] });
-  let carregando = false;
+  let carregando = false, invCarregado = false;
   async function carregarEstoque(forcar) {
     if (!API_URL || carregando) return; carregando = true;
     const cache = lsGet("alm-cache-estoque");
@@ -2237,12 +2375,13 @@ button[hidden], .btn[hidden] { display: none !important; }
       }
       aplicarLinhas(novos, true); FULL = true; salvarCache(); renderAll(); renderPlan();
       statusPlanilha("Planilha · " + IT.length.toLocaleString("pt-BR") + " itens · " + fHora(Date.now()), "ok");
+      if (!invCarregado) { invCarregado = true; carregarInventarios(); }
     } catch (e) {
       statusPlanilha(cache ? "Sem conexão · mostrando " + dtBR(cache.em) : "Não consegui ler a planilha", "err");
       toast("Não consegui ler a planilha", String(e.message || e), true);
     } finally { carregando = false; busy(false); }
   }
-  document.addEventListener("click", e => { if (e.target.closest(".ax-chip-demo") && LIVE) { toast("Recarregando da planilha…"); carregarEstoque(true); } });
+  document.addEventListener("click", e => { if (e.target.closest(".ax-chip-demo") && LIVE) { toast("Recarregando da planilha…"); carregarEstoque(true); if (typeof carregarInventarios === "function") carregarInventarios(); } });
   // busca no servidor enquanto a lista completa não chegou (1 s após parar de digitar)
   let qT = null, qSeq = 0;
   $("#qEst").addEventListener("input", () => {
@@ -2308,6 +2447,74 @@ button[hidden], .btn[hidden] { display: none !important; }
     } catch (err) { erro("Não consegui gravar na planilha: " + (err.message || err)); }
     finally { btn.disabled = false; btn.textContent = "Salvar"; $("#ieForm").classList.remove("ax-busy"); busy(false); }
   });
+
+
+  // ---------- Inventário ↔ planilha (tbInventario) ----------
+  const ST2S = { planejado: "PLANEJADO", pendente: "CONFIRMADO", gravado: "LANÇADO", ajustado: "AJUSTADO", cancelado: "CANCELADO" };
+  const S2ST = { PLANEJADO: "planejado", CONFIRMADO: "pendente", "LANÇADO": "gravado", LANCADO: "gravado", AJUSTADO: "ajustado", CANCELADO: "cancelado" };
+  const invId = n => "INV" + n;
+  function linhasDeRec(r) {
+    const base = { "ID INVENTÁRIO": invId(r.num), "STATUS": ST2S[r.status] || "CONFIRMADO", "PLANEJADO EM": r.planejadoEm || "", "PLANEJADO POR": r.planejadoPor || "",
+      "CONFIRMADO POR": r.status === "planejado" || r.status === "cancelado" && !r.itens ? "" : (r.por || ""), "CONFIRMADO EM": r.criadoEm || "",
+      "MOTIVO": r.canceladoMotivo || r.motivo || "", "OBSERVAÇÃO": r.filtro || "", "AJUSTE LANÇADO": r.status === "ajustado" ? "SIM" : "", "AJUSTADO POR": r.ajustadoPor || "", "AJUSTADO EM": r.ajustadoEm || "" };
+    if (r.itens && r.itens.length) return r.itens.map(x => Object.assign({ "CHAVE": invId(r.num) + "-" + x.cod, "CÓDIGO": x.cod, "ITEM": x.nome || "", "UNIDADE": x.un || "", "SALDO NA HORA": sx(x) == null ? "" : sx(x),
+      "QTD CONTADA": x.pulado || x.contado == null ? "" : x.contado, "DIFERENÇA": x.pulado || x.contado == null ? "" : +(x.contado - sx(x)).toFixed(4), "CONTADO POR": x.pulado ? "" : (r.por || ""), "CONTADO EM": x.pulado ? "" : (r.inicio || r.criadoEm || ""),
+      "MÍNIMO SUGERIDO": x.mn == null ? "" : x.mn, "MÁXIMO SUGERIDO": x.mx == null ? "" : x.mx }, base));
+    return (r.cods || []).map(c => { const it = BY.get(c) || {}; return Object.assign({ "CHAVE": invId(r.num) + "-" + c, "CÓDIGO": c, "ITEM": it.nome || "", "UNIDADE": it.un || "", "SALDO NA HORA": it.saldo == null ? "" : it.saldo,
+      "QTD CONTADA": "", "DIFERENÇA": "", "CONTADO POR": "", "CONTADO EM": "", "MÍNIMO SUGERIDO": "", "MÁXIMO SUGERIDO": "" }, base); });
+  }
+  const apiInv = c => api(Object.assign({ tabela: "tbInventario" }, c));
+  const listarInv = (filtro, top, skip) => apiInv({ acao: "listar", filtro: filtro || "CHAVE ne ''", top: top || 5000, skip: skip || 0 }).then(j => (j.linhas || []).map(limpa));
+  const igual = (a, b) => Object.keys(a).every(k => String(a[k] == null ? "" : a[k]) === String(b[k] == null ? "" : b[k]));
+  async function emLotes(tarefas, n, prog) { let i = 0, ok = 0; const run = async () => { while (i < tarefas.length) { const t = tarefas[i++]; await t(); prog && prog(++ok, tarefas.length); } }; await Promise.all(Array.from({ length: n }, run)); }
+  const fila = new Map(); let filaRodando = false;
+  function sincronizarInv(rec) { if (!LIVE || !API_URL) return; fila.set(rec.id, rec); if (!filaRodando) rodarFila(); }
+  async function rodarFila() {
+    filaRodando = true;
+    while (fila.size) { const [id, rec] = fila.entries().next().value; fila.delete(id);
+      try { await gravarRec(rec); } catch (e) { toast("Inventário #" + rec.num + " não foi gravado", String(e.message || e) + " · tente de novo pelo botão Recarregar.", true); } }
+    filaRodando = false;
+  }
+  async function gravarRec(rec) {
+    const quer = linhasDeRec(rec); if (!quer.length) return;
+    busy(true, "Gravando inventário #" + rec.num + " na planilha…");
+    try {
+      const tem = await listarInv("contains(CHAVE,'" + invId(rec.num) + "-')"), TM = new Map(tem.map(l => [String(l["CHAVE"]), l])), QM = new Set(quer.map(l => l["CHAVE"]));
+      const T = [];
+      quer.forEach(l => { const o = TM.get(l["CHAVE"]); if (!o) T.push(() => apiInv({ acao: "criar", item: l })); else if (!igual(l, o)) T.push(() => apiInv({ acao: "atualizar", chaveColuna: "CHAVE", chaveValor: l["CHAVE"], item: l })); });
+      tem.forEach(o => { if (!QM.has(String(o["CHAVE"]))) T.push(() => apiInv({ acao: "excluir", chaveColuna: "CHAVE", chaveValor: String(o["CHAVE"]) })); });
+      await emLotes(T, 6, (k, n) => { $("#axBarTxt").textContent = "Inventário #" + rec.num + " · " + k + " de " + n + " linhas"; });
+      // confirmado e gravado → etapa "Lançado"
+      let r2 = rec; if (rec.status === "pendente") { r2 = Object.assign({}, rec, { status: "gravado", lancadoEm: new Date().toISOString() }); salvarRec(r2, true);
+        await emLotes(linhasDeRec(r2).map(l => () => apiInv({ acao: "atualizar", chaveColuna: "CHAVE", chaveValor: l["CHAVE"], item: { "STATUS": l["STATUS"] } })), 6); }
+      renderInv(); if (T.length) toast("Inventário #" + rec.num + " gravado na planilha", T.length + " linha" + (T.length > 1 ? "s" : "") + " atualizada" + (T.length > 1 ? "s" : ""));
+    } finally { busy(false); }
+  }
+  function recsDeLinhas(L) {
+    const G = new Map(); L.forEach(l => { const id = String(l["ID INVENTÁRIO"] || ""); if (!/^INV\d+$/.test(id)) return; (G.get(id) || G.set(id, []).get(id)).push(l); });
+    return [...G.values()].map(R => { const f = R[0], num = +String(f["ID INVENTÁRIO"]).slice(3), st = S2ST[String(f["STATUS"]).toUpperCase()] || "pendente";
+      const r = { num, id: invId(num), status: st, planejadoEm: f["PLANEJADO EM"] || null, planejadoPor: f["PLANEJADO POR"] || "", filtro: f["OBSERVAÇÃO"] || "", fonte: "planilha" };
+      if (f["CONFIRMADO EM"]) { r.criadoEm = f["CONFIRMADO EM"]; r.por = f["CONFIRMADO POR"]; r.inicio = R.find(x => x["CONTADO EM"]) ? R.find(x => x["CONTADO EM"])["CONTADO EM"] : r.criadoEm; }
+      if (st === "cancelado") { r.canceladoMotivo = f["MOTIVO"]; } if (f["AJUSTADO EM"]) { r.ajustadoEm = f["AJUSTADO EM"]; r.ajustadoPor = f["AJUSTADO POR"]; }
+      const N = v => v === "" || v == null ? null : +v;
+      if (f["CONFIRMADO EM"]) { r.itens = R.map(x => { const it = BY.get(N(x["CÓDIGO"])) || {}, c = N(x["QTD CONTADA"]); return { cod: N(x["CÓDIGO"]), nome: x["ITEM"], un: x["UNIDADE"], saldoSistema: N(x["SALDO NA HORA"]) || 0, contado: c, mn: N(x["MÍNIMO SUGERIDO"]), mx: N(x["MÁXIMO SUGERIDO"]), mnAnt: it.mn != null ? it.mn : null, mxAnt: it.mx != null ? it.mx : null, pulado: c == null }; }).sort((a, b) => a.cod - b.cod); r.resumo = resumo(r.itens); }
+      else { r.cods = R.map(x => N(x["CÓDIGO"])).sort((a, b) => a - b); r.resumo = { itens: r.cods.length, contados: 0, divergencias: 0, minmax: 0, pulados: 0 }; }
+      if (!r.criadoEm && st !== "planejado") r.criadoEm = r.planejadoEm;
+      return r; });
+  }
+  async function carregarInventarios() {
+    if (!LIVE || !API_URL) return;
+    busy(true, "Lendo inventários da planilha…"); $("#invFonte").textContent = "carregando da planilha…";
+    try {
+      const P = recsDeLinhas(await listarInv()), local = lsGet(INV_HLS) || [], LM = new Map(local.map(r => [+r.num, r]));
+      const merged = P.map(p => { const l = LM.get(p.num); LM.delete(p.num); return l ? Object.assign({}, p, { id: l.id, edicoes: l.edicoes, editadoEm: l.editadoEm, inicio: l.inicio || p.inicio, itens: p.itens ? p.itens.map(x => { const o = (l.itens || []).find(y => y.cod === x.cod); return o ? Object.assign({}, x, { mnAnt: o.mnAnt, mxAnt: o.mxAnt }) : x; }) : p.itens }) : p; });
+      const soLocais = [...LM.values()]; lsSet(INV_HLS, merged.concat(soLocais));
+      soLocais.forEach(r => sincronizarInv(r)); // envia o que só existia neste aparelho
+      $("#invFonte").textContent = "Planilha · " + merged.length + " inventário" + (merged.length === 1 ? "" : "s") + (soLocais.length ? " · enviando " + soLocais.length + " deste aparelho" : "");
+      renderInv();
+    } catch (e) { $("#invFonte").textContent = "sem conexão · mostrando dados deste aparelho"; toast("Não consegui ler os inventários", String(e.message || e), true); }
+    finally { busy(false); }
+  }
 
   // destaca a linha do item enquanto confere / depois de atualizado
   const FLASH = new Map();
