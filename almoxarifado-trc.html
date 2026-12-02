@@ -2464,7 +2464,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       "QTD CONTADA": "", "DIFERENÇA": "", "CONTADO POR": "", "CONTADO EM": "", "MÍNIMO SUGERIDO": "", "MÁXIMO SUGERIDO": "" }, base); });
   }
   const apiInv = c => api(Object.assign({ tabela: "tbInventario" }, c));
-  const listarInv = (filtro, top, skip) => apiInv({ acao: "listar", filtro: filtro || "CHAVE ne ''", top: top || 5000, skip: skip || 0 }).then(j => (j.linhas || []).map(limpa));
+  const listarInv = (filtro, top, skip) => apiInv({ acao: "listar", filtro: filtro || "STATUS ne '-'", top: top || 5000, skip: skip || 0 }).then(j => (j.linhas || []).map(limpa));
   const igual = (a, b) => Object.keys(a).every(k => String(a[k] == null ? "" : a[k]) === String(b[k] == null ? "" : b[k]));
   async function emLotes(tarefas, n, prog) { let i = 0, ok = 0; const run = async () => { while (i < tarefas.length) { const t = tarefas[i++]; await t(); prog && prog(++ok, tarefas.length); } }; await Promise.all(Array.from({ length: n }, run)); }
   const fila = new Map(); let filaRodando = false;
