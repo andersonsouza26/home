@@ -1499,6 +1499,8 @@ button[hidden], .btn[hidden] { display: none !important; }
 .cs-search[hidden] { display: none !important; }
 dialog .cs-menu { max-height: 220px; }
 @media (max-width: 760px) { .ax-tools .cs { min-width: 0; width: 100%; } }
+
+.ax-lock{background:var(--surface-2,rgba(127,127,127,.12))!important;color:var(--muted,#888)!important;cursor:not-allowed;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1787,17 +1789,16 @@ dialog .cs-menu { max-height: 220px; }
   <form class="in" id="ieForm" novalidate>
     <div class="ax-dlg-top"><div><h3 id="ieTitle">Editar item</h3><span class="ax-sub" id="ieSub"></span></div><button type="button" class="sb-icon-btn" id="ieX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div class="ax-form">
-      <label>Código<input id="ieCod" type="text" inputmode="numeric" autocomplete="off"></label>
-      <label>Unidade<input id="ieUn" type="text" autocomplete="off" placeholder="UNI, PAR, KG…"></label>
-      <label class="full">Nome do item<input id="ieNome" type="text" autocomplete="off"></label>
-      <label>Categoria<input id="ieCat" type="text" list="ieCats" autocomplete="off"></label>
-      <datalist id="ieCats"></datalist>
+      <label><span>Código <small class="ax-sub">(automático)</small></span><input id="ieCod" type="text" readonly tabindex="-1" aria-readonly="true" class="ax-lock"></label>
+      <label><span>Unidade <span class="req">*</span></span><input id="ieUn" type="text" autocomplete="off" placeholder="UNI, PAR, KG…"></label>
+      <label class="full"><span>Nome do item <span class="req">*</span></span><input id="ieNome" type="text" autocomplete="off"></label>
+      <label><span>Categoria <span class="req">*</span></span><select id="ieCat"><option value="">Selecione…</option></select></label>
       <label>Localização<input id="ieLoc" type="text" autocomplete="off" placeholder="Prateleira, armário…"></label>
-      <label>Estoque mínimo<input id="ieMn" type="text" inputmode="decimal" autocomplete="off"></label>
-      <label>Estoque máximo<input id="ieMx" type="text" inputmode="decimal" autocomplete="off"></label>
-      <label>Inventariado<select id="ieInv"><option>SIM</option><option>NÃO</option></select></label>
+      <label><span>Estoque mínimo <span class="req">*</span></span><input id="ieMn" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Estoque máximo <span class="req">*</span></span><input id="ieMx" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Inventariado <span class="req">*</span></span><select id="ieInv"><option value="">Selecione…</option><option>SIM</option><option>NÃO</option></select></label>
     </div>
-    <p class="ax-hint">Saldo, entradas, saídas e situação são calculados pela planilha e não são editados aqui.</p>
+    <p class="ax-hint"><span class="req">*</span> Campos obrigatórios. Saldo, entradas, saídas e situação são calculados pela planilha e não são editados aqui.</p>
     <p class="ax-hint neg" id="ieErro" style="min-height:1em"></p>
     <div class="ax-actions"><button type="button" class="btn btn-neutral" id="ieCancel">Cancelar</button><button type="submit" class="btn btn-primary" id="ieSalvar">Salvar</button></div>
   </form>
@@ -1861,7 +1862,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     cats = [...new Set(IT.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     const opts = '<option value="">Todas as categorias</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join("") + '<option value="__sem">(sem categoria)</option>';
     ["#cat", "#invCat"].forEach(id => { const el = $(id), v = el.value; el.innerHTML = opts; el.value = v; });
-    const dl = $("#ieCats"); if (dl) dl.innerHTML = cats.map(c => '<option value="' + esc(c) + '">').join("");
+    const ic = $("#ieCat"); if (ic) { const v = ic.value; ic.innerHTML = '<option value="">Selecione…</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join(""); ic.value = v; }
   }
   montarCategorias();
 
@@ -2614,9 +2615,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("#ieTitle").textContent = i ? "Editar item #" + i.cod : "Novo item";
     $("#ieSub").textContent = LIVE ? "As alterações vão direto para a planilha (aba ESTOQUE)." : "Sem ligação com a planilha: a alteração fica só nesta tela.";
     const prox = Math.max(0, ...IT.map(x => x.cod)) + 1;
-    $("#ieCod").value = i ? i.cod : prox; $("#ieCod").disabled = !!i;
-    $("#ieNome").value = i ? i.nome : ""; $("#ieUn").value = i ? i.un : "UNI"; $("#ieCat").value = i ? i.cat : ""; $("#ieLoc").value = i ? i.loc : "";
-    $("#ieInv").value = i && i.inv ? "SIM" : "NÃO"; $("#ieMn").value = i && i.mn != null ? i.mn : ""; $("#ieMx").value = i && i.mx != null ? i.mx : "";
+    $("#ieCod").value = i ? i.cod : prox;
+    $("#ieNome").value = i ? i.nome : ""; $("#ieUn").value = i ? i.un : "UNI"; { const ic = $("#ieCat"), c = i ? i.cat : ""; if (c && ![...ic.options].some(o => o.value === c)) ic.insertAdjacentHTML("beforeend", "<option>" + esc(c) + "</option>"); ic.value = c; } $("#ieLoc").value = i ? i.loc : "";
+    $("#ieInv").value = i ? (i.inv ? "SIM" : "NÃO") : ""; $("#ieMn").value = i && i.mn != null ? i.mn : ""; $("#ieMx").value = i && i.mx != null ? i.mx : "";
     $("#ieErro").textContent = ""; ieD.showModal(); $("#ieNome").focus();
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-editar-item]"); if (b) abrirEditor(+b.dataset.editarItem); });
@@ -2625,10 +2626,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("#ieForm").addEventListener("submit", async e => {
     e.preventDefault();
     const erro = t => { $("#ieErro").textContent = t; };
-    const cod = num($("#ieCod").value), nome = $("#ieNome").value.trim().toUpperCase(), mn = num($("#ieMn").value), mx = num($("#ieMx").value);
-    if (cod == null || cod <= 0) return erro("Informe um código válido.");
+    const cod = ieCod != null ? ieCod : Math.max(0, ...IT.map(x => x.cod)) + 1; $("#ieCod").value = cod;
+    const nome = $("#ieNome").value.trim().toUpperCase(), mn = num($("#ieMn").value), mx = num($("#ieMx").value);
+    if (!$("#ieUn").value.trim()) return erro("Informe a unidade.");
     if (!nome) return erro("Informe o nome do item.");
-    if (ieCod == null && BY.has(cod)) return erro("Já existe um item com o código " + cod + ".");
+    if (!$("#ieCat").value) return erro("Selecione a categoria.");
+    if (mn == null || mn < 0) return erro("Informe o estoque mínimo.");
+    if (mx == null || mx < 0) return erro("Informe o estoque máximo.");
+    if (!$("#ieInv").value) return erro("Informe se o item é inventariado.");
     if (mn != null && mx != null && mn > mx) return erro("O mínimo não pode ser maior que o máximo.");
     const item = { "ITEM": nome, "UNIDADE": $("#ieUn").value.trim().toUpperCase(), "CATEGORIA": $("#ieCat").value.trim().toUpperCase(), "LOCALIZAÇÃO": $("#ieLoc").value.trim().toUpperCase(),
       "INVENTARIADO": $("#ieInv").value, "ESTOQUE MÍNIMO": mn == null ? "" : mn, "ESTOQUE MÁXIMO": mx == null ? "" : mx };
