@@ -1510,6 +1510,22 @@ dialog .cs-menu { max-height: 220px; }
   position:relative;z-index:2;transition:transform .12s,box-shadow .12s;
 }
 .ax-dlg :is(button,a,.cs-btn):focus-visible{transform:scale(1.06)}
+
+/* compras e movimentações: faixa de cor no início da linha */
+#buyGrid tr.g-row > td:first-child, #mvGrid tr.g-row > td:first-child { box-shadow: inset 5px 0 0 var(--st, transparent); }
+#buyGrid .g-acoes, #mvGrid .g-acoes { gap: 6px; }
+#view-comprar .pager .gap, #view-baixas .pager .gap { padding: 0 4px; color: var(--text-muted); }
+@media (max-width: 760px) { #buyGrid tr.g-row > td:first-child, #mvGrid tr.g-row > td:first-child { box-shadow: none; } #buyGrid tr.g-row, #mvGrid tr.g-row { border-left: 5px solid var(--st, transparent); } }
+/* tipo com seta */
+.ax-tipo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .85rem; padding: 3px 10px 3px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); white-space: nowrap; }
+.ax-tipo svg { flex: none; }
+/* origem x ações com folga */
+@media (min-width: 761px) {
+  #mvGrid td[data-label="Origem"], #mvGrid th:nth-child(8) { padding-right: 28px; white-space: nowrap; }
+  #mvGrid .g-acoes-h, #mvGrid .g-acoes-c { padding-left: 16px; min-width: 76px; }
+}
+/* carrossel com poucos chips: mais espaço entre eles */
+.ax-marq.ax-poucos .ax-marq-set { gap: 18px; padding-right: 18px; }
 </style>
 </head>
 <body>
@@ -1835,12 +1851,11 @@ dialog .cs-menu { max-height: 220px; }
 <!-- Nova movimentação -->
 <dialog class="ax-dlg" id="movDlg" aria-labelledby="mvTitle">
   <form class="in" id="mvForm" novalidate>
-    <div class="ax-dlg-top"><div><h3 id="mvTitle">Nova movimentação</h3><span class="ax-sub">Por enquanto fica só nesta tela (sem planilha)</span></div><button type="button" class="sb-icon-btn" id="mvX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="ax-dlg-top"><div><h3 id="mvTitle">Nova movimentação</h3><span class="ax-sub" id="mvSub"></span></div><button type="button" class="sb-icon-btn" id="mvX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div class="ax-form">
       <label>Tipo<select id="mvTipo"><option value="S">Saída (baixa)</option><option value="E">Entrada</option></select></label>
-      <label>Motivo<select id="mvMot"><option value="">Padrão</option><option>CONSUMO</option><option>COMPRA</option><option>DEVOLUÇÃO</option><option>AJUSTE</option><option>EMPRÉSTIMO</option></select></label>
-      <label class="full">Item <input id="mvItem" list="mvItens" autocomplete="off" placeholder="Código ou nome do item"><span class="ax-sub" id="mvInfo" style="font-weight:400"></span></label>
-      <datalist id="mvItens"></datalist>
+      <label>Motivo<select id="mvMot"><option selected>CONSUMO</option><option>COMPRA</option><option>DEVOLUÇÃO</option><option>AJUSTE</option><option>EMPRÉSTIMO</option></select></label>
+      <label class="full">Item<select id="mvItem"><option value="">Selecione o item…</option></select><span class="ax-sub" id="mvInfo" style="font-weight:400"></span></label>
       <label>Quantidade<input id="mvQtd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label>Solicitante<input id="mvSol" type="text" autocomplete="name" placeholder="Nome"></label>
       <label class="full">Aplicação / TAG<input id="mvTag" type="text" autocomplete="off" placeholder="Ex.: SERRA FITA 02"></label>
@@ -2037,6 +2052,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---------- Movimentações (tbMov) ----------
   const MVF = [["", "Todas", "#64748b", () => true], ["S", "Saídas", "#dc2626", m => m.d === "S"], ["E", "Entradas", "#16a34a", m => m.d === "E"], ["qr", "QR code", "#2a78d6", m => m.src === "qr"], ["wa", "WhatsApp", "#22c55e", m => m.src === "wa"], ["inv", "Inventário", "#8b5cf6", m => m.src === "inv"], ["tela", "Tela", "#d97706", m => m.src === "tela"]];
+  const SETA = { cima: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>', baixo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>' };
   const MS = { pag: 1, ord: "t", dir: -1, abertos: new Set(), f: "" };
   let movCarregado = false, movErro = "";
   const mvPer = () => { const v = $("#mvPer").value; if (v === "tudo") return 0; const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (+v - 1) * 864e5; };
@@ -2052,7 +2068,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-mid="' + esc(m.id) + '" style="--st:' + cor + '">' +
       '<td class="g-exp-c"><button type="button" class="ibtn exp" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
       '<td data-label="Data"><div>' + fData(m.t) + '</div><div class="g-sub">' + fHora(m.t) + '</div></td>' +
-      '<td data-label="Tipo"><span class="chip-st"><i style="background:' + cor + '"></i>' + (m.d === "S" ? "Saída" : "Entrada") + '</span></td>' +
+      '<td data-label="Tipo"><span class="ax-tipo" style="--c:' + cor + '">' + (m.d === "S" ? SETA.baixo : SETA.cima) + (m.d === "S" ? "Saída" : "Entrada") + '</span></td>' +
       '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + m.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(m.nome) + '">' + esc(m.nome) + '</div><div class="g-sub clamp1">' + esc(m.mot || "") + '</div></div></div></td>' +
       '<td class="num" data-label="Qtd"><div class="ax-saldo" style="color:' + cor + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</div><div class="g-sub">' + esc(m.un || "") + '</div></td>' +
       '<td data-label="Solicitante"><div class="clamp2">' + (m.sol ? esc(m.sol) : '<span class="muted">—</span>') + '</div></td>' +
@@ -2071,7 +2087,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderMov() {
     if (!$("#mvGrid")) return;
     const ini = mvPer(), B = MV.filter(m => m.t >= ini), q = $("#qMov").value.trim();
-    $("#srcChips").innerHTML = MVF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-mf="' + k + '" aria-pressed="' + (MS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join("");
+    carrossel($("#srcChips"), MVF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-mf="' + k + '" aria-pressed="' + (MS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join(""));
     const L = movLista();
     $("#mvReset").disabled = !(MS.f || q || $("#mvPer").value !== "30" || MS.ord !== "t" || MS.dir !== -1 || $("#mvTam").value !== "25" || MS.abertos.size || MS.pag > 1);
     const tam = +$("#mvTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); MS.pag = Math.min(MS.pag, pags);
@@ -2199,16 +2215,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       cardQR(i) +
       '</div></td></tr>';
   }
-  let chipsHTML = "";
+  const MARQ = new Map();
+  function carrossel(box, H) {
+    const tr = box.querySelector(".ax-marq-track");
+    if (MARQ.get(box) === H && tr) return; // não reinicia a animação à toa
+    MARQ.set(box, H); box.classList.add("ax-marq");
+    const n = (H.match(/<button /g) || []).length; box.classList.toggle("ax-poucos", n < 6);
+    box.innerHTML = '<div class="ax-marq-track"><div class="ax-marq-set">' + H + '</div></div>';
+    const t = box.querySelector(".ax-marq-track"), s = t.firstElementChild, W = box.clientWidth || 900;
+    // repete os chips até um conjunto ocupar a largura toda (poucos itens também rodam)
+    let rep = 1; while (s.offsetWidth < W && rep < 8) { s.insertAdjacentHTML("beforeend", H.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')); rep++; }
+    t.insertAdjacentHTML("beforeend", '<div class="ax-marq-set" aria-hidden="true">' + s.innerHTML.replace(/<button (?!tabindex)/g, '<button tabindex="-1" ') + '</div>');
+    t.style.animationDuration = Math.max(18, Math.round((s.offsetWidth || 900) / 40)) + "s";
+  }
   function chipsCarrossel() {
-    const H = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
-    const box = $("#sitChips"), tr = box.querySelector(".ax-marq-track");
-    if (H === chipsHTML && tr) return; // não reinicia a animação à toa
-    const pos = tr ? getComputedStyle(tr).transform : null; chipsHTML = H;
-    box.classList.add("ax-marq");
-    box.innerHTML = '<div class="ax-marq-track"><div class="ax-marq-set">' + H + '</div><div class="ax-marq-set" aria-hidden="true">' + H.replace(/<button /g, '<button tabindex="-1" ') + '</div></div>';
-    const t = box.querySelector(".ax-marq-track"), w = t.firstElementChild.offsetWidth || 900;
-    t.style.animationDuration = Math.max(18, Math.round(w / 40)) + "s";
+    carrossel($("#sitChips"), SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join(""));
   }
   function renderEst() {
     chipsCarrossel();
@@ -2276,7 +2297,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderBuy() {
     if (!$("#buyGrid")) return;
     const B = buyBase();
-    $("#buyChips").innerHTML = BUYF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-bf="' + k + '" aria-pressed="' + (BS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join("");
+    carrossel($("#buyChips"), BUYF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-bf="' + k + '" aria-pressed="' + (BS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join(""));
     const L = buyLista(), q = $("#qBuy").value.trim(), c = $("#buyCat").value;
     $("#buyReset").disabled = !(BS.f || q || c || BS.ord !== "sit" || BS.dir !== 1 || $("#buyTam").value !== "25" || BS.abertos.size || BS.pag > 1);
     const tam = +$("#buyTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); BS.pag = Math.min(BS.pag, pags);
@@ -2333,17 +2354,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---------- Nova movimentação ----------
   const movD = $("#movDlg");
-  $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
   function abrirMov(cod, tipo) {
     $("#mvForm").reset(); $("#mvErro").textContent = "";
-    $("#mvTipo").value = tipo || "S";
-    const it = cod ? BY.get(cod) : null; $("#mvItem").value = it ? it.cod + " – " + it.nome : "";
-    $("#mvSol").value = lsGet("alm-nome") || "";
+    $("#mvTipo").value = tipo || "S"; $("#mvMot").value = "CONSUMO"; $("#mvSub").textContent = LIVE ? "Grava direto na planilha (tbMov)." : "Sem ligação com a planilha: fica só nesta tela.";
+    const it = cod ? BY.get(cod) : null; montarMvItens(); $("#mvItem").value = it ? String(it.cod) : "";
+    $("#mvSol").value = "";
     mvInfo(); movD.showModal(); (it ? $("#mvQtd") : $("#mvItem")).focus();
   }
-  const mvCod = () => { const m = $("#mvItem").value.trim().match(/^(\d+)/); return m && BY.has(+m[1]) ? +m[1] : null; };
+  const mvCod = () => { const m = String($("#mvItem").value || "").trim().match(/^(\d+)/); return m && BY.has(+m[1]) ? +m[1] : null; };
+  let mvItensSig = "";
+  function montarMvItens() { const s = IT.length + ":" + (IT[0] && IT[0].cod) + ":" + (IT.length && IT[IT.length - 1].cod); if (s === mvItensSig) return; mvItensSig = s;
+    const sel = $("#mvItem"), v = sel.value; sel.innerHTML = '<option value="">Selecione o item…</option>' + IT.slice().sort((a, b) => ORD(a.nome || "", b.nome || "")).map(i => '<option value="' + i.cod + '">' + i.cod + ' – ' + esc(i.nome) + '</option>').join(""); sel.value = v; }
   function mvInfo() { const c = mvCod(), i = c && BY.get(c); $("#mvInfo").textContent = i ? "Saldo atual: " + fmtN(i.saldo) + " " + i.un + " · " + i.sit : "Digite o código ou parte do nome e escolha na lista."; }
-  $("#mvItem").addEventListener("input", mvInfo);
+  $("#mvItem").addEventListener("change", mvInfo);
   $$("[data-novo-mov]").forEach(b => b.addEventListener("click", () => abrirMov(null, "S")));
   $("#mvX").addEventListener("click", () => movD.close()); $("#mvCancel").addEventListener("click", () => movD.close());
   $("#mvForm").addEventListener("submit", async e => {
@@ -2730,7 +2753,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     IT = [...ROWS.values()].map(deLinha).sort((a, b) => a.cod - b.cod);
     BY = new Map(IT.map(i => [i.cod, i]));
     MOVS = MOVLIVE; recalcular(); montarCategorias();
-    $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
+    mvItensSig = "";
   }
   // barra de carregamento global
   let busyN = 0;
