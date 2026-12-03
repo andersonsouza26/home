@@ -2075,8 +2075,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<td data-label="Situação"><span class="chip-st"><i style="background:' + cor + '"></i>' + esc(i.sit) + '</span></td>' +
       '<td class="g-acoes-c"><div class="g-acoes">' +
         '<button type="button" class="ibtn" data-baixa="' + i.cod + '" aria-label="Dar baixa" title="Dar baixa">' + ICO.baixa + '</button>' +
-        '<button type="button" class="ibtn edit" data-editar-item="' + i.cod + '" aria-label="Editar item" title="Editar">' + ICO.edit + '</button>' +
-        '<button type="button" class="ibtn" data-esacao="ficha" aria-label="Abrir ficha" title="Abrir ficha">' + ICO.ver + '</button></div></td></tr>';
+        '<button type="button" class="ibtn edit" data-editar-item="' + i.cod + '" aria-label="Editar item" title="Editar">' + ICO.edit + '</button></div></td></tr>';
     if (!ab) return tr;
     const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
     return tr + '<tr class="g-detail"><td colspan="9"><div class="gd">' +
