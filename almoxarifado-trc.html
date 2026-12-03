@@ -2216,7 +2216,7 @@ button[hidden], .btn[hidden] { display: none !important; }
         '<td class="num" data-label="Itens"><div>' + n + '</div><div class="g-sub">' + (e >= 2 ? (s.contados || 0) + ' contados' : 'a contar') + '</div></td>' +
         '<td class="num" data-label="Diferenças">' + (e >= 2 ? (s.divergencias ? '<span style="color:var(--warning);font-weight:600">' + s.divergencias + '</span>' : '0') : '<span class="muted">—</span>') + '</td>' +
         '<td data-label="Etapas"><div class="ax-etapa">' + anel(r) + '<div><div class="ax-etapa-n">' + ET_NOME[e] + '</div><div class="g-sub">' + (e === 0 ? 'cancelado' : e === 4 ? 'concluído' : 'etapa ' + e + ' de 4') + '</div></div></div></td>' +
-        '<td class="g-acoes-c"><div class="g-acoes">' + (e === 1 ? '<button type="button" class="btn btn-primary ax-mini" data-ihacao="contar">Contar</button>' : '<button type="button" class="ibtn" data-ihacao="abrir" aria-label="Abrir inventário" title="Abrir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>') + '</div></td></tr>';
+        '<td class="g-acoes-c"><div class="g-acoes">' + (e === 1 ? '<button type="button" class="btn btn-primary ax-mini" data-ihacao="contar">Contar</button><button type="button" class="ibtn del" data-ihacao="cancelar" aria-label="Cancelar planejamento" title="Cancelar planejamento"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></button>' : '<button type="button" class="ibtn" data-ihacao="abrir" aria-label="Abrir inventário" title="Abrir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>') + '</div></td></tr>';
       if (!ab) return linha;
       const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v || "—") + '</dd>').join("") + '</dl>';
       const div = (r.itens || []).filter(x => !x.pulado && x.contado != null && Math.abs(x.contado - (x.saldoSistema != null ? x.saldoSistema : x.saldo)) > 1e-9).slice(0, 8);
@@ -2242,6 +2242,12 @@ button[hidden], .btn[hidden] { display: none !important; }
   $("#invHist").addEventListener("click", e => { const tr = e.target.closest("tr.g-row"); if (!tr) return; const r = hist().find(x => x.id === tr.dataset.ih); if (!r) return;
     const b = e.target.closest("[data-ihacao]"), ac = b ? b.dataset.ihacao : "ver";
     if (ac === "contar") return startPlan(r); if (ac === "abrir") return openView(r);
+    if (ac === "cancelar") return (async () => {
+      const v = await ask({ titulo: "Cancelar inventário #" + (r.num || ""), texto: "O planejamento não será contado. Ele continua no histórico (e na planilha) marcado como Cancelado.", campos: [{ id: "nome", label: "Quem está cancelando", valor: lsGet(INV_NOME) || "" }, { id: "mot", label: "Motivo", placeholder: "Ex.: inventário desistido" }], ok: "Cancelar inventário", perigo: true }); if (!v) return;
+      if (!String(v.nome || "").trim()) return toast("Informe quem está cancelando", "", true);
+      const rec = Object.assign({}, r, { status: "cancelado", canceladoEm: new Date().toISOString(), canceladoPor: v.nome.trim(), canceladoMotivo: (v.mot || "").trim() });
+      lsSet(INV_NOME, v.nome.trim()); salvarRec(rec); if (invDraft && invDraft.planId === r.id) { invDraft = null; lsSet(INV_LS, null); }
+      renderInv(); toast("Inventário #" + (rec.num || "") + " cancelado", LIVE ? "Gravando na planilha…" : ""); })();
     IH.abertos.has(r.id) ? IH.abertos.delete(r.id) : IH.abertos.add(r.id); renderHist(); });
   const planCard = $("#invPlanCard");
   $("#invNovo").addEventListener("click", () => { planCard.hidden = false; planCard.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#qInv").focus(), 250); });
@@ -2456,7 +2462,7 @@ button[hidden], .btn[hidden] { display: none !important; }
   function linhasDeRec(r) {
     const base = { "ID INVENTÁRIO": invId(r.num), "STATUS": ST2S[r.status] || "CONFIRMADO", "PLANEJADO EM": r.planejadoEm || "", "PLANEJADO POR": r.planejadoPor || "",
       "CONFIRMADO POR": r.status === "planejado" || r.status === "cancelado" && !r.itens ? "" : (r.por || ""), "CONFIRMADO EM": r.criadoEm || "",
-      "MOTIVO": r.canceladoMotivo || r.motivo || "", "OBSERVAÇÃO": r.filtro || "", "AJUSTE LANÇADO": r.status === "ajustado" ? "SIM" : "", "AJUSTADO POR": r.ajustadoPor || "", "AJUSTADO EM": r.ajustadoEm || "" };
+      "MOTIVO": r.status === "cancelado" ? ("Cancelado em " + (r.canceladoEm || "") + " por " + (r.canceladoPor || "—") + (r.canceladoMotivo ? " | " + r.canceladoMotivo : "")) : (r.motivo || ""), "OBSERVAÇÃO": r.filtro || "", "AJUSTE LANÇADO": r.status === "ajustado" ? "SIM" : "", "AJUSTADO POR": r.ajustadoPor || "", "AJUSTADO EM": r.ajustadoEm || "" };
     if (r.itens && r.itens.length) return r.itens.map(x => Object.assign({ "CHAVE": invId(r.num) + "-" + x.cod, "CÓDIGO": x.cod, "ITEM": x.nome || "", "UNIDADE": x.un || "", "SALDO NA HORA": sx(x) == null ? "" : sx(x),
       "QTD CONTADA": x.pulado || x.contado == null ? "" : x.contado, "DIFERENÇA": x.pulado || x.contado == null ? "" : +(x.contado - sx(x)).toFixed(4), "CONTADO POR": x.pulado ? "" : (r.por || ""), "CONTADO EM": x.pulado ? "" : (r.inicio || r.criadoEm || ""),
       "MÍNIMO SUGERIDO": x.mn == null ? "" : x.mn, "MÁXIMO SUGERIDO": x.mx == null ? "" : x.mx }, base));
@@ -2514,7 +2520,7 @@ button[hidden], .btn[hidden] { display: none !important; }
     return [...G.values()].map(R => { const f = R[0], num = +String(f["ID INVENTÁRIO"]).slice(3), st = S2ST[String(f["STATUS"]).toUpperCase()] || "pendente";
       const r = { num, id: invId(num), status: st, planejadoEm: f["PLANEJADO EM"] || null, planejadoPor: f["PLANEJADO POR"] || "", filtro: f["OBSERVAÇÃO"] || "", fonte: "planilha" };
       if (f["CONFIRMADO EM"]) { r.criadoEm = f["CONFIRMADO EM"]; r.por = f["CONFIRMADO POR"]; r.inicio = R.find(x => x["CONTADO EM"]) ? R.find(x => x["CONTADO EM"])["CONTADO EM"] : r.criadoEm; }
-      if (st === "cancelado") { r.canceladoMotivo = f["MOTIVO"]; } if (f["AJUSTADO EM"]) { r.ajustadoEm = f["AJUSTADO EM"]; r.ajustadoPor = f["AJUSTADO POR"]; }
+      if (st === "cancelado") { const m = String(f["MOTIVO"] || "").match(/^Cancelado em (\S*) por (.*?)(?: \| (.*))?$/); if (m) { r.canceladoEm = m[1] || null; r.canceladoPor = m[2]; r.canceladoMotivo = m[3] || ""; } else r.canceladoMotivo = f["MOTIVO"]; } if (f["AJUSTADO EM"]) { r.ajustadoEm = f["AJUSTADO EM"]; r.ajustadoPor = f["AJUSTADO POR"]; }
       const N = v => v === "" || v == null ? null : +v;
       if (f["CONFIRMADO EM"]) { r.itens = R.map(x => { const it = BY.get(N(x["CÓDIGO"])) || {}, c = N(x["QTD CONTADA"]); return { cod: N(x["CÓDIGO"]), nome: x["ITEM"], un: x["UNIDADE"], saldoSistema: N(x["SALDO NA HORA"]) || 0, contado: c, mn: N(x["MÍNIMO SUGERIDO"]), mx: N(x["MÁXIMO SUGERIDO"]), mnAnt: it.mn != null ? it.mn : null, mxAnt: it.mx != null ? it.mx : null, pulado: c == null }; }).sort((a, b) => a.cod - b.cod); r.resumo = resumo(r.itens); }
       else { r.cods = R.map(x => N(x["CÓDIGO"])).sort((a, b) => a - b); r.resumo = { itens: r.cods.length, contados: 0, divergencias: 0, minmax: 0, pulados: 0 }; }
