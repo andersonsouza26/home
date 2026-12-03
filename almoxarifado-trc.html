@@ -1690,7 +1690,39 @@ dialog .cs-menu { max-height: 220px; }
           <button type="button" class="btn btn-neutral" id="copiarCompra"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copiar lista</button>
         </div>
       </header>
-      <div id="buyList"></div>
+      <div class="ax-chips" id="buyChips" role="group" aria-label="Filtrar compras"></div>
+      <div class="ax-tools">
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qBuy" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"></label>
+        <select id="buyCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+        <button type="button" class="btn btn-neutral ax-reset" id="buyReset" title="Voltar a tabela ao padrão" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg> Restaurar</button>
+      </div>
+      <section class="grid-card" aria-label="Itens para comprar">
+        <div class="grid-top">
+          <div class="grid-sum" id="cBuy" aria-live="polite"></div>
+          <div class="grid-size"><label for="buyTam">Por página</label><select id="buyTam"><option>15</option><option selected>25</option><option>50</option><option>100</option></select></div>
+        </div>
+        <div class="grid-scroll">
+          <table class="grid" id="buyGrid">
+            <thead><tr>
+              <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
+              <th><button type="button" class="sort" data-bsort="nome">Item</button></th>
+              <th class="num"><button type="button" class="sort" data-bsort="saldo">Saldo</button></th>
+              <th class="num">Mín / Máx</th>
+              <th class="num"><button type="button" class="sort" data-bsort="sug">Comprar</button></th>
+              <th class="num"><button type="button" class="sort" data-bsort="cm">Consumo/mês</button></th>
+              <th><button type="button" class="sort" data-bsort="ult">Última saída</button></th>
+              <th><button type="button" class="sort" data-bsort="sit">Situação</button></th>
+              <th class="g-acoes-h">Ações</th>
+            </tr></thead>
+            <tbody id="buyList"></tbody>
+          </table>
+        </div>
+        <div class="grid-empty" id="buyVazio" hidden>
+          <div class="ge-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <h4>Nenhum item encontrado</h4><p>Tente o código ou parte do nome, ou limpe os filtros.</p>
+        </div>
+        <footer class="grid-foot"><span id="buyInfo"></span><nav class="pager" id="buyPager" aria-label="Paginação"></nav></footer>
+      </section>
     </div>
   </section>
 
@@ -1869,7 +1901,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function montarCategorias() {
     cats = [...new Set(IT.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     const opts = '<option value="">Todas as categorias</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join("") + '<option value="__sem">(sem categoria)</option>';
-    ["#cat", "#invCat"].forEach(id => { const el = $(id), v = el.value; el.innerHTML = opts; el.value = v; });
+    ["#cat", "#invCat", "#buyCat"].forEach(id => { const el = $(id), v = el.value; el.innerHTML = opts; el.value = v; });
     const ic = $("#ieCat"); if (ic) { const v = ic.value; ic.innerHTML = '<option value="">Selecione…</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join(""); ic.value = v; }
   }
   montarCategorias();
@@ -2006,6 +2038,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const ES = { pag: 1, ord: "cod", dir: 1, abertos: new Set() };
   const COR_SIT = { "OK": "#16a34a", "COMPRAR": "#d97706", "ZERADO": "#dc2626", "SEM INVENTÁRIO": "#71717a", "DEFINIR MÍN/MÁX": "#2a78d6", "ACIMA DO MÁXIMO": "#8b5cf6" };
   const ICO = {
+    copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
     ver: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
     edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
@@ -2084,9 +2117,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<td class="g-acoes-c"><div class="g-acoes">' +
         '<button type="button" class="ibtn" data-baixa="' + i.cod + '" aria-label="Dar baixa" title="Dar baixa">' + ICO.baixa + '</button>' +
         '<button type="button" class="ibtn edit" data-editar-item="' + i.cod + '" aria-label="Editar item" title="Editar">' + ICO.edit + '</button></div></td></tr>';
-    if (!ab) return tr;
+    return ab ? tr + detEst(i, 9) : tr;
+  }
+  function detEst(i, span) {
+    const sug = sugerido(i);
     const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
-    return tr + '<tr class="g-detail"><td colspan="9"><div class="gd">' +
+    return '<tr class="g-detail"><td colspan="' + span + '"><div class="gd">' +
       '<div><h4>Estoque</h4>' + dl([["Saldo", '<b style="color:' + corSaldo(i).c + '">' + fmtN(i.saldo) + '</b> ' + esc(i.un || "")], ["Mínimo", fmtN(i.mn)], ["Máximo", fmtN(i.mx)], ["Sugestão de compra", sug ? fmtN(sug) : null]]) + '</div>' +
       '<div><h4>Movimento</h4>' + dl([["Entradas", fmtN(i.ent)], ["Saídas", fmtN(i.sai)], ["Consumo/mês", i.cm == null ? null : fmtN(+i.cm.toFixed(2))], ["Última saída", i.ult ? dtBR(i.ult) : null]]) + '</div>' +
       '<div><h4>Cadastro</h4>' + dl([["Código", i.cod], ["Unidade", esc(i.un)], ["Categoria", esc(i.cat)], ["Localização", esc(i.loc)]]) + '</div>' +
@@ -2142,17 +2178,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   // ---------- Comprar ----------
-  function renderBuy() {
-    const L = paraComprar();
-    if (!L.length) { $("#buyList").innerHTML = '<div class="ax-empty">Nada para comprar agora.</div>'; return; }
-    const g = {}; L.forEach(i => (g[i.cat || "Sem categoria"] = g[i.cat || "Sem categoria"] || []).push(i));
-    $("#buyList").innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, "pt-BR")).map(k => '<h3 class="ax-h3">' + esc(k) + ' <span>(' + g[k].length + ')</span></h3><div class="ax-list cols">' +
-      g[k].sort((a, b) => a.saldo - b.saldo).map(i => { const s = sugestao(i);
-        return '<button type="button" class="ax-item" data-cod="' + i.cod + '"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="ax-name">' + esc(i.nome) + '</div><div class="ax-sub">Saldo ' + fmtN(i.saldo) + ' · mín. ' + fmtN(i.mn) + (i.mx != null ? ' · máx. ' + fmtN(i.mx) : '') + '</div></div><div class="ax-qty">' + (s != null ? '<b>' + fmtN(s) + '</b><small>' + esc(i.un) + '</small><br>' : '') + '<span class="ax-pill ' + sitCls(i.sit) + '">' + (s != null ? 'comprar' : esc(i.sit)) + '</span></div></button>'; }).join("") + '</div>').join("");
+  const BS = { pag: 1, ord: "sit", dir: 1, abertos: new Set(), f: "" };
+  const BUYF = [["", "Todos", "#64748b", () => true], ["ZERADO", "Zerados", "#dc2626", i => i.sit === "ZERADO"], ["COMPRAR", "No mínimo", "#d97706", i => i.sit === "COMPRAR"], ["SEMMX", "Sem máximo", "#2a78d6", i => i.mx == null]];
+  function buyBase() { return paraComprar(); }
+  function buyLista() {
+    const q = norm($("#qBuy").value.trim()), c = $("#buyCat").value, fF = (BUYF.find(f => f[0] === BS.f) || BUYF[0])[3];
+    const L = buyBase().filter(i => fF(i) && (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q)));
+    const k = BS.ord, d = BS.dir, val = i => k === "nome" ? i.nome : k === "sit" ? (i.sit === "ZERADO" ? 0 : 1) : k === "sug" ? (sugestao(i) == null ? -Infinity : sugestao(i)) : k === "ult" ? (i.ult || "") : (i[k] == null ? -Infinity : i[k]);
+    return L.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "string" ? ORD(x, y) : x - y) * d || ORD(a.nome || "", b.nome || ""); });
   }
+  function linhaBuy(i) {
+    const ab = BS.abertos.has(i.cod), cor = COR_SIT[i.sit] || "#71717a", s = sugestao(i);
+    const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-cod="' + i.cod + '" style="--st:' + cor + '" title="' + esc(i.sit) + '">' +
+      '<td class="g-exp-c"><button type="button" class="ibtn exp" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
+      '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(i.nome) + '">' + esc(i.nome) + '</div><div class="g-sub clamp1">' + esc(i.cat || "Sem categoria") + '</div></div></div></td>' +
+      '<td class="num" data-label="Saldo"><div class="ax-saldo" style="color:' + corSaldo(i).c + '" title="' + corSaldo(i).t + '">' + fmtN(i.saldo) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
+      '<td class="num" data-label="Mín / Máx">' + fmtN(i.mn) + ' / ' + (i.mx == null ? '<span class="muted">—</span>' : fmtN(i.mx)) + '</td>' +
+      '<td class="num" data-label="Comprar"><div class="ax-saldo" style="color:var(--warning)">' + (s == null ? '<span class="muted" title="Defina o estoque máximo">?</span>' : fmtN(s)) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
+      '<td class="num" data-label="Consumo/mês">' + (i.cm == null ? '<span class="muted">—</span>' : fmtN(+i.cm.toFixed(2))) + '</td>' +
+      '<td data-label="Última saída">' + (i.ult ? dtBR(i.ult).split(" ")[0] : '<span class="muted">—</span>') + '</td>' +
+      '<td data-label="Situação"><span class="chip-st"><i style="background:' + cor + '"></i>' + esc(i.sit) + '</span></td>' +
+      '<td class="g-acoes-c"><div class="g-acoes">' +
+        '<button type="button" class="ibtn" data-copiar-item="' + i.cod + '" aria-label="Copiar linha" title="Copiar linha do pedido">' + ICO.copy + '</button>' +
+        '<button type="button" class="ibtn edit" data-editar-item="' + i.cod + '" aria-label="Editar item" title="Editar">' + ICO.edit + '</button></div></td></tr>';
+    return ab ? tr + detEst(i, 9) : tr;
+  }
+  const linhaPedido = i => i.cod + " – " + i.nome + ": " + (sugestao(i) != null ? fmtN(sugestao(i)) : "?") + " " + (i.un || "") + " (saldo " + fmtN(i.saldo) + ")";
+  function renderBuy() {
+    if (!$("#buyGrid")) return;
+    const B = buyBase();
+    $("#buyChips").innerHTML = BUYF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-bf="' + k + '" aria-pressed="' + (BS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join("");
+    const L = buyLista(), q = $("#qBuy").value.trim(), c = $("#buyCat").value;
+    $("#buyReset").disabled = !(BS.f || q || c || BS.ord !== "sit" || BS.dir !== 1 || $("#buyTam").value !== "25" || BS.abertos.size || BS.pag > 1);
+    const tam = +$("#buyTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); BS.pag = Math.min(BS.pag, pags);
+    const P = L.slice((BS.pag - 1) * tam, BS.pag * tam);
+    $("#cBuy").innerHTML = '<b>' + L.length.toLocaleString("pt-BR") + ' ite' + (L.length === 1 ? 'm' : 'ns') + '</b> para comprar · <b>' + L.filter(i => i.sit === "ZERADO").length + '</b> zerado' + (L.filter(i => i.sit === "ZERADO").length === 1 ? '' : 's');
+    $("#buyVazio").hidden = L.length > 0; $("#buyGrid").parentElement.hidden = !L.length;
+    $("#buyVazio h4").textContent = B.length ? "Nenhum item encontrado" : "Nada para comprar agora";
+    $("#buyList").innerHTML = P.map(linhaBuy).join("");
+    $$("#buyGrid [data-bsort]").forEach(b => { b.classList.toggle("on", b.dataset.bsort === BS.ord); b.dataset.dir = b.dataset.bsort === BS.ord ? (BS.dir > 0 ? "asc" : "desc") : ""; });
+    let h = '<button type="button" data-pag="' + (BS.pag - 1) + '"' + (BS.pag <= 1 ? ' disabled' : '') + ' aria-label="Página anterior">‹</button>', ult = 0;
+    for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - BS.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === BS.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
+    $("#buyPager").innerHTML = h + '<button type="button" data-pag="' + (BS.pag + 1) + '"' + (BS.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
+    $("#buyInfo").textContent = L.length ? 'Mostrando ' + ((BS.pag - 1) * tam + 1) + '–' + Math.min(BS.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
+  }
+  $("#buyChips").addEventListener("click", e => { const b = e.target.closest("[data-bf]"); if (!b) return; BS.f = BS.f === b.dataset.bf ? "" : b.dataset.bf; BS.pag = 1; renderBuy(); });
+  $("#qBuy").addEventListener("input", () => { BS.pag = 1; renderBuy(); });
+  $("#buyCat").addEventListener("change", () => { BS.pag = 1; renderBuy(); });
+  $("#buyTam").addEventListener("change", () => { BS.pag = 1; renderBuy(); });
+  $("#buyReset").addEventListener("click", () => { BS.f = ""; $("#qBuy").value = ""; $("#buyCat").value = ""; $("#buyTam").value = "25"; Object.assign(BS, { pag: 1, ord: "sit", dir: 1 }); BS.abertos.clear(); renderBuy(); toast("Tabela restaurada", "Sem filtros · zerados primeiro · 25 por página"); });
+  $("#buyPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; BS.pag = +b.dataset.pag; renderBuy(); $("#buyGrid").scrollIntoView({ block: "nearest" }); });
+  $("#buyGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-bsort]"); if (!b) return; const k = b.dataset.bsort; BS.dir = BS.ord === k ? -BS.dir : (["saldo", "cm", "ult", "sug"].includes(k) ? -1 : 1); BS.ord = k; renderBuy(); });
+  $("#buyList").addEventListener("click", async e => {
+    const cp = e.target.closest("[data-copiar-item]");
+    if (cp) { const i = BY.get(+cp.dataset.copiarItem); try { await navigator.clipboard.writeText(linhaPedido(i)); toast("Linha copiada", linhaPedido(i)); } catch (err) { toast("Não consegui copiar", "Seu navegador bloqueou a área de transferência.", true); } return; }
+    if (e.target.closest("[data-baixa],[data-editar-item],[data-qr],a")) return;
+    const tr = e.target.closest("tr.g-row"); if (!tr) return; const cod = +tr.dataset.cod;
+    BS.abertos.has(cod) ? BS.abertos.delete(cod) : BS.abertos.add(cod); renderBuy();
+  });
   $("#copiarCompra").addEventListener("click", async () => {
-    const L = paraComprar(); if (!L.length) return toast("Nada para copiar", "A lista de compras está vazia.");
-    const txt = "LISTA DE COMPRAS – ALMOXARIFADO TRC (" + fData(Date.now()) + ")\n" + L.map(i => i.cod + " – " + i.nome + ": " + (sugestao(i) != null ? fmtN(sugestao(i)) : "?") + " " + i.un + " (saldo " + fmtN(i.saldo) + ")").join("\n");
+    const L = buyLista(); if (!L.length) return toast("Nada para copiar", "A lista (com os filtros atuais) está vazia.");
+    const txt = "LISTA DE COMPRAS – ALMOXARIFADO TRC (" + fData(Date.now()) + ")\n" + L.map(linhaPedido).join("\n");
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada", L.length + " itens prontos para colar."); } catch (e) { toast("Não consegui copiar", "Seu navegador bloqueou a área de transferência.", true); }
   });
 
