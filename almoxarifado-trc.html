@@ -2369,7 +2369,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const OKI = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const passos = r => { const e = etapa(r); return '<div class="ax-steps">' + ["Planejado", "Confirmado", "Lançado", "Ajustado"].map((l, i) => '<span class="' + (i < e ? 'on' : '') + (i === e ? ' cur' : '') + '"><i>' + (i < e ? OKI : i + 1) + '</i>' + l + '</span>').join('') + '</div>'; };
   function renderDraft() {
-    const box = $("#invDraftBox"); if (!invDraft) { box.innerHTML = ""; return; }
+    const box = $("#invDraftBox"); box.innerHTML = ""; return;
     const ed = invDraft.editando;
     box.innerHTML = '<div class="ax-draft"><div><b>' + (ed ? 'Correção de inventário em andamento' : 'Inventário em andamento') + '</b><div class="ax-sub">' + esc(invDraft.filtro || "") + ' · ' + (ed ? (restante(invDraft.rec0) > 0 ? 'restam ' + Math.ceil(restante(invDraft.rec0) / 60000) + ' min para corrigir' : 'prazo de correção encerrado') : feitos(invDraft) + ' de ' + invDraft.cods.length + ' itens · iniciado ' + dtBR(invDraft.ini)) + '</div></div><button class="btn btn-neutral" type="button" id="invDescartar">Descartar</button><button class="btn btn-primary" type="button" id="invContinuar">Continuar</button></div>';
   }
@@ -2479,7 +2479,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function startEdit(r) {
     if (travado(r)) return toast("Não é possível corrigir", "Este inventário já foi lançado.", true);
     if (restante(r) <= 0) return toast("Prazo encerrado", "A correção só pode ser feita até 20 minutos após a confirmação.", true);
-    if (invDraft && !(invDraft.editando && invDraft.id === r.id) && !(await ask({ titulo: "Inventário em andamento", texto: "Existe outro inventário em andamento. Descartar o rascunho e corrigir este?", ok: "Descartar e corrigir", perigo: true }))) return;
+    if (false) return;
     if (!(invDraft && invDraft.editando && invDraft.id === r.id)) {
       const R = {}; (r.itens || []).forEach(x => { R[x.cod] = { c: x.contado, mn: x.mn, mx: x.mx, skip: !!x.pulado }; });
       invDraft = { id: r.id, editando: true, rec0: r, base: r.itens || [], ini: r.inicio, filtro: r.filtro, cods: (r.itens || []).map(x => x.cod), i: 0, r: R }; lsSet(INV_LS, invDraft);
@@ -2489,7 +2489,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   async function startPlan(r) {
     if (r.status !== "planejado") return;
     const mesmo = invDraft && invDraft.planId === r.id;
-    if (invDraft && !mesmo && !(await ask({ titulo: "Inventário em andamento", texto: "Existe outro inventário em andamento. Descartar o rascunho e iniciar este?", ok: "Descartar e iniciar", perigo: true }))) return;
+    if (false) return;
     if (!mesmo) { invDraft = { id: r.id, planId: r.id, planRec: r, ini: new Date().toISOString(), filtro: r.filtro, cods: (r.cods || []).slice(), i: 0, r: {} }; lsSet(INV_LS, invDraft); }
     openCount();
   }
