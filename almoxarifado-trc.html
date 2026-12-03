@@ -1501,6 +1501,15 @@ dialog .cs-menu { max-height: 220px; }
 @media (max-width: 760px) { .ax-tools .cs { min-width: 0; width: 100%; } }
 
 .ax-lock{background:var(--surface-2,rgba(127,127,127,.12))!important;color:var(--muted,#888)!important;cursor:not-allowed;pointer-events:none}
+
+/* foco por teclado bem visível (Tab) nos diálogos e no inventário */
+.ax-dlg :is(button,a,input,select,textarea,[tabindex]):focus-visible,
+.ax-dlg .cs-btn:focus-visible{
+  outline:3px solid #f59e0b!important;outline-offset:3px!important;
+  box-shadow:0 0 0 6px rgba(245,158,11,.28)!important;
+  position:relative;z-index:2;transition:transform .12s,box-shadow .12s;
+}
+.ax-dlg :is(button,a,.cs-btn):focus-visible{transform:scale(1.06)}
 </style>
 </head>
 <body>
