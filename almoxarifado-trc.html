@@ -1718,8 +1718,7 @@ dialog .cs-menu { max-height: 220px; }
           <label><input type="checkbox" id="invAll"> Selecionar todos</label>
           <span class="ax-sub" id="invPlanN"></span>
           <span class="sp"></span>
-          <button type="button" class="btn btn-neutral" id="invSave">Salvar planejamento</button>
-          <button type="button" class="btn btn-primary" id="invStart">Contar agora</button>
+          <button type="button" class="btn btn-primary" id="invSave">Salvar planejamento</button>
         </div>
         <div id="invPlan"></div>
       </section>
@@ -2229,7 +2228,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const n = L.filter(i => invSel.has(i.cod)).length;
     $("#invPlanN").textContent = n + " de " + L.length + " selecionado" + (n === 1 ? "" : "s");
     $("#invAll").checked = n === L.length; $("#invAll").indeterminate = n > 0 && n < L.length;
-    $("#invStart").disabled = !n; $("#invStart").textContent = "Contar agora (" + n + ")";
+   
     $("#invSave").disabled = !n; $("#invSave").textContent = "Salvar planejamento (" + n + ")";
     box.innerHTML = '<div class="ax-list cols">' + L.slice(0, invLim).map(i => '<label class="ax-pick"><input type="checkbox" data-inv="' + i.cod + '"' + (invSel.has(i.cod) ? ' checked' : '') + '><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="ax-name">' + esc(i.nome) + '</div><div class="ax-sub">' + esc(i.cat || "Sem categoria") + ' · saldo ' + fmtN(i.saldo) + ' ' + esc(i.un) + '</div></div></label>').join("") + '</div>' + (L.length > invLim ? '<button class="btn btn-neutral ax-more" id="invMore" type="button">Mostrar mais</button>' : '');
   }
@@ -2238,7 +2237,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("#invPlan").addEventListener("click", e => { if (e.target.id === "invMore") { invLim += 100; renderPlan(); } });
   $("#invAll").addEventListener("change", e => { invSel = e.target.checked ? new Set(invList().map(i => i.cod)) : new Set(); renderPlan(); });
   const novoId = () => "inv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-  $("#invStart").addEventListener("click", async () => {
+  $("#invStart") && $("#invStart").addEventListener("click", async () => {
     const L = invList().filter(i => invSel.has(i.cod)); if (!L.length) return;
     if (invDraft && !(await ask({ titulo: "Inventário em andamento", texto: "Já existe um inventário em andamento. Descartar o rascunho e começar este?", ok: "Descartar e começar", perigo: true }))) return;
     invDraft = { id: novoId(), ini: new Date().toISOString(), filtro: invFiltroTxt(), cods: L.map(i => i.cod), i: 0, r: {} };
