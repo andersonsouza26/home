@@ -1470,6 +1470,17 @@ button[hidden], .btn[hidden] { display: none !important; }
 #esGrid td.g-id { min-width: 300px; white-space: normal; }
 .ax-gnome { font-weight: 600; line-height: 1.25; }
 @media (max-width: 760px) { #esGrid td.g-id { grid-column: 1 / -1; min-width: 0; } }
+
+/* carrossel dos filtros de situação */
+.ax-marq { display: block; overflow: hidden; position: relative; padding: 4px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); flex-wrap: nowrap !important; }
+.ax-marq-track { display: flex; width: max-content; animation: axMarq 40s linear infinite; will-change: transform; }
+.ax-marq-set { display: flex; gap: 8px; padding-right: 8px; flex: none; }
+.ax-marq-set .ax-chip { flex: none; white-space: nowrap; }
+.ax-marq:hover .ax-marq-track, .ax-marq:focus-within .ax-marq-track { animation-play-state: paused; }
+@keyframes axMarq { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .ax-marq { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .ax-marq-track { animation: none; } .ax-marq-set[aria-hidden] { display: none; } }
+.ax-reset { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.ax-reset:disabled { opacity: .45; cursor: default; }
 </style>
 </head>
 <body>
@@ -1606,6 +1617,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       <div class="ax-tools">
         <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qEst" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"><span class="ax-spin" id="qEstSpin" hidden title="Buscando na planilha"></span></label>
         <select id="cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+        <button type="button" class="btn btn-neutral ax-reset" id="esReset" title="Voltar a tabela ao padrão (sem filtros, ordem por código, 25 por página)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg> Restaurar</button>
       </div>
       <section class="grid-card" aria-label="Itens do estoque">
         <div class="grid-top">
@@ -2019,10 +2031,22 @@ button[hidden], .btn[hidden] { display: none !important; }
       cardInv(i, dl) +
       '</div></td></tr>';
   }
+  let chipsHTML = "";
+  function chipsCarrossel() {
+    const H = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
+    const box = $("#sitChips"), tr = box.querySelector(".ax-marq-track");
+    if (H === chipsHTML && tr) return; // não reinicia a animação à toa
+    const pos = tr ? getComputedStyle(tr).transform : null; chipsHTML = H;
+    box.classList.add("ax-marq");
+    box.innerHTML = '<div class="ax-marq-track"><div class="ax-marq-set">' + H + '</div><div class="ax-marq-set" aria-hidden="true">' + H.replace(/<button /g, '<button tabindex="-1" ') + '</div></div>';
+    const t = box.querySelector(".ax-marq-track"), w = t.firstElementChild.offsetWidth || 900;
+    t.style.animationDuration = Math.max(18, Math.round(w / 40)) + "s";
+  }
   function renderEst() {
-    $("#sitChips").innerHTML = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
+    chipsCarrossel();
     const q = norm($("#qEst").value.trim()), c = $("#cat").value, fS = sitFn(sitF);
     const L = IT.filter(i => fS(i) && (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q)));
+    $("#esReset").disabled = !(sitF || q || c || ES.ord !== "cod" || ES.dir !== 1 || $("#esTam").value !== "25" || ES.abertos.size || ES.pag > 1);
     montarInvMap(); const k = ES.ord, d = ES.dir, val = i => k === "nome" ? i.nome : k === "invd" ? invData(i) : k === "loc" ? (i.loc || "~") : k === "sit" ? i.sit : k === "cod" ? i.cod : (i[k] == null ? -Infinity : i[k]);
     L.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * d || a.cod - b.cod; });
     if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q));
@@ -2041,6 +2065,10 @@ button[hidden], .btn[hidden] { display: none !important; }
   $("#qEst").addEventListener("input", () => { ES.pag = 1; renderEst(); });
   $("#cat").addEventListener("change", () => { ES.pag = 1; renderEst(); });
   $("#esTam").addEventListener("change", () => { ES.pag = 1; renderEst(); });
+  $("#esReset").addEventListener("click", () => {
+    sitF = ""; $("#qEst").value = ""; $("#cat").value = ""; $("#esTam").value = "25"; Object.assign(ES, { pag: 1, ord: "cod", dir: 1 }); ES.abertos.clear(); $("#qEstSpin").hidden = true;
+    renderEst(); toast("Tabela restaurada", "Sem filtros · ordem por código · 25 por página");
+  });
   $("#esPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; ES.pag = +b.dataset.pag; renderEst(); $("#esGrid").scrollIntoView({ block: "nearest" }); });
   $("#esGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-esort]"); if (!b) return; const k = b.dataset.esort; ES.dir = ES.ord === k ? -ES.dir : (["saldo", "cm", "ult", "invd"].includes(k) ? -1 : 1); ES.ord = k; renderEst(); });
   $("#estList").addEventListener("click", e => {
