@@ -1491,6 +1491,14 @@ button[hidden], .btn[hidden] { display: none !important; }
 .ax-qrnome { font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .ax-qrbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ax-qrbtns a.btn { text-decoration: none; }
+
+/* listas personalizadas */
+.ax-tools .cs { flex: 0 1 260px; min-width: 200px; }
+.ax-tools .cs-trigger { height: 100%; }
+.cs-menu { min-width: 100%; }
+.cs-search[hidden] { display: none !important; }
+dialog .cs-menu { max-height: 220px; }
+@media (max-width: 760px) { .ax-tools .cs { min-width: 0; width: 100%; } }
 </style>
 </head>
 <body>
@@ -2729,6 +2737,73 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function flash(cod, st) { if (st) FLASH.set(cod, st); else FLASH.delete(cod); pintaFlash(); if (st === "ok") setTimeout(() => { FLASH.delete(cod); pintaFlash(); }, 2500); }
   function pintaFlash() { $$(".ax-item[data-cod], #estList tr.g-row[data-cod]").forEach(row => { const st = FLASH.get(+row.dataset.cod); row.classList.toggle("ax-sync", st === "sync"); row.classList.toggle("ax-ok", st === "ok"); }); }
   new MutationObserver(() => { if (FLASH.size) pintaFlash(); }).observe(document.body, { childList: true, subtree: true });
+
+  // ---------- Listas personalizadas com busca (mesmo componente da tela de Compras) ----------
+  let openPop = null;
+  function closePop() { if (!openPop) return; openPop.pop.classList.remove("open"); openPop.owner.classList.remove("is-open"); openPop.trigger.setAttribute("aria-expanded", "false"); openPop = null; }
+  function showPop(owner, pop, trigger) {
+    if (openPop && openPop.pop === pop) { closePop(); return; }
+    closePop(); pop.classList.remove("up", "right"); pop.classList.add("open"); owner.classList.add("is-open"); trigger.setAttribute("aria-expanded", "true");
+    const r = pop.getBoundingClientRect(), o = owner.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 8 && o.top > r.height + 16) pop.classList.add("up");
+    if (r.right > window.innerWidth - 8) pop.classList.add("right");
+    openPop = { owner, pop, trigger };
+  }
+  document.addEventListener("mousedown", e => { if (openPop && !openPop.owner.contains(e.target)) closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && openPop) { const t = openPop.trigger; closePop(); t.focus(); e.stopPropagation(); } }, true);
+  window.addEventListener("resize", closePop);
+  const CS_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const CS_CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  function enhanceSelect(sel) {
+    if (sel.closest(".cs")) return;
+    const wrap = document.createElement("div"); wrap.className = "cs"; sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "cs-trigger"; btn.id = sel.id + "Btn";
+    btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    if (sel.getAttribute("aria-label")) btn.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    const label = document.querySelector('label[for="' + sel.id + '"]'); if (label) label.htmlFor = btn.id;
+    const menu = document.createElement("ul"); menu.className = "popover cs-menu"; menu.setAttribute("role", "listbox"); wrap.append(btn, menu);
+    const opts = () => [...sel.options];
+    const dot = o => o.dataset.color ? '<i class="dot" style="background:' + o.dataset.color + '"></i>' : "";
+    let active = -1, termo = "", vis = [];
+    const busca = document.createElement("input"); busca.type = "search"; busca.className = "cs-busca"; busca.placeholder = "Digite para filtrar…"; busca.autocomplete = "off"; busca.setAttribute("aria-label", "Filtrar opções");
+    const buscaLi = document.createElement("li"); buscaLi.className = "cs-search"; buscaLi.appendChild(busca);
+    function sync() { const o = sel.options[sel.selectedIndex]; btn.innerHTML = '<span class="cs-label' + (!o || o.value === "" ? ' placeholder' : '') + '">' + (o ? dot(o) + esc(o.text) : "Selecione…") + '</span>' + CS_CHEV; }
+    function setActive(i) { active = i; const lis = menu.querySelectorAll(".cs-option"); lis.forEach((li, j) => li.classList.toggle("active", j === i)); if (lis[i]) lis[i].scrollIntoView({ block: "nearest" }); }
+    function choose(o) { sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); closePop(); btn.focus(); }
+    function render() {
+      [...menu.children].forEach(li => { if (li !== buscaLi) li.remove(); }); if (!buscaLi.parentNode) menu.appendChild(buscaLi);
+      buscaLi.hidden = opts().length <= 5; // busca só quando a lista é maior
+      const t = norm(termo); vis = opts().filter(o => !t || norm(o.text).includes(t) || norm(o.value).includes(t));
+      if (!vis.length) { const li = document.createElement("li"); li.className = "cs-empty"; li.textContent = opts().length ? 'Nenhum resultado para "' + termo + '"' : "Sem opções"; menu.appendChild(li); }
+      vis.forEach((o, i) => { const li = document.createElement("li"); li.className = "cs-option" + (o.selected ? " selected" : ""); li.setAttribute("role", "option"); li.setAttribute("aria-selected", o.selected);
+        li.innerHTML = '<span class="cs-label">' + dot(o) + esc(o.text) + '</span>' + CS_CHECK;
+        li.addEventListener("mousedown", e => e.preventDefault()); li.addEventListener("click", () => choose(o)); li.addEventListener("mousemove", () => { if (active !== i) setActive(i); }); menu.appendChild(li); });
+    }
+    function open(inicial) {
+      termo = typeof inicial === "string" ? inicial : ""; busca.value = termo; render(); showPop(wrap, menu, btn); if (!menu.classList.contains("open")) return;
+      const idx = vis.findIndex(o => o.selected); setActive(idx < 0 ? 0 : idx); if (!buscaLi.hidden) busca.focus(); else menu.querySelector(".cs-option") && btn.focus();
+    }
+    btn.addEventListener("click", () => open());
+    btn.addEventListener("keydown", e => {
+      if (menu.classList.contains("open") && buscaLi.hidden) { const n = vis.length;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (n) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + n) % n); return; }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (vis[active]) choose(vis[active]); return; } }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " " && opts().length > 5) { e.preventDefault(); open(e.key); }
+    });
+    busca.addEventListener("input", () => { termo = busca.value; render(); setActive(vis.length ? 0 : -1); });
+    busca.addEventListener("keydown", e => { const n = vis.length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (n) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + n) % n); }
+      else if (e.key === "Enter") { e.preventDefault(); if (vis[active]) choose(vis[active]); } else if (e.key === "Tab") closePop(); });
+    sel.addEventListener("change", sync);
+    // mantém o rótulo certo quando o código troca o valor ou as opções
+    const P = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value"), PI = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+    Object.defineProperty(sel, "value", { get() { return P.get.call(this); }, set(v) { P.set.call(this, v); sync(); }, configurable: true });
+    Object.defineProperty(sel, "selectedIndex", { get() { return PI.get.call(this); }, set(v) { PI.set.call(this, v); sync(); }, configurable: true });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["selected"] });
+    sync();
+  }
+  $$("select").forEach(enhanceSelect);
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
   carregarEstoque();
