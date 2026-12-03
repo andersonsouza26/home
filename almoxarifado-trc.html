@@ -1533,6 +1533,75 @@ dialog .cs-menu { max-height: 220px; }
 .ax-skrow td { padding-top: 16px !important; padding-bottom: 16px !important; }
 @keyframes axSk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .ax-sk { animation: none; } }
+
+/* ===== Painel repaginado ===== */
+#view-painel .ax-card { margin-top: 16px; }
+.pn-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.pn-seg { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.pn-seg button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: .84rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.pn-seg button[aria-pressed="true"] { background: var(--text); color: var(--bg, #fff); }
+.pn-hint, .pn-sub { font-size: .8rem; color: var(--text-muted); }
+.pn-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.pn-kpi { position: relative; overflow: hidden; border-top: 3px solid var(--c) !important; }
+.pn-kpi .kpi-sub { font-size: .78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+.pn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.pn-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.pn-2 > .ax-card { margin-top: 16px; }
+.pn-note { font-size: .8rem; color: var(--text-muted); margin: 12px 0 0; }
+.pn-leg { display: flex; gap: 14px; font-size: .78rem; color: var(--text-muted); }
+.pn-leg i, .pn-stack-leg i, .pn-donut li i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+/* saúde */
+.pn-stack { display: flex; height: 22px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.pn-stack i { min-width: 6px; transition: filter .15s; }
+.pn-stack i:hover { filter: brightness(1.2); }
+.pn-stack-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.pn-stack-leg button { border: 0; background: none; color: var(--text); font: inherit; font-size: .84rem; padding: 2px 0; cursor: pointer; }
+.pn-stack-leg button span { color: var(--text-muted); font-size: .78rem; }
+/* gráfico diário */
+.pn-chart svg { width: 100%; height: 230px; display: block; }
+.pn-grid { stroke: var(--border); stroke-width: 1; }
+.pn-ax { fill: var(--text-muted); font-size: 11px; font-family: inherit; }
+.pn-fds { fill: var(--text); opacity: .035; }
+.pn-media { stroke: #ef4444; stroke-dasharray: 5 5; opacity: .6; }
+.pn-media-t { fill: #ef4444; }
+/* barras horizontais */
+.pn-hbar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pn-hbar li { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 2px 4px; }
+.pn-hbar li.ax-click:hover { background: var(--surface-2, rgba(127,127,127,.08)); }
+.pn-rk { width: 22px; height: 22px; flex: none; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,.12)); display: grid; place-items: center; font-size: .74rem; font-weight: 700; color: var(--text-muted); }
+.pn-hb-t { flex: 1; min-width: 0; }
+.pn-hb-n { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; }
+.pn-hb-n b { white-space: nowrap; }
+.pn-hb-bar { height: 8px; border-radius: 999px; background: var(--surface-2, rgba(127,127,127,.12)); margin-top: 5px; overflow: hidden; }
+.pn-hb-bar i { display: block; height: 100%; border-radius: 999px; }
+/* donut */
+.pn-donut { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.pn-donut svg { width: 170px; height: 170px; flex: none; }
+.pn-dn-v { fill: var(--text); font-size: 26px; font-weight: 800; font-family: inherit; }
+.pn-donut ul { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 180px; display: grid; gap: 10px; }
+.pn-donut li { display: flex; align-items: center; gap: 4px; font-size: .88rem; }
+.pn-donut li b { margin-left: auto; }
+.pn-donut li span { width: 44px; text-align: right; color: var(--text-muted); font-size: .8rem; }
+/* heatmap */
+.pn-heat { display: grid; grid-template-columns: 34px repeat(var(--n), 1fr); gap: 3px; align-items: center; }
+.pn-heat > span { font-size: 10.5px; text-align: center; }
+.pn-heat > i { aspect-ratio: 1.3; border-radius: 4px; background: rgba(239,68,68, var(--a)); outline: 1px solid var(--border); outline-offset: -1px; }
+/* listas de linhas */
+.pn-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pn-rows li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); box-shadow: inset 4px 0 0 var(--st, transparent); }
+.pn-rows li.ax-click:hover { background: var(--surface-2, rgba(127,127,127,.08)); cursor: pointer; }
+.pn-rows .ax-tipo { padding: 5px; }
+.pn-r-t { flex: 1; min-width: 0; font-size: .88rem; }
+.pn-r-q { text-align: right; display: grid; line-height: 1.15; }
+.pn-r-q span { font-size: .72rem; color: var(--text-muted); }
+.pn-big { font-size: .9rem; margin-bottom: 10px; color: var(--text-muted); }
+.pn-big b { font-size: 1.6rem; color: var(--text); margin-right: 4px; }
+.pn-skl { display: grid; gap: 14px; padding: 6px 0; }
+#view-painel .clamp1 { max-width: none; }
+.pn-hb-n .clamp1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.pn-r-t .clamp1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.pn-media-t { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+@media (max-width: 640px) { .pn-kpis { grid-template-columns: 1fr 1fr; gap: 8px; } .pn-kpi .kpi-value { font-size: 1.4rem; } .pn-chart svg { height: 170px; } .pn-heat { grid-template-columns: 28px repeat(var(--n), 1fr); gap: 2px; } .pn-heat > span { font-size: 8.5px; } }
 </style>
 </head>
 <body>
@@ -1623,10 +1692,28 @@ dialog .cs-menu { max-height: 220px; }
           <button type="button" class="btn btn-primary" data-novo-mov><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova movimentação</button>
         </div>
       </header>
-      <div class="kpis" id="pKpis"></div>
-      <div class="ax-painel">
-        <section class="ax-card"><div class="ax-card-h"><h3>Últimas movimentações</h3><a href="#baixas">Ver todas</a></div><div class="ax-list" id="pMov"></div></section>
-        <section class="ax-card"><div class="ax-card-h"><h3>Para comprar</h3><a href="#comprar">Ver lista</a></div><div class="ax-list" id="pBuy"></div></section>
+      <div class="pn-bar">
+        <div class="pn-seg" id="pPer" role="group" aria-label="Período do painel"><button type="button" data-p="7">7 dias</button><button type="button" data-p="30" aria-pressed="true">30 dias</button><button type="button" data-p="90">90 dias</button></div>
+        <span class="pn-hint" id="pHint"></span>
+      </div>
+      <div class="pn-kpis" id="pKpis"></div>
+      <section class="ax-card pn-saude"><div class="ax-card-h"><h3>Saúde do estoque</h3><a href="#estoque">Abrir estoque</a></div><div id="pSaude"></div></section>
+      <section class="ax-card"><div class="ax-card-h"><h3>Movimentação por dia</h3><div class="pn-leg"><span><i style="background:#ef4444"></i>Saídas</span><span><i style="background:#22c55e"></i>Entradas</span></div></div><div id="pDia" class="pn-chart"></div></section>
+      <div class="pn-2">
+        <section class="ax-card"><div class="ax-card-h"><h3>Mais consumidos</h3><span class="pn-sub">quantidade de saída · quanto o saldo ainda dura</span></div><div id="pTop"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Onde o material vai</h3><span class="pn-sub">saídas por setor / TAG</span></div><div id="pSetor"></div></section>
+      </div>
+      <div class="pn-2">
+        <section class="ax-card"><div class="ax-card-h"><h3>Por onde chegam os lançamentos</h3></div><div id="pCanal"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Horário de pico das saídas</h3><span class="pn-sub">dia da semana × hora</span></div><div id="pHeat"></div></section>
+      </div>
+      <div class="pn-2">
+        <section class="ax-card"><div class="ax-card-h"><h3>Comprar agora</h3><a href="#comprar">Ver lista completa</a></div><div id="pBuy"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Últimas movimentações</h3><a href="#baixas">Ver todas</a></div><div id="pMov"></div></section>
+      </div>
+      <div class="pn-2">
+        <section class="ax-card"><div class="ax-card-h"><h3>Quem mais retira</h3><span class="pn-sub">solicitantes no período</span></div><div id="pSol"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Itens parados</h3><span class="pn-sub">com saldo e sem saída há 90+ dias</span></div><div id="pParado"></div></section>
       </div>
     </div>
   </section>
@@ -2043,19 +2130,104 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     zero: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
     inv: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg>'
   };
-  function renderPainel() {
-    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    const movHoje = MV.filter(m => m.t >= hoje.getTime()).length;
-    const K = [["itens", "Itens cadastrados", IT.length, movHoje + (movHoje === 1 ? " movimentação" : " movimentações") + " hoje", ""],
-      ["comprar", "Para comprar", IT.filter(i => i.sit === "COMPRAR").length, "no mínimo ou abaixo", "COMPRAR"],
-      ["zero", "Zerados", IT.filter(i => i.sit === "ZERADO").length, "sem saldo", "ZERADO"],
-      ["inv", "Sem inventário", IT.filter(i => i.sit === "SEM INVENTÁRIO").length, "saldo não confiável", "SEM INVENTÁRIO"]];
-    $("#pKpis").innerHTML = K.map(([ic, l, v, s, f]) => '<button type="button" class="kpi ax-click" data-ir-sit="' + f + '"><div class="kpi-label"><span class="kpi-ic">' + ICK[ic] + '</span>' + l + '</div><div class="kpi-value">' + v.toLocaleString("pt-BR") + '</div><div class="kpi-sub">' + s + '</div></button>').join("");
-    $("#pMov").innerHTML = MV.length ? MV.slice(0, 6).map(movRow).join("") : '<div class="ax-empty">Nenhuma movimentação.</div>';
-    const B = paraComprar().sort((a, b) => a.saldo - b.saldo).slice(0, 6);
-    $("#pBuy").innerHTML = B.length ? B.map(i => itemRow(i, 'Saldo ' + fmtN(i.saldo) + ' · mín. ' + fmtN(i.mn) + (sugestao(i) != null ? ' · comprar ' + fmtN(sugestao(i)) : ''))).join("") : '<div class="ax-empty">Nada para comprar agora.</div>';
+  // ---------- Painel ----------
+  let pDias = 30;
+  const DSEM = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const svgEsc = s => esc(String(s == null ? "" : s));
+  function barrasH(L, cor, fmt, link) {
+    if (!L.length) return '<div class="ax-empty">Sem dados no período.</div>';
+    const mx = Math.max(...L.map(x => x.v)) || 1;
+    return '<ol class="pn-hbar">' + L.map((x, k) => '<li' + (link ? ' data-cod="' + x.cod + '" class="ax-click"' : '') + '><span class="pn-rk">' + (k + 1) + '</span><div class="pn-hb-t"><div class="pn-hb-n"><span class="clamp1" title="' + svgEsc(x.n) + '">' + svgEsc(x.n) + '</span><b>' + fmt(x) + '</b></div><div class="pn-hb-bar"><i style="width:' + Math.max(2, x.v / mx * 100) + '%;background:' + (x.c || cor) + '"></i></div>' + (x.s ? '<div class="g-sub">' + x.s + '</div>' : '') + '</div></li>').join("") + '</ol>';
   }
-  $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-ir-sit]"); if (!b) return; sitF = b.dataset.irSit; ES.pag = 1; renderEst(); location.hash = "#estoque"; });
+  function renderPainel() {
+    if (!$("#pKpis")) return;
+    const agora = Date.now(), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const ini = hoje.getTime() - (pDias - 1) * 864e5, iniAnt = ini - pDias * 864e5;
+    const P = MV.filter(m => m.t >= ini), A = MV.filter(m => m.t >= iniAnt && m.t < ini);
+    const S = P.filter(m => m.d === "S"), E = P.filter(m => m.d === "E"), SA = A.filter(m => m.d === "S");
+    const esp = LIVE && !movCarregado && !MOVLIVE.length;
+    $("#pHint").textContent = esp ? "Carregando movimentações da planilha…" : P.length.toLocaleString("pt-BR") + " lançamentos de " + fData(ini) + " até hoje";
+    $$("#pPer button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.p === pDias));
+    // KPIs
+    const zer = IT.filter(i => i.sit === "ZERADO").length, comp = IT.filter(i => i.sit === "COMPRAR").length, comSaldo = IT.filter(i => i.saldo > 0).length;
+    const dS = SA.length ? Math.round((S.length - SA.length) / SA.length * 100) : null;
+    const pend = hist().filter(r => r.status === "planejado"), ajus = hist().filter(r => r.status === "ajustado").sort((a, b) => String(b.ajustadoEm || "").localeCompare(String(a.ajustadoEm || "")))[0];
+    const distintos = new Set(S.map(m => m.cod)).size, semMM = IT.filter(i => i.mn == null || i.mx == null).length;
+    const K = [
+      ["#64748b", "Itens cadastrados", IT.length, pct(comSaldo, IT.length) + "% com saldo", "", "estoque"],
+      ["#d97706", "Para comprar", zer + comp, '<b style="color:#ef4444">' + zer + '</b> zerados · ' + comp + ' no mínimo', "", "comprar"],
+      ["#ef4444", "Saídas", S.length, dS == null ? "lançamentos no período" : '<span style="color:' + (dS > 0 ? '#ef4444' : '#22c55e') + '">' + (dS > 0 ? "▲ " : "▼ ") + Math.abs(dS) + '%</span> vs. período anterior', "S", "baixas"],
+      ["#22c55e", "Entradas", E.length, fmtN(r3(E.reduce((s, m) => s + m.q, 0))) + " unidades recebidas", "E", "baixas"],
+      ["#2a78d6", "Itens movimentados", distintos, pct(distintos, IT.length) + "% do cadastro saiu no período", "", "estoque"],
+      ["#8b5cf6", "Inventário", pend.length, pend.length === 1 ? "planejado aguardando contagem" : "planejados aguardando contagem" + (ajus ? " · último ajuste " + dtBR(ajus.ajustadoEm).split(" ")[0] : ""), "", "inventario"]];
+    $("#pKpis").innerHTML = K.map(([c, l, v, s, f, r]) => '<button type="button" class="kpi ax-click pn-kpi" data-pn-ir="' + r + '" data-pn-f="' + f + '" style="--c:' + c + '"><div class="kpi-label"><span class="pn-dot"></span>' + l + '</div><div class="kpi-value">' + (esp && (f || l === "Itens movimentados") ? '<span class="ax-sk" style="width:60px;height:26px"></span>' : v.toLocaleString("pt-BR")) + '</div><div class="kpi-sub">' + s + '</div></button>').join("");
+    // saúde
+    const SIT = [["OK", "#16a34a"], ["ACIMA DO MÁXIMO", "#8b5cf6"], ["COMPRAR", "#d97706"], ["ZERADO", "#dc2626"], ["DEFINIR MÍN/MÁX", "#2a78d6"], ["SEM INVENTÁRIO", "#71717a"]].map(([k, c]) => ({ k, c, n: IT.filter(i => i.sit === k).length })).filter(x => x.n);
+    const tot = SIT.reduce((s, x) => s + x.n, 0) || 1;
+    $("#pSaude").innerHTML = '<div class="pn-stack">' + SIT.map(x => '<i data-pn-sit="' + svgEsc(x.k) + '" class="ax-click" style="flex:' + x.n + ';background:' + x.c + '" title="' + svgEsc(x.k) + ': ' + x.n + '"></i>').join("") + '</div><div class="pn-stack-leg">' + SIT.map(x => '<button type="button" class="ax-click" data-pn-sit="' + svgEsc(x.k) + '"><i style="background:' + x.c + '"></i>' + svgEsc(x.k.charAt(0) + x.k.slice(1).toLowerCase()) + ' <b>' + x.n + '</b> <span>' + pct(x.n, tot) + '%</span></button>').join("") + '</div>' +
+      '<p class="pn-note">' + (semMM ? '<b>' + semMM + '</b> ite' + (semMM === 1 ? 'm' : 'ns') + ' sem mínimo/máximo definido. ' : '') + 'Clique numa cor para abrir esses itens no Estoque.</p>';
+    // movimentação por dia (SVG)
+    const dias = Array.from({ length: pDias }, (_, k) => ({ t: ini + k * 864e5, s: 0, e: 0 }));
+    P.forEach(m => { const k = Math.floor((m.t - ini) / 864e5); if (dias[k]) m.d === "S" ? dias[k].s++ : dias[k].e++; });
+    const W = 900, H = 220, pl = 34, pb = 26, mxD = Math.max(4, ...dias.map(d => Math.max(d.s, d.e))), bw = (W - pl) / pDias, esc2 = v => H - pb - v / mxD * (H - pb - 10);
+    const ticks = [0, Math.round(mxD / 2), mxD];
+    let g = ticks.map(v => '<line x1="' + pl + '" x2="' + W + '" y1="' + esc2(v) + '" y2="' + esc2(v) + '" class="pn-grid"/><text x="' + (pl - 6) + '" y="' + (esc2(v) + 4) + '" text-anchor="end" class="pn-ax">' + v + '</text>').join("");
+    dias.forEach((d, k) => { const x = pl + k * bw, w = Math.max(1.5, bw * .36), dt = new Date(d.t), fim = dt.getDay() === 0 || dt.getDay() === 6;
+      if (fim) g += '<rect x="' + x + '" y="0" width="' + bw + '" height="' + (H - pb) + '" class="pn-fds"/>';
+      g += '<g><title>' + fData(d.t) + ' (' + DSEM[dt.getDay()] + ')\nSaídas: ' + d.s + '\nEntradas: ' + d.e + '</title><rect x="' + x + '" y="0" width="' + bw + '" height="' + (H - pb) + '" fill="transparent"/>' +
+        '<rect x="' + (x + bw * .12) + '" y="' + esc2(d.s) + '" width="' + w + '" height="' + (H - pb - esc2(d.s)) + '" rx="2" fill="#ef4444"/><rect x="' + (x + bw * .12 + w + 1) + '" y="' + esc2(d.e) + '" width="' + w + '" height="' + (H - pb - esc2(d.e)) + '" rx="2" fill="#22c55e"/></g>';
+      const passo = pDias <= 7 ? 1 : pDias <= 30 ? 5 : 15;
+      if (k % passo === 0 || k === pDias - 1) g += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="pn-ax">' + pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + '</text>'; });
+    const mediaS = S.length / pDias;
+    g += '<line x1="' + pl + '" x2="' + W + '" y1="' + esc2(mediaS) + '" y2="' + esc2(mediaS) + '" class="pn-media"/><text x="' + (pl + 6) + '" y="' + (esc2(mediaS) - 5) + '" text-anchor="start" class="pn-ax pn-media-t">média ' + fmtN(+mediaS.toFixed(1)) + ' saídas/dia</text>';
+    $("#pDia").innerHTML = esp ? '<span class="ax-sk" style="height:200px;width:100%"></span>' : '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Saídas e entradas por dia">' + g + '</svg>';
+    // mais consumidos + cobertura
+    const qc = new Map(); S.forEach(m => qc.set(m.cod, (qc.get(m.cod) || 0) + m.q));
+    const top = [...qc].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([cod, q]) => { const i = BY.get(cod), dia = q / pDias, dura = i && dia > 0 ? Math.floor(Math.max(0, i.saldo) / dia) : null;
+      return { cod, v: q, n: cod + " · " + (i ? i.nome : "Item " + cod), un: i ? i.un : "", c: dura == null ? "#2a78d6" : dura <= 7 ? "#ef4444" : dura <= 20 ? "#f59e0b" : "#2a78d6",
+        s: i ? 'saldo ' + fmtN(i.saldo) + ' ' + esc(i.un || "") + ' · ' + (dura == null ? "" : dura === 0 ? '<b style="color:#ef4444">acabou</b>' : 'dura ~<b>' + dura + '</b> dia' + (dura === 1 ? '' : 's')) : "" }; });
+    $("#pTop").innerHTML = esp ? skelLista() : barrasH(top, "#2a78d6", x => fmtN(r3(x.v)) + " " + esc(x.un || ""), true);
+    // setores
+    const st = new Map(); S.forEach(m => { const k = (m.tag || "Sem TAG").trim().toUpperCase(); st.set(k, (st.get(k) || 0) + 1); });
+    $("#pSetor").innerHTML = esp ? skelLista() : barrasH([...st].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => ({ n, v, s: pct(v, S.length) + "% das saídas" })), "#f59e0b", x => x.v + " saída" + (x.v === 1 ? "" : "s"));
+    // canal (donut)
+    const CAN = [["qr", "QR code", "#2a78d6"], ["wa", "WhatsApp", "#22c55e"], ["tela", "Tela", "#d97706"], ["inv", "Inventário", "#8b5cf6"], ["", "Outros", "#71717a"]].map(([k, l, c]) => ({ l, c, n: P.filter(m => (m.src || "") === k).length })).filter(x => x.n);
+    const totC = CAN.reduce((s, x) => s + x.n, 0); let ang = -Math.PI / 2, arcs = "";
+    CAN.forEach(x => { const a = x.n / totC * Math.PI * 2, a2 = ang + a, R = 70, r = 46, lg = a > Math.PI ? 1 : 0, p = (rr, an) => (100 + rr * Math.cos(an)).toFixed(2) + " " + (100 + rr * Math.sin(an)).toFixed(2);
+      arcs += totC === x.n ? '<circle cx="100" cy="100" r="58" fill="none" stroke="' + x.c + '" stroke-width="24"><title>' + x.l + ': ' + x.n + '</title></circle>' : '<path d="M ' + p(R, ang) + ' A ' + R + ' ' + R + ' 0 ' + lg + ' 1 ' + p(R, a2) + ' L ' + p(r, a2) + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 0 ' + p(r, ang) + ' Z" fill="' + x.c + '"><title>' + x.l + ': ' + x.n + ' (' + pct(x.n, totC) + '%)</title></path>'; ang = a2; });
+    $("#pCanal").innerHTML = esp ? skelLista() : !totC ? '<div class="ax-empty">Sem lançamentos no período.</div>' : '<div class="pn-donut"><svg viewBox="0 0 200 200" role="img" aria-label="Lançamentos por canal">' + arcs + '<text x="100" y="98" text-anchor="middle" class="pn-dn-v">' + totC.toLocaleString("pt-BR") + '</text><text x="100" y="118" text-anchor="middle" class="pn-ax">lançamentos</text></svg><ul>' + CAN.map(x => '<li><i style="background:' + x.c + '"></i>' + x.l + '<b>' + x.n.toLocaleString("pt-BR") + '</b><span>' + pct(x.n, totC) + '%</span></li>').join("") + '</ul></div>' +
+      (CAN.length ? '<p class="pn-note">' + (pct((CAN.find(x => x.l === "QR code") || { n: 0 }).n, totC) >= 50 ? "A maior parte dos lançamentos já vem pelo QR code. 👍".replace(" 👍", "") : "Ainda há muito lançamento fora do QR code: vale reforçar as etiquetas nas prateleiras.") + '</p>' : '');
+    // heatmap
+    const HR = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], hm = {}; let hmx = 0;
+    S.forEach(m => { const d = new Date(m.t), h = Math.min(18, Math.max(6, d.getHours())), k = d.getDay() + "-" + h; hm[k] = (hm[k] || 0) + 1; hmx = Math.max(hmx, hm[k]); });
+    let pico = null; Object.keys(hm).forEach(k => { if (!pico || hm[k] > hm[pico]) pico = k; });
+    $("#pHeat").innerHTML = esp ? skelLista() : '<div class="pn-heat" style="--n:' + HR.length + '"><span></span>' + HR.map(h => '<span class="pn-ax">' + h + 'h</span>').join("") +
+      [1, 2, 3, 4, 5, 6, 0].map(d => '<span class="pn-ax">' + DSEM[d] + '</span>' + HR.map(h => { const v = hm[d + "-" + h] || 0; return '<i title="' + DSEM[d] + ' ' + h + 'h: ' + v + ' saída' + (v === 1 ? '' : 's') + '" style="--a:' + (v ? .15 + .85 * v / hmx : 0) + '"></i>'; }).join("")).join("") + '</div>' +
+      (pico ? '<p class="pn-note">Pico: <b>' + DSEM[+pico.split("-")[0]] + ' às ' + pico.split("-")[1] + 'h</b> (' + hm[pico] + ' saídas). Bom horário para ter alguém no balcão.</p>' : '');
+    // comprar agora
+    const B = paraComprar().sort((a, b) => (a.sit === "ZERADO" ? 0 : 1) - (b.sit === "ZERADO" ? 0 : 1) || (b.cm || 0) - (a.cm || 0)).slice(0, 8);
+    $("#pBuy").innerHTML = esp && !IT.length ? skelLista() : B.length ? '<ul class="pn-rows">' + B.map(i => { const s = sugestao(i), cor = COR_SIT[i.sit] || "#71717a";
+      return '<li class="ax-click" data-cod="' + i.cod + '" style="--st:' + cor + '"><span class="ax-code">' + i.cod + '</span><div class="pn-r-t"><div class="clamp1">' + esc(i.nome) + '</div><div class="g-sub">saldo <b style="color:' + corSaldo(i).c + '">' + fmtN(i.saldo) + '</b> · mín ' + fmtN(i.mn) + (i.cm ? ' · consome ' + fmtN(+i.cm.toFixed(1)) + '/mês' : '') + '</div></div><div class="pn-r-q"><b>' + (s == null ? '?' : fmtN(s)) + '</b><span>' + esc(i.un || "") + ' a comprar</span></div></li>'; }).join("") + '</ul>' : '<div class="ax-empty">Nada para comprar agora. 🎉'.replace(" 🎉", "") + '</div>';
+    // últimas movimentações (layout novo)
+    $("#pMov").innerHTML = esp ? skelLista() : MV.length ? '<ul class="pn-rows">' + MV.slice(0, 8).map(m => { const cor = m.d === "S" ? "#dc2626" : "#16a34a";
+      return '<li class="ax-click" data-cod="' + m.cod + '" style="--st:' + cor + '"><span class="ax-tipo" style="--c:' + cor + '">' + (m.d === "S" ? SETA.baixo : SETA.cima) + '</span><div class="pn-r-t"><div class="clamp1"><span class="g-sub">#' + m.cod + '</span> ' + esc(m.nome) + '</div><div class="g-sub">' + fData(m.t) + ' ' + fHora(m.t) + ' · ' + esc(m.sol || "—") + (m.tag ? ' · ' + esc(m.tag) : '') + ' ' + srcTag(m) + '</div></div><div class="pn-r-q"><b style="color:' + cor + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</b><span>' + esc(m.un || "") + '</span></div></li>'; }).join("") + '</ul>' : '<div class="ax-empty">Nenhuma movimentação.</div>';
+    // solicitantes
+    const so = new Map(); S.forEach(m => { const k = (m.sol || "Sem nome").trim().toUpperCase(); so.set(k, (so.get(k) || 0) + 1); });
+    $("#pSol").innerHTML = esp ? skelLista() : barrasH([...so].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => ({ n, v })), "#8b5cf6", x => x.v + " retirada" + (x.v === 1 ? "" : "s"));
+    // parados
+    const lim = agora - 90 * 864e5, par = IT.filter(i => i.saldo > 0 && (!i.ult || i.ult < lim)).sort((a, b) => (a.ult || 0) - (b.ult || 0));
+    $("#pParado").innerHTML = esp && !IT.length ? skelLista() : par.length ? '<div class="pn-big"><b>' + par.length + '</b> ite' + (par.length === 1 ? 'm' : 'ns') + ' parado' + (par.length === 1 ? '' : 's') + ' ocupando prateleira</div><ul class="pn-rows">' + par.slice(0, 6).map(i => '<li class="ax-click" data-cod="' + i.cod + '" style="--st:#71717a"><span class="ax-code">' + i.cod + '</span><div class="pn-r-t"><div class="clamp1">' + esc(i.nome) + '</div><div class="g-sub">' + (i.ult ? 'última saída ' + fData(i.ult) + ' · há ' + Math.floor((agora - i.ult) / 864e5) + ' dias' : 'nunca teve saída registrada') + '</div></div><div class="pn-r-q"><b>' + fmtN(i.saldo) + '</b><span>' + esc(i.un || "") + '</span></div></li>').join("") + '</ul>' : '<div class="ax-empty">Nenhum item parado. Todo o estoque está girando.</div>';
+  }
+  const skelLista = () => '<div class="pn-skl">' + [70, 55, 80, 45, 62].map(w => '<span class="ax-sk" style="width:' + w + '%"></span>').join("") + '</div>';
+  $("#pPer").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; pDias = +b.dataset.p; renderPainel(); });
+  $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-pn-ir]"); if (!b) return; const r = b.dataset.pnIr;
+    if (r === "baixas") { MS.f = b.dataset.pnF; MS.pag = 1; $("#mvPer").value = String(pDias); renderMov(); }
+    if (r === "estoque") { sitF = ""; ES.pag = 1; renderEst(); }
+    location.hash = "#" + r; });
+  $("#pSaude").addEventListener("click", e => { const b = e.target.closest("[data-pn-sit]"); if (!b) return; sitF = b.dataset.pnSit; ES.pag = 1; renderEst(); location.hash = "#estoque"; });
+  $("#view-painel").addEventListener("click", e => { const li = e.target.closest("li.ax-click[data-cod]"); if (!li) return; const cod = +li.dataset.cod; if (!BY.has(cod)) return;
+    $("#qEst").value = String(cod); sitF = ""; ES.pag = 1; ES.abertos = new Set([cod]); renderEst(); location.hash = "#estoque"; });
 
   // ---------- Movimentações (tbMov) ----------
   const MVF = [["", "Todas", "#64748b", () => true], ["S", "Saídas", "#dc2626", m => m.d === "S"], ["E", "Entradas", "#16a34a", m => m.d === "E"], ["qr", "QR code", "#2a78d6", m => m.src === "qr"], ["wa", "WhatsApp", "#22c55e", m => m.src === "wa"], ["inv", "Inventário", "#8b5cf6", m => m.src === "inv"], ["tela", "Tela", "#d97706", m => m.src === "tela"]];
@@ -2766,7 +2938,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       MOVLIVE = T.map(deMov).filter(m => m.cod != null && m.t); movCarregado = true;
       try { lsSet("alm-cache-mov", { em: Date.now(), m: MOVLIVE }); } catch (e) {}
-      MOVS = MOVLIVE; recalcular(); renderMov(); if (fichaCod) abrirFicha(fichaCod);
+      MOVS = MOVLIVE; recalcular(); renderMov(); renderPainel(); if (fichaCod) abrirFicha(fichaCod);
     } catch (err) { movErro = "Erro ao ler a tbMov: " + (err.message || err); renderMov(); }
   }
   function aplicarLinhas(linhas, substituir) {
