@@ -1456,6 +1456,20 @@ button[hidden], .btn[hidden] { display: none !important; }
 .ax-steps span.cur i { border-color: var(--primary); color: var(--primary); }
 #ihGrid tr.g-row > td:first-child { box-shadow: inset 5px 0 0 var(--st, transparent); }
 @media (max-width: 760px) { #ihGrid tr.g-row > td:first-child { box-shadow: none; } #ihGrid tr.g-row { border-left: 5px solid var(--st, transparent); } }
+
+/* estoque: grade */
+.ax-gitem { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 420px; }
+.ax-gitem .ax-code { flex: none; }
+.ax-saldo { font-weight: 700; font-size: .98rem; }
+#esGrid tr.g-row > td:first-child { box-shadow: inset 5px 0 0 var(--st, transparent); }
+#esGrid .g-acoes { gap: 6px; }
+#esGrid tr.g-row.ax-sync td { animation: axPulse 1s ease-in-out infinite; }
+#esGrid tr.g-row.ax-ok td { background: var(--success-soft, #dcfce7) !important; }
+#view-estoque .pager .gap { padding: 0 4px; color: var(--text-muted); }
+@media (max-width: 760px) { #esGrid tr.g-row > td:first-child { box-shadow: none; } #esGrid tr.g-row { border-left: 5px solid var(--st, transparent); } }
+#esGrid td.g-id { min-width: 300px; white-space: normal; }
+.ax-gnome { font-weight: 600; line-height: 1.25; }
+@media (max-width: 760px) { #esGrid td.g-id { grid-column: 1 / -1; min-width: 0; } }
 </style>
 </head>
 <body>
@@ -1593,9 +1607,33 @@ button[hidden], .btn[hidden] { display: none !important; }
         <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qEst" type="search" placeholder="Código ou nome do item" autocomplete="off" aria-label="Buscar item"><span class="ax-spin" id="qEstSpin" hidden title="Buscando na planilha"></span></label>
         <select id="cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
       </div>
-      <p class="ax-count" id="cEst"></p>
-      <div class="ax-list cols" id="estList"></div>
-      <button type="button" class="btn btn-neutral ax-more" id="moreEst" hidden>Mostrar mais</button>
+      <section class="grid-card" aria-label="Itens do estoque">
+        <div class="grid-top">
+          <div class="grid-sum" id="cEst" aria-live="polite"></div>
+          <div class="grid-size"><label for="esTam">Por página</label><select id="esTam"><option>15</option><option selected>25</option><option>50</option><option>100</option></select></div>
+        </div>
+        <div class="grid-scroll">
+          <table class="grid" id="esGrid">
+            <thead><tr>
+              <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
+              <th><button type="button" class="sort" data-esort="nome">Item</button></th>
+              <th><button type="button" class="sort" data-esort="loc">Localização</button></th>
+              <th class="num"><button type="button" class="sort" data-esort="saldo">Saldo</button></th>
+              <th class="num">Mín / Máx</th>
+              <th class="num"><button type="button" class="sort" data-esort="cm">Consumo/mês</button></th>
+              <th><button type="button" class="sort" data-esort="ult">Última saída</button></th>
+              <th><button type="button" class="sort" data-esort="sit">Situação</button></th>
+              <th class="g-acoes-h">Ações</th>
+            </tr></thead>
+            <tbody id="estList"></tbody>
+          </table>
+        </div>
+        <div class="grid-empty" id="esVazio" hidden>
+          <div class="ge-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <h4>Nenhum item encontrado</h4><p>Tente o código ou parte do nome, ou limpe os filtros.</p>
+        </div>
+        <footer class="grid-foot"><span id="esInfo"></span><nav class="pager" id="esPager" aria-label="Paginação"></nav></footer>
+      </section>
     </div>
   </section>
 
@@ -1896,7 +1934,7 @@ button[hidden], .btn[hidden] { display: none !important; }
     const B = paraComprar().sort((a, b) => a.saldo - b.saldo).slice(0, 6);
     $("#pBuy").innerHTML = B.length ? B.map(i => itemRow(i, 'Saldo ' + fmtN(i.saldo) + ' · mín. ' + fmtN(i.mn) + (sugestao(i) != null ? ' · comprar ' + fmtN(sugestao(i)) : ''))).join("") : '<div class="ax-empty">Nada para comprar agora.</div>';
   }
-  $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-ir-sit]"); if (!b) return; sitF = b.dataset.irSit; estLim = 60; renderEst(); location.hash = "#estoque"; });
+  $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-ir-sit]"); if (!b) return; sitF = b.dataset.irSit; ES.pag = 1; renderEst(); location.hash = "#estoque"; });
 
   // ---------- Baixas ----------
   const SRC = [["todas", "Todas"], ["qr", "QR code"], ["wa", "WhatsApp"], ["S", "Só saídas"], ["E", "Só entradas"]];
@@ -1923,20 +1961,70 @@ button[hidden], .btn[hidden] { display: none !important; }
   // ---------- Estoque ----------
   const SITS = [["", "Todos", "#71717a", () => true], ["SALDO", "Com saldo", "#16a34a", i => i.saldo > 0], ["COMPRAR", "Comprar", "#d97706"], ["ZERADO", "Zerados", "#dc2626"], ["DEFINIR MÍN/MÁX", "Definir mín/máx", "#2a78d6"], ["ACIMA DO MÁXIMO", "Acima do máx.", "#8b5cf6"], ["OK", "OK", "#16a34a"], ["SEM INVENTÁRIO", "Sem inventário", "#71717a"]];
   const sitFn = k => { const s = SITS.find(x => x[0] === k); return s && s[3] ? s[3] : (i => i.sit === k); };
-  let sitF = "", estLim = 60;
+  let sitF = "";
+  const ES = { pag: 1, ord: "cod", dir: 1, abertos: new Set() };
+  const COR_SIT = { "OK": "#16a34a", "COMPRAR": "#d97706", "ZERADO": "#dc2626", "SEM INVENTÁRIO": "#71717a", "DEFINIR MÍN/MÁX": "#2a78d6", "ACIMA DO MÁXIMO": "#8b5cf6" };
+  const ICO = {
+    chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    ver: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    baixa: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+  };
+  const sugerido = i => i.mx != null && i.saldo < i.mx && (i.sit === "COMPRAR" || i.sit === "ZERADO") ? i.mx - i.saldo : null;
+  function linhaEst(i) {
+    const ab = ES.abertos.has(i.cod), cor = COR_SIT[i.sit] || "#71717a", sug = sugerido(i);
+    const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-cod="' + i.cod + '" style="--st:' + cor + '" title="' + esc(i.sit) + '">' +
+      '<td class="g-exp-c"><button type="button" class="ibtn exp" data-esacao="ver" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
+      '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(i.nome) + '">' + esc(i.nome) + '</div><div class="g-sub clamp1">' + esc(i.cat || "Sem categoria") + '</div></div></div></td>' +
+      '<td class="g-wrap" data-label="Localização">' + (i.loc ? esc(i.loc) : '<span class="muted">—</span>') + '</td>' +
+      '<td class="num" data-label="Saldo"><div class="ax-saldo">' + fmtN(i.saldo) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
+      '<td class="num" data-label="Mín / Máx">' + (i.mn == null && i.mx == null ? '<span class="muted">—</span>' : fmtN(i.mn) + ' / ' + fmtN(i.mx)) + (sug ? '<div class="g-sub" style="color:var(--warning)">comprar ' + fmtN(sug) + '</div>' : '') + '</td>' +
+      '<td class="num" data-label="Consumo/mês">' + (i.cm == null ? '<span class="muted">—</span>' : fmtN(+i.cm.toFixed(2))) + '</td>' +
+      '<td data-label="Última saída">' + (i.ult ? dtBR(i.ult).split(" ")[0] : '<span class="muted">—</span>') + '</td>' +
+      '<td data-label="Situação"><span class="chip-st"><i style="background:' + cor + '"></i>' + esc(i.sit) + '</span></td>' +
+      '<td class="g-acoes-c"><div class="g-acoes">' +
+        '<button type="button" class="ibtn" data-baixa="' + i.cod + '" aria-label="Dar baixa" title="Dar baixa">' + ICO.baixa + '</button>' +
+        '<button type="button" class="ibtn edit" data-editar-item="' + i.cod + '" aria-label="Editar item" title="Editar">' + ICO.edit + '</button>' +
+        '<button type="button" class="ibtn" data-esacao="ficha" aria-label="Abrir ficha" title="Abrir ficha">' + ICO.ver + '</button></div></td></tr>';
+    if (!ab) return tr;
+    const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
+    return tr + '<tr class="g-detail"><td colspan="9"><div class="gd">' +
+      '<div><h4>Estoque</h4>' + dl([["Saldo", fmtN(i.saldo) + " " + esc(i.un || "")], ["Mínimo", fmtN(i.mn)], ["Máximo", fmtN(i.mx)], ["Sugestão de compra", sug ? fmtN(sug) : null]]) + '</div>' +
+      '<div><h4>Movimento</h4>' + dl([["Entradas", fmtN(i.ent)], ["Saídas", fmtN(i.sai)], ["Consumo/mês", i.cm == null ? null : fmtN(+i.cm.toFixed(2))], ["Última saída", i.ult ? dtBR(i.ult) : null]]) + '</div>' +
+      '<div><h4>Cadastro</h4>' + dl([["Código", i.cod], ["Unidade", esc(i.un)], ["Categoria", esc(i.cat)], ["Localização", esc(i.loc)]]) + '</div>' +
+      '<div><h4>Controle</h4>' + dl([["Situação", '<span class="chip-st"><i style="background:' + (COR_SIT[i.sit] || "#71717a") + '"></i>' + esc(i.sit) + '</span>'], ["Inventariado", i.inv ? "Sim" : "Não"]]) + '</div>' +
+      '</div></td></tr>';
+  }
   function renderEst() {
     $("#sitChips").innerHTML = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
     const q = norm($("#qEst").value.trim()), c = $("#cat").value, fS = sitFn(sitF);
     const L = IT.filter(i => fS(i) && (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q)));
-    if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q) || a.cod - b.cod);
-    $("#cEst").textContent = L.length.toLocaleString("pt-BR") + " ite" + (L.length === 1 ? "m" : "ns");
-    $("#estList").innerHTML = L.length ? L.slice(0, estLim).map(i => itemRow(i)).join("") : '<div class="ax-empty">Nenhum item encontrado. Tente o código ou parte do nome.</div>';
-    $("#moreEst").hidden = L.length <= estLim;
+    const k = ES.ord, d = ES.dir, val = i => k === "nome" ? i.nome : k === "loc" ? (i.loc || "~") : k === "sit" ? i.sit : k === "cod" ? i.cod : (i[k] == null ? -Infinity : i[k]);
+    L.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * d || a.cod - b.cod; });
+    if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q));
+    const tam = +$("#esTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); ES.pag = Math.min(ES.pag, pags);
+    const P = L.slice((ES.pag - 1) * tam, ES.pag * tam);
+    $("#cEst").innerHTML = '<b>' + L.length.toLocaleString("pt-BR") + ' ite' + (L.length === 1 ? 'm' : 'ns') + '</b> · <b>' + L.filter(i => i.sit === "COMPRAR" || i.sit === "ZERADO").length + '</b> para comprar';
+    $("#esVazio").hidden = L.length > 0; $("#esGrid").parentElement.hidden = !L.length;
+    $("#estList").innerHTML = P.map(linhaEst).join("");
+    $$("#esGrid [data-esort]").forEach(b => { b.classList.toggle("on", b.dataset.esort === ES.ord); b.dataset.dir = b.dataset.esort === ES.ord ? (ES.dir > 0 ? "asc" : "desc") : ""; });
+    let h = '<button type="button" data-pag="' + (ES.pag - 1) + '"' + (ES.pag <= 1 ? ' disabled' : '') + ' aria-label="Página anterior">‹</button>', ult = 0;
+    for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - ES.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === ES.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
+    $("#esPager").innerHTML = h + '<button type="button" data-pag="' + (ES.pag + 1) + '"' + (ES.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
+    $("#esInfo").textContent = L.length ? 'Mostrando ' + ((ES.pag - 1) * tam + 1) + '–' + Math.min(ES.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
   }
-  $("#sitChips").addEventListener("click", e => { const b = e.target.closest("[data-sit]"); if (!b) return; sitF = sitF === b.dataset.sit ? "" : b.dataset.sit; estLim = 60; renderEst(); });
-  $("#qEst").addEventListener("input", () => { estLim = 60; renderEst(); });
-  $("#cat").addEventListener("change", () => { estLim = 60; renderEst(); });
-  $("#moreEst").addEventListener("click", () => { estLim += 100; renderEst(); });
+  $("#sitChips").addEventListener("click", e => { const b = e.target.closest("[data-sit]"); if (!b) return; sitF = sitF === b.dataset.sit ? "" : b.dataset.sit; ES.pag = 1; renderEst(); });
+  $("#qEst").addEventListener("input", () => { ES.pag = 1; renderEst(); });
+  $("#cat").addEventListener("change", () => { ES.pag = 1; renderEst(); });
+  $("#esTam").addEventListener("change", () => { ES.pag = 1; renderEst(); });
+  $("#esPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; ES.pag = +b.dataset.pag; renderEst(); $("#esGrid").scrollIntoView({ block: "nearest" }); });
+  $("#esGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-esort]"); if (!b) return; const k = b.dataset.esort; ES.dir = ES.ord === k ? -ES.dir : (["saldo", "cm", "ult"].includes(k) ? -1 : 1); ES.ord = k; renderEst(); });
+  $("#estList").addEventListener("click", e => {
+    if (e.target.closest("[data-baixa],[data-editar-item]")) return;
+    const tr = e.target.closest("tr.g-row"); if (!tr) return; const cod = +tr.dataset.cod, b = e.target.closest("[data-esacao]");
+    if (b && b.dataset.esacao === "ficha") return abrirFicha(cod);
+    ES.abertos.has(cod) ? ES.abertos.delete(cod) : ES.abertos.add(cod); renderEst();
+  });
 
   // ---------- Comprar ----------
   function renderBuy() {
@@ -2545,7 +2633,7 @@ button[hidden], .btn[hidden] { display: none !important; }
   // destaca a linha do item enquanto confere / depois de atualizado
   const FLASH = new Map();
   function flash(cod, st) { if (st) FLASH.set(cod, st); else FLASH.delete(cod); pintaFlash(); if (st === "ok") setTimeout(() => { FLASH.delete(cod); pintaFlash(); }, 2500); }
-  function pintaFlash() { $$(".ax-item[data-cod]").forEach(row => { const st = FLASH.get(+row.dataset.cod); row.classList.toggle("ax-sync", st === "sync"); row.classList.toggle("ax-ok", st === "ok"); }); }
+  function pintaFlash() { $$(".ax-item[data-cod], #estList tr.g-row[data-cod]").forEach(row => { const st = FLASH.get(+row.dataset.cod); row.classList.toggle("ax-sync", st === "sync"); row.classList.toggle("ax-ok", st === "ok"); }); }
   new MutationObserver(() => { if (FLASH.size) pintaFlash(); }).observe(document.body, { childList: true, subtree: true });
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
