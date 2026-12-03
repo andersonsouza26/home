@@ -1521,11 +1521,18 @@ dialog .cs-menu { max-height: 220px; }
 .ax-tipo svg { flex: none; }
 /* origem x ações com folga */
 @media (min-width: 761px) {
-  #mvGrid td[data-label="Origem"], #mvGrid th:nth-child(8) { padding-right: 28px; white-space: nowrap; }
+  #mvGrid td[data-label="Origem"] { white-space: nowrap; padding-right: 20px; }
   #mvGrid .g-acoes-h, #mvGrid .g-acoes-c { padding-left: 16px; min-width: 76px; }
 }
 /* carrossel com poucos chips: mais espaço entre eles */
 .ax-marq.ax-poucos .ax-marq-set { gap: 18px; padding-right: 18px; }
+
+/* skeleton de carregamento */
+.ax-sk { display: block; height: 11px; border-radius: 6px; background: linear-gradient(90deg, var(--border, rgba(127,127,127,.18)) 25%, rgba(127,127,127,.32) 50%, var(--border, rgba(127,127,127,.18)) 75%); background-size: 200% 100%; animation: axSk 1.3s ease-in-out infinite; }
+.ax-sk.sm { height: 8px; margin-top: 7px; opacity: .7; }
+.ax-skrow td { padding-top: 16px !important; padding-bottom: 16px !important; }
+@keyframes axSk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ax-sk { animation: none; } }
 </style>
 </head>
 <body>
@@ -1653,11 +1660,11 @@ dialog .cs-menu { max-height: 220px; }
               <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
               <th><button type="button" class="sort" data-msort="t">Data</button></th>
               <th>Tipo</th>
+              <th>Origem</th>
               <th><button type="button" class="sort" data-msort="nome">Item</button></th>
               <th class="num"><button type="button" class="sort" data-msort="q">Qtd</button></th>
               <th><button type="button" class="sort" data-msort="sol">Solicitante</button></th>
               <th><button type="button" class="sort" data-msort="tag">Aplicação / TAG</button></th>
-              <th>Origem</th>
               <th class="g-acoes-h">Ações</th>
             </tr></thead>
             <tbody id="movList"></tbody>
@@ -2069,11 +2076,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<td class="g-exp-c"><button type="button" class="ibtn exp" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
       '<td data-label="Data"><div>' + fData(m.t) + '</div><div class="g-sub">' + fHora(m.t) + '</div></td>' +
       '<td data-label="Tipo"><span class="ax-tipo" style="--c:' + cor + '">' + (m.d === "S" ? SETA.baixo : SETA.cima) + (m.d === "S" ? "Saída" : "Entrada") + '</span></td>' +
+      '<td data-label="Origem">' + srcTag(m).replace("ax-src", "ax-src ax-src-g") + (srcTag(m) ? '' : '<span class="muted">' + origem(m) + '</span>') + '</td>' +
       '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + m.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(m.nome) + '">' + esc(m.nome) + '</div><div class="g-sub clamp1">' + esc(m.mot || "") + '</div></div></div></td>' +
       '<td class="num" data-label="Qtd"><div class="ax-saldo" style="color:' + cor + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</div><div class="g-sub">' + esc(m.un || "") + '</div></td>' +
       '<td data-label="Solicitante"><div class="clamp2">' + (m.sol ? esc(m.sol) : '<span class="muted">—</span>') + '</div></td>' +
       '<td data-label="Aplicação / TAG"><div class="clamp2">' + (m.tag ? esc(m.tag) : '<span class="muted">—</span>') + '</div></td>' +
-      '<td data-label="Origem">' + srcTag(m).replace("ax-src", "ax-src ax-src-g") + (srcTag(m) ? '' : '<span class="muted">' + origem(m) + '</span>') + '</td>' +
       '<td class="g-acoes-c"><div class="g-acoes">' + (BY.has(m.cod) ? '<button type="button" class="ibtn" data-baixa="' + m.cod + '" aria-label="Nova baixa deste item" title="Nova baixa deste item">' + ICO.baixa + '</button>' : '') + '</div></td></tr>';
     if (!ab) return tr;
     const it = BY.get(m.cod), dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
@@ -2102,6 +2109,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - MS.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === MS.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
     $("#mvPager").innerHTML = h + '<button type="button" data-pag="' + (MS.pag + 1) + '"' + (MS.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
     $("#mvInfoG").textContent = L.length ? 'Mostrando ' + ((MS.pag - 1) * tam + 1) + '–' + Math.min(MS.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
+    if (API_URL && !movCarregado && !movErro && !MOVLIVE.length) mostrarSkel("#movList", "#mvVazio", 9, "#cMov", "#mvInfoG", "#mvPager");
   }
   $("#srcChips").addEventListener("click", e => { const b = e.target.closest("[data-mf]"); if (!b) return; MS.f = MS.f === b.dataset.mf ? "" : b.dataset.mf; MS.pag = 1; renderMov(); });
   $("#qMov").addEventListener("input", () => { MS.pag = 1; renderMov(); });
@@ -2215,6 +2223,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       cardQR(i) +
       '</div></td></tr>';
   }
+  let estEspera = !!API_URL && !lsGet("alm-cache-estoque"), invEspera = !!API_URL;
+  const SKW = [38, 62, 50, 74, 44, 58, 66, 40];
+  function skel(cols, n) { let h = ""; for (let r = 0; r < (n || 8); r++) { h += '<tr class="ax-skrow">'; for (let c = 0; c < cols; c++) h += '<td><span class="ax-sk" style="width:' + (c === 0 ? 18 : SKW[(r + c) % SKW.length]) + (c === 0 ? 'px' : '%') + '"></span>' + (c > 0 && c < 3 ? '<span class="ax-sk sm" style="width:' + SKW[(r * 3 + c) % SKW.length] / 1.6 + '%"></span>' : '') + '</td>'; h += '</tr>'; } return h; }
+  function mostrarSkel(tbody, vazio, cols, sum, info, pager) { if (sum) $(sum).innerHTML = '<span class="ax-spin"></span> Carregando da planilha…'; if (info) $(info).textContent = ""; if (pager) $(pager).innerHTML = ""; $(vazio).hidden = true; $(tbody).closest(".grid-scroll").hidden = false; $(tbody).innerHTML = skel(cols); }
   const MARQ = new Map();
   function carrossel(box, H) {
     const tr = box.querySelector(".ax-marq-track");
@@ -2224,10 +2236,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     box.innerHTML = '<div class="ax-marq-track"><div class="ax-marq-set">' + H + '</div></div>';
     const t = box.querySelector(".ax-marq-track"), s = t.firstElementChild, W = box.clientWidth || 900;
     // repete os chips até um conjunto ocupar a largura toda (poucos itens também rodam)
-    let rep = 1; while (s.offsetWidth < W && rep < 8) { s.insertAdjacentHTML("beforeend", H.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')); rep++; }
+    let rep = 1; const nB = Math.max(1, n); while ((box.clientWidth ? s.offsetWidth < W : rep * nB < 14) && rep < 8) { s.insertAdjacentHTML("beforeend", H.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')); rep++; }
     t.insertAdjacentHTML("beforeend", '<div class="ax-marq-set" aria-hidden="true">' + s.innerHTML.replace(/<button (?!tabindex)/g, '<button tabindex="-1" ') + '</div>');
-    t.style.animationDuration = Math.max(18, Math.round((s.offsetWidth || 900) / 40)) + "s";
+    marqVel(t);
   }
+  // mesma velocidade lenta em todas as telas: ~28 px/s, recalculada quando a tela aparece
+  function marqVel(t) { const w = t.firstElementChild && t.firstElementChild.offsetWidth; if (w) t.style.animationDuration = Math.max(20, Math.round(w / 28)) + "s"; }
+  const marqRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => marqVel(e.target))) : null;
+  const _obsMarq = new MutationObserver(() => { if (marqRO) $$(".ax-marq-track").forEach(t => { if (!t.__ro) { t.__ro = 1; marqRO.observe(t); } }); });
+  _obsMarq.observe(document.body, { childList: true, subtree: true });
   function chipsCarrossel() {
     carrossel($("#sitChips"), SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join(""));
   }
@@ -2249,6 +2266,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - ES.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === ES.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
     $("#esPager").innerHTML = h + '<button type="button" data-pag="' + (ES.pag + 1) + '"' + (ES.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
     $("#esInfo").textContent = L.length ? 'Mostrando ' + ((ES.pag - 1) * tam + 1) + '–' + Math.min(ES.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
+    if (estEspera) mostrarSkel("#estList", "#esVazio", 9, "#cEst", "#esInfo", "#esPager");
   }
   $("#sitChips").addEventListener("click", e => { const b = e.target.closest("[data-sit]"); if (!b) return; sitF = sitF === b.dataset.sit ? "" : b.dataset.sit; ES.pag = 1; renderEst(); });
   $("#qEst").addEventListener("input", () => { ES.pag = 1; renderEst(); });
@@ -2311,6 +2329,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - BS.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === BS.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
     $("#buyPager").innerHTML = h + '<button type="button" data-pag="' + (BS.pag + 1) + '"' + (BS.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
     $("#buyInfo").textContent = L.length ? 'Mostrando ' + ((BS.pag - 1) * tam + 1) + '–' + Math.min(BS.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
+    if (estEspera) mostrarSkel("#buyList", "#buyVazio", 9, "#cBuy", "#buyInfo", "#buyPager");
   }
   $("#buyChips").addEventListener("click", e => { const b = e.target.closest("[data-bf]"); if (!b) return; BS.f = BS.f === b.dataset.bf ? "" : b.dataset.bf; BS.pag = 1; renderBuy(); });
   $("#qBuy").addEventListener("input", () => { BS.pag = 1; renderBuy(); });
@@ -2600,6 +2619,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const P = L.slice((IH.pag - 1) * tam, IH.pag * tam), dif = L.reduce((s, r) => s + ((r.resumo && r.resumo.divergencias) || 0), 0);
     $("#ihResumo").innerHTML = '<b>' + L.length + ' inventário' + (L.length === 1 ? '' : 's') + '</b> · <b>' + dif + '</b> ite' + (dif === 1 ? 'm' : 'ns') + ' com diferença' + (IH.kpi != null ? ' · filtro: ' + ET_NOME[IH.kpi] : '');
     $("#ihVazio").hidden = L.length > 0; $("#ihGrid").parentElement.hidden = !L.length;
+    if (invEspera && !L.length) { mostrarSkel("#invHist", "#ihVazio", 8); return; }
     $("#invHist").innerHTML = P.map(r => { const s = r.resumo || {}, e = etapa(r), ab = IH.abertos.has(r.id), n = s.itens || (r.cods || []).length || 0;
       const linha = '<tr class="g-row' + (ab ? ' open' : '') + '" data-ih="' + esc(r.id) + '" style="--st:' + COR_ET[e] + '">' +
         '<td class="g-exp-c"><button type="button" class="ibtn exp" data-ihacao="ver" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></td>' +
@@ -2735,19 +2755,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       src: fl.includes("whats") ? "wa" : fl.includes("invent") ? "inv" : fl.includes("tela") ? "tela" : (fl.includes("qr") || fl.includes("formul")) ? "qr" : "" };
   }
   async function carregarMov() {
-    if (!API_URL) return; movErro = ""; renderMov();
+    if (!API_URL) return; movErro = "";
+    const cm = lsGet("alm-cache-mov"); if (cm && cm.m && !MOVLIVE.length) { MOVLIVE = cm.m; MOVS = MOVLIVE; recalcular(); }
+    renderMov();
     try {
-      const T = [];
-      for (let skip = 0; ; skip += 5000) {
-        const j = await api({ acao: "listar", tabela: "tbMov", filtro: "contains(FONTE,'')", top: 5000, skip });
-        const L = j.linhas || []; T.push(...L); if (L.length < 5000) break;
+      const T = [], PAG = 400, PAR = 4;
+      for (let skip = 0, fim = false; !fim; skip += PAG * PAR) {
+        const lotes = await Promise.all(Array.from({ length: PAR }, (_, k) => api({ acao: "listar", tabela: "tbMov", filtro: "contains(FONTE,'')", top: PAG, skip: skip + k * PAG }).then(j => j.linhas || [])));
+        lotes.forEach(L => { T.push(...L); if (L.length < PAG) fim = true; });
       }
       MOVLIVE = T.map(deMov).filter(m => m.cod != null && m.t); movCarregado = true;
+      try { lsSet("alm-cache-mov", { em: Date.now(), m: MOVLIVE }); } catch (e) {}
       MOVS = MOVLIVE; recalcular(); renderMov(); if (fichaCod) abrirFicha(fichaCod);
     } catch (err) { movErro = "Erro ao ler a tbMov: " + (err.message || err); renderMov(); }
   }
   function aplicarLinhas(linhas, substituir) {
-    LIVE = true;
+    LIVE = true; estEspera = false;
     if (substituir) ROWS = new Map();
     linhas.forEach(l => { const c = num(l["CÓDIGO"]); if (c != null) ROWS.set(c, l); });
     IT = [...ROWS.values()].map(deLinha).sort((a, b) => a.cod - b.cod);
@@ -2794,6 +2817,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       statusPlanilha("Planilha · " + IT.length.toLocaleString("pt-BR") + " itens · " + fHora(Date.now()), "ok");
       if (!invCarregado) { invCarregado = true; carregarInventarios(); }
     } catch (e) {
+      estEspera = false; invEspera = false; renderAll(); renderHist();
       statusPlanilha(cache ? "Sem conexão · mostrando " + dtBR(cache.em) : "Não consegui ler a planilha", "err");
       toast("Não consegui ler a planilha", String(e.message || e), true);
     } finally { carregando = false; busy(false); }
@@ -2954,7 +2978,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("#invFonte").textContent = "Planilha · " + merged.length + " inventário" + (merged.length === 1 ? "" : "s") + (soLocais.length ? " · enviando " + soLocais.length + " deste aparelho" : "");
       renderInv();
     } catch (e) { $("#invFonte").textContent = "sem conexão · mostrando dados deste aparelho"; toast("Não consegui ler os inventários", String(e.message || e), true); }
-    finally { busy(false); }
+    finally { busy(false); invEspera = false; renderHist(); }
   }
 
   // destaca a linha do item enquanto confere / depois de atualizado
