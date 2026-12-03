@@ -2218,7 +2218,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function salvarRec(rec, semSync) { const H = lsGet(INV_HLS) || [], i = H.findIndex(x => x.id === rec.id); if (i >= 0) H[i] = rec; else H.unshift(rec); lsSet(INV_HLS, H.slice(0, 200)); if (!semSync && typeof sincronizarInv === "function") sincronizarInv(rec); return true; }
 
   function invList() { const q = norm($("#qInv").value.trim()), c = $("#invCat").value; if (!q && !c) return [];
-    return IT.filter(i => (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q))); }
+    return IT.filter(i => (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q))).sort((a, b) => ORD(a.nome || "", b.nome || "") || a.cod - b.cod); }
+  const ORD = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" }).compare;
   function invFiltroTxt() { const q = $("#qInv").value.trim(), c = $("#invCat").value; return [q ? '"' + q + '"' : "", c ? (c === "__sem" ? "sem categoria" : c) : ""].filter(Boolean).join(" · "); }
   function resetSel() { invSel = new Set(invList().map(i => i.cod)); invLim = 80; renderPlan(); }
   function renderPlan() {
