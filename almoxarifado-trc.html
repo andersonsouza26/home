@@ -1533,9 +1533,9 @@ dialog .cs-menu { max-height: 220px; }
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       <span class="sb-text">Painel</span>
     </a>
-    <a class="sb-link" href="#baixas" data-view="baixas" title="Baixas">
+    <a class="sb-link" href="#baixas" data-view="baixas" title="Movimentações">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M7 12h11M7 17h7"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg>
-      <span class="sb-text">Baixas</span>
+      <span class="sb-text">Movimentações</span>
     </a>
     <a class="sb-link" href="#estoque" data-view="estoque" title="Estoque">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
@@ -1582,7 +1582,7 @@ dialog .cs-menu { max-height: 220px; }
   <nav class="bnav" aria-label="Navegação">
     <span class="bn-ind" aria-hidden="true"></span>
     <a class="bn-link" href="#painel" data-view="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Painel</span></a>
-    <a class="bn-link" href="#baixas" data-view="baixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M7 12h11M7 17h7"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg><span>Baixas</span></a>
+    <a class="bn-link" href="#baixas" data-view="baixas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M7 12h11M7 17h7"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg><span>Movimentações</span></a>
     <a class="bn-link" href="#estoque" data-view="estoque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Estoque</span></a>
     <a class="bn-link" href="#comprar" data-view="comprar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Comprar</span></a>
     <a class="bn-link" href="#inventario" data-view="inventario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg><span>Inventário</span></a>
@@ -1613,20 +1613,46 @@ dialog .cs-menu { max-height: 220px; }
     <div class="container wide">
       <header class="view-head">
         <div>
-          <h1>Baixas e entradas</h1>
-          <p>Lançamentos do almoxarifado (QR code, WhatsApp e inventário)</p>
+          <h1>Movimentações</h1>
+          <p>Saídas e entradas lidas da planilha (tbMov): QR code, WhatsApp, tela e inventário <span class="ax-chip-demo">Dados de exemplo</span></p>
         </div>
         <div class="view-actions">
           <button type="button" class="btn btn-primary" data-novo-mov><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova movimentação</button>
         </div>
       </header>
-      <div class="ax-chips" id="srcChips" role="group" aria-label="Filtrar origem"></div>
+      <div class="ax-chips" id="srcChips" role="group" aria-label="Filtrar movimentações"></div>
       <div class="ax-tools">
-        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qMov" type="search" placeholder="Buscar item, pessoa ou TAG" autocomplete="off" aria-label="Buscar nas movimentações"></label>
+        <label class="ax-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qMov" type="search" placeholder="Item, código, pessoa, TAG ou motivo" autocomplete="off" aria-label="Buscar nas movimentações"></label>
+        <select id="mvPer" aria-label="Período"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option><option value="tudo">Todo o histórico</option></select>
+        <button type="button" class="btn btn-neutral ax-reset" id="mvReset" title="Voltar a tabela ao padrão" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg> Restaurar</button>
       </div>
-      <p class="ax-count" id="cMov"></p>
-      <div id="movList"></div>
-      <button type="button" class="btn btn-neutral ax-more" id="moreMov" hidden>Mostrar mais</button>
+      <section class="grid-card" aria-label="Movimentações">
+        <div class="grid-top">
+          <div class="grid-sum" id="cMov" aria-live="polite"></div>
+          <div class="grid-size"><label for="mvTam">Por página</label><select id="mvTam"><option>15</option><option selected>25</option><option>50</option><option>100</option></select></div>
+        </div>
+        <div class="grid-scroll">
+          <table class="grid" id="mvGrid">
+            <thead><tr>
+              <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
+              <th><button type="button" class="sort" data-msort="t">Data</button></th>
+              <th>Tipo</th>
+              <th><button type="button" class="sort" data-msort="nome">Item</button></th>
+              <th class="num"><button type="button" class="sort" data-msort="q">Qtd</button></th>
+              <th><button type="button" class="sort" data-msort="sol">Solicitante</button></th>
+              <th><button type="button" class="sort" data-msort="tag">Aplicação / TAG</button></th>
+              <th>Origem</th>
+              <th class="g-acoes-h">Ações</th>
+            </tr></thead>
+            <tbody id="movList"></tbody>
+          </table>
+        </div>
+        <div class="grid-empty" id="mvVazio" hidden>
+          <div class="ge-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <h4>Nenhuma movimentação encontrada</h4><p>Mude o período, limpe a busca ou os filtros.</p>
+        </div>
+        <footer class="grid-foot"><span id="mvInfoG"></span><nav class="pager" id="mvPager" aria-label="Paginação"></nav></footer>
+      </section>
     </div>
   </section>
 
@@ -1877,7 +1903,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const dtBR = x => { const d = new Date(x); return isNaN(d) ? "—" : fData(d) + " " + fHora(d); };
   const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   const fDia = ms => DIAS[new Date(ms).getDay()] + ", " + fData(ms);
-  const VIEWS = { painel: "Painel", baixas: "Baixas e entradas", estoque: "Estoque", comprar: "Comprar", inventario: "Inventário" };
+  const VIEWS = { painel: "Painel", baixas: "Movimentações", estoque: "Estoque", comprar: "Comprar", inventario: "Inventário" };
 
   // ---------- Dados de exemplo (serão trocados pela leitura da planilha via Power Automate) ----------
   const DADOS = {"itens":[[101,"CORREIA B 58","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,3,6,0.6],[102,"CORREIA C 165","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,6,12,1.2],[103,"MANCAL F 210","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,2,4,1],[104,"MANCAL P 207","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,1,2,0.2],[105,"DISCO DE CORTE 7\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,11,21,13.2],[106,"DISCO DE FLAP 4\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,7,13,6.2],[107,"ELETRODO 7018 X 3,25MM","KG","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B2",1,52,103,56.6],[108,"CONTATOR CWB 18A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,1,2,0.4],[109,"FITA ISOLANTE 3M CLASSE A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,2,4,2.4],[110,"LAMPADA LED 50W","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C2",1,2,4,2.2],[111,"BOTINA COMPOSITE 41","PAR","EPI","PRAT. D1",1,2,4,null],[112,"LUVA DE VAQUETA 10","PAR","EPI","PRAT. D1",1,2,4,null],[113,"MÁSCARA PFF2","UNI","EPI","PRAT. D2",1,2,4,null],[114,"PROTETOR AURICULAR TIPO PLUG","UNI","EPI","PRAT. D2",0,2,4,null],[115,"CAFÉ 500G","PCT","REFEITÓRIO","DEPÓSITO",1,11,33,27.4],[116,"COPO DESCARTÁVEL 140ML","PCT","REFEITÓRIO","DEPÓSITO",1,15,44,36.6],[117,"PAPEL HIGIENICO ROLO 300MTS","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,39,117,104.2],[118,"DESINFETANTE 5L","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,3,7,6.4],[119,"PAPEL A4","RESMA","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,6,12,7.8],[120,"CANETA ESFEROGRÁFICA AZUL","UNI","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,null,null,null],[121,"FITA PET DE ARQUEAR 19MM","UNI","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,39.2],[122,"PREGO ROLO ESPIRAL 2,5 X 55MM","PCT","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,37.4],[123,"ÓLEO 2 TEMPOS MINERAL","UNID","LUBRIFICANTES","PRAT. E1",1,2,4,2.2],[124,"FILTRO COMBUSTIVEL RC 818","UNI","FILTROS","PRAT. E2",0,1,2,0.2]],"mov":[[1791896400000,"E","INVENTÁRIO",101,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",102,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",103,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",104,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",105,30,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",106,12,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",107,120,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",108,1,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",109,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",110,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",111,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",112,4,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",113,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",115,60,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",116,70,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",117,200,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",118,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",119,20,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",120,15,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",121,50,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",122,40,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",123,6,"Almoxarifado","","inv"],[1796041140000,"S","CONSUMO",101,2,"João Silva","SERRA FITA 02","wa"],[1795802520000,"S","CONSUMO",101,1,"Ana Rocha","PICADOR","qr"],[1795697760000,"S","CONSUMO",102,1,"Marcos Lima","SERRA FITA 02","wa"],[1796233560000,"S","CONSUMO",102,1,"Lucas Mendes","EMPILHADEIRA 1","wa"],[1795438620000,"S","CONSUMO",103,1,"Marcos Lima","SERRA FITA 02","wa"],[1795870260000,"S","CONSUMO",103,1,"Ana Rocha","SERRA FITA 02","wa"],[1795539240000,"S","CONSUMO",104,2,"Ana Rocha","ESTUFA 3","wa"],[1795800300000,"S","CONSUMO",105,1,"Lucas Mendes","SERRA FITA 02","wa"],[1795447740000,"S","CONSUMO",105,1,"Lucas Mendes","ESTUFA 3","qr"],[1795606620000,"S","CONSUMO",105,2,"Carlos Souza","PICADOR","qr"],[1795190100000,"S","CONSUMO",105,10,"Ana Rocha","CALDEIRA","wa"],[1795779720000,"S","CONSUMO",105,3,"Ana Rocha","SERRA FITA 02","qr"],[1795709520000,"S","CONSUMO",105,5,"Carlos Souza","PICADOR","qr"],[1796231520000,"S","CONSUMO",106,3,"Ana Rocha","ESTUFA 3","qr"],[1795267320000,"S","CONSUMO",106,2,"Pedro Alves","ESTUFA 3","qr"],[1796135400000,"S","CONSUMO",106,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795270740000,"S","CONSUMO",106,1,"Ana Rocha","EMPILHADEIRA 1","qr"],[1795262640000,"S","CONSUMO",106,2,"Lucas Mendes","CALDEIRA","qr"],[1795796460000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","qr"],[1795186320000,"S","CONSUMO",107,1,"Lucas Mendes","PICADOR","qr"],[1795629000000,"S","CONSUMO",107,3,"Pedro Alves","REFEITÓRIO","wa"],[1796040300000,"S","CONSUMO",107,2,"Ana Rocha","CALDEIRA","wa"],[1795783560000,"S","CONSUMO",107,3,"Marcos Lima","SERRA FITA 02","qr"],[1795968000000,"S","CONSUMO",107,1,"Pedro Alves","","wa"],[1795878000000,"S","CONSUMO",107,1,"Marcos Lima","REFEITÓRIO","wa"],[1795441920000,"S","CONSUMO",107,2,"Lucas Mendes","","wa"],[1795372260000,"S","CONSUMO",107,5,"Lucas Mendes","","wa"],[1795696500000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","wa"],[1796226960000,"S","CONSUMO",107,3,"Marcos Lima","REFEITÓRIO","qr"],[1795805640000,"S","CONSUMO",107,1,"João Silva","ESTUFA 3","qr"],[1796131260000,"S","CONSUMO",107,5,"João Silva","SERRA FITA 02","qr"],[1795710000000,"S","CONSUMO",107,5,"Carlos Souza","CALDEIRA","wa"],[1795629180000,"S","CONSUMO",107,2,"Pedro Alves","REFEITÓRIO","qr"],[1795888260000,"S","CONSUMO",107,3,"João Silva","EMPILHADEIRA 1","qr"],[1795864020000,"S","CONSUMO",107,10,"Lucas Mendes","PICADOR","wa"],[1795960260000,"S","CONSUMO",107,1,"Lucas Mendes","ESTUFA 3","qr"],[1795886160000,"S","CONSUMO",107,5,"Carlos Souza","ESTUFA 3","qr"],[1795793160000,"S","CONSUMO",107,1,"Ana Rocha","","wa"],[1795360860000,"S","CONSUMO",107,2,"Marcos Lima","","qr"],[1795276080000,"S","CONSUMO",107,3,"Ana Rocha","REFEITÓRIO","qr"],[1796235000000,"S","CONSUMO",107,10,"Carlos Souza","REFEITÓRIO","qr"],[1795267920000,"S","CONSUMO",108,1,"Lucas Mendes","CALDEIRA","qr"],[1795974360000,"S","CONSUMO",109,1,"Pedro Alves","PICADOR","qr"],[1795631400000,"S","CONSUMO",109,1,"Lucas Mendes","CALDEIRA","wa"],[1795366920000,"S","CONSUMO",110,1,"Pedro Alves","","wa"],[1795624380000,"S","CONSUMO",111,1,"Lucas Mendes","CALDEIRA","qr"],[1795692900000,"S","CONSUMO",111,4,"Lucas Mendes","SERRA FITA 02","wa"],[1796057940000,"S","CONSUMO",112,1,"Marcos Lima","ESTUFA 3","qr"],[1796037480000,"S","CONSUMO",112,1,"Carlos Souza","PICADOR","wa"],[1796065200000,"S","CONSUMO",113,4,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795278780000,"S","CONSUMO",115,5,"Marcos Lima","","qr"],[1795880520000,"S","CONSUMO",115,1,"Ana Rocha","PICADOR","wa"],[1795867620000,"S","CONSUMO",115,2,"Marcos Lima","SERRA FITA 02","wa"],[1795608480000,"S","CONSUMO",115,2,"Ana Rocha","PICADOR","wa"],[1795543500000,"S","CONSUMO",115,1,"Pedro Alves","","qr"],[1796230140000,"S","CONSUMO",115,5,"Marcos Lima","REFEITÓRIO","wa"],[1796150400000,"S","CONSUMO",115,10,"Lucas Mendes","ESTUFA 3","wa"],[1795626240000,"S","CONSUMO",115,5,"Ana Rocha","SERRA FITA 02","qr"],[1795889460000,"S","CONSUMO",115,1,"João Silva","ESTUFA 3","qr"],[1796232720000,"S","CONSUMO",115,5,"Carlos Souza","ESTUFA 3","wa"],[1795533360000,"S","CONSUMO",115,3,"Carlos Souza","REFEITÓRIO","wa"],[1795174080000,"S","CONSUMO",116,5,"Marcos Lima","EMPILHADEIRA 1","wa"],[1795532820000,"S","CONSUMO",116,2,"Pedro Alves","PICADOR","qr"],[1795693200000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796138280000,"S","CONSUMO",116,3,"Carlos Souza","","qr"],[1795269060000,"S","CONSUMO",116,1,"Carlos Souza","PICADOR","qr"],[1795282500000,"S","CONSUMO",116,1,"Pedro Alves","PICADOR","wa"],[1796041680000,"S","CONSUMO",116,1,"Pedro Alves","CALDEIRA","qr"],[1795787700000,"S","CONSUMO",116,1,"Lucas Mendes","CALDEIRA","qr"],[1795519920000,"S","CONSUMO",116,2,"Lucas Mendes","SERRA FITA 02","qr"],[1795530480000,"S","CONSUMO",116,2,"João Silva","SERRA FITA 02","qr"],[1796136180000,"S","CONSUMO",116,1,"João Silva","","qr"],[1795190880000,"S","CONSUMO",116,2,"Pedro Alves","","wa"],[1795710360000,"S","CONSUMO",116,2,"Ana Rocha","ESTUFA 3","qr"],[1795801380000,"S","CONSUMO",116,10,"João Silva","","wa"],[1795714980000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796140560000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796217900000,"S","CONSUMO",116,3,"Pedro Alves","CALDEIRA","wa"],[1796226780000,"S","CONSUMO",116,1,"Marcos Lima","CALDEIRA","qr"],[1795962000000,"S","CONSUMO",116,1,"Carlos Souza","ESTUFA 3","qr"],[1795624980000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796237940000,"S","CONSUMO",116,2,"Lucas Mendes","ESTUFA 3","wa"],[1795520700000,"S","CONSUMO",116,1,"Pedro Alves","SERRA FITA 02","wa"],[1795692360000,"S","CONSUMO",116,10,"Pedro Alves","ESTUFA 3","qr"],[1795966740000,"S","CONSUMO",116,1,"Marcos Lima","","wa"],[1795365300000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1796135580000,"S","CONSUMO",117,1,"Marcos Lima","SERRA FITA 02","qr"],[1795702920000,"S","CONSUMO",117,10,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795625400000,"S","CONSUMO",117,1,"Carlos Souza","REFEITÓRIO","qr"],[1795785900000,"S","CONSUMO",117,2,"Carlos Souza","PICADOR","qr"],[1795960140000,"S","CONSUMO",117,2,"João Silva","CALDEIRA","qr"],[1795616880000,"S","CONSUMO",117,1,"Lucas Mendes","PICADOR","qr"],[1795200900000,"S","CONSUMO",117,5,"Carlos Souza","","qr"],[1795718100000,"S","CONSUMO",117,1,"João Silva","CALDEIRA","qr"],[1795972980000,"S","CONSUMO",117,10,"Ana Rocha","","qr"],[1795263120000,"S","CONSUMO",117,10,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795885080000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","wa"],[1795276920000,"S","CONSUMO",117,3,"Ana Rocha","","wa"],[1795198080000,"S","CONSUMO",117,5,"Lucas Mendes","ESTUFA 3","wa"],[1795276500000,"S","CONSUMO",117,10,"João Silva","SERRA FITA 02","qr"],[1795800960000,"S","CONSUMO",117,10,"Pedro Alves","ESTUFA 3","qr"],[1796225340000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1795281480000,"S","CONSUMO",117,1,"Ana Rocha","SERRA FITA 02","wa"],[1795615740000,"S","CONSUMO",117,10,"João Silva","","qr"],[1795275960000,"S","CONSUMO",117,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795714200000,"S","CONSUMO",117,3,"Lucas Mendes","CALDEIRA","qr"],[1795362960000,"S","CONSUMO",117,5,"Ana Rocha","PICADOR","qr"],[1795357260000,"S","CONSUMO",117,2,"Ana Rocha","PICADOR","qr"],[1796211780000,"S","CONSUMO",117,3,"Lucas Mendes","SERRA FITA 02","wa"],[1795347720000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","qr"],[1795605060000,"S","CONSUMO",117,3,"João Silva","ESTUFA 3","qr"],[1796126340000,"S","CONSUMO",117,2,"Carlos Souza","REFEITÓRIO","qr"],[1795617360000,"S","CONSUMO",117,5,"Marcos Lima","PICADOR","qr"],[1796141580000,"S","CONSUMO",117,5,"Ana Rocha","CALDEIRA","qr"],[1795442640000,"S","CONSUMO",117,1,"João Silva","EMPILHADEIRA 1","qr"],[1795606500000,"S","CONSUMO",117,1,"João Silva","PICADOR","qr"],[1795347300000,"S","CONSUMO",117,3,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795783200000,"S","CONSUMO",117,2,"João Silva","","qr"],[1795784820000,"S","CONSUMO",118,1,"Pedro Alves","SERRA FITA 02","qr"],[1796222640000,"S","CONSUMO",118,1,"Carlos Souza","SERRA FITA 02","qr"],[1795455420000,"S","CONSUMO",119,3,"Pedro Alves","","qr"],[1795888620000,"S","CONSUMO",119,1,"Lucas Mendes","CALDEIRA","wa"],[1795962780000,"S","CONSUMO",119,1,"Ana Rocha","CALDEIRA","qr"],[1795176240000,"S","CONSUMO",119,2,"João Silva","","wa"],[1795533240000,"S","CONSUMO",119,3,"João Silva","SERRA FITA 02","wa"],[1795623540000,"S","CONSUMO",119,3,"Carlos Souza","REFEITÓRIO","qr"],[1796056200000,"S","CONSUMO",119,2,"Pedro Alves","CALDEIRA","qr"],[1795876500000,"S","CONSUMO",120,2,"Lucas Mendes","PICADOR","qr"],[1795524780000,"S","CONSUMO",120,1,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795951500000,"S","CONSUMO",121,1,"Marcos Lima","REFEITÓRIO","qr"],[1795710300000,"S","CONSUMO",121,3,"Marcos Lima","PICADOR","qr"],[1795801200000,"S","CONSUMO",121,1,"Marcos Lima","CALDEIRA","qr"],[1795975980000,"S","CONSUMO",121,5,"Pedro Alves","REFEITÓRIO","qr"],[1795534560000,"S","CONSUMO",121,10,"Carlos Souza","CALDEIRA","qr"],[1795873920000,"S","CONSUMO",121,3,"Lucas Mendes","ESTUFA 3","wa"],[1795190100000,"S","CONSUMO",121,2,"Carlos Souza","PICADOR","qr"],[1795347180000,"S","CONSUMO",122,3,"Carlos Souza","","qr"],[1796213700000,"S","CONSUMO",122,1,"Pedro Alves","ESTUFA 3","qr"],[1796126460000,"S","CONSUMO",122,1,"Ana Rocha","","qr"],[1795974360000,"S","CONSUMO",122,3,"Marcos Lima","PICADOR","wa"],[1796126100000,"S","CONSUMO",122,4,"Ana Rocha","","qr"],[1795193160000,"S","CONSUMO",123,1,"Ana Rocha","SERRA FITA 02","wa"],[1795882800000,"S","CONSUMO",123,3,"Carlos Souza","ESTUFA 3","wa"],[1796054400000,"E","COMPRA",107,20,"Compras","","wa"],[1796133600000,"E","COMPRA",116,10,"Compras","","wa"]]};
@@ -1894,7 +1920,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const ent = new Map(), sai = new Map(), ult = new Map();
     MOVS.forEach(m => { if (m.d === "E") ent.set(m.cod, (ent.get(m.cod) || 0) + m.q); else { sai.set(m.cod, (sai.get(m.cod) || 0) + m.q); if (m.t > (ult.get(m.cod) || 0)) ult.set(m.cod, m.t); } });
     if (!LIVE) IT.forEach(i => { i.ent = r3(ent.get(i.cod) || 0); i.sai = r3(sai.get(i.cod) || 0); i.ult = ult.get(i.cod) || null; i.saldo = r3(i.ent - i.sai); i.sit = sitOf(i); });
-    MV = MOVS.map(m => { const it = BY.get(m.cod); return Object.assign({}, m, { nome: it ? it.nome : "Item " + m.cod, un: it ? it.un : "", key: norm([m.cod, it && it.nome, m.sol, m.tag].join(" ")) }); }).sort((a, b) => b.t - a.t);
+    MV = MOVS.map((m, n) => { const it = BY.get(m.cod); return Object.assign({ id: m.id || "m" + n + "-" + m.t + "-" + m.cod }, m, { nome: it ? it.nome : "Item " + m.cod, un: it ? it.un : "", key: norm([m.cod, it && it.nome, m.sol, m.tag, m.mot, m.resp].join(" ")) }); }).sort((a, b) => b.t - a.t);
   }
   recalcular();
   let cats = [];
@@ -2009,27 +2035,70 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   $("#pKpis").addEventListener("click", e => { const b = e.target.closest("[data-ir-sit]"); if (!b) return; sitF = b.dataset.irSit; ES.pag = 1; renderEst(); location.hash = "#estoque"; });
 
-  // ---------- Baixas ----------
-  const SRC = [["todas", "Todas"], ["qr", "QR code"], ["wa", "WhatsApp"], ["S", "Só saídas"], ["E", "Só entradas"]];
-  let srcF = "todas", movLim = 60;
-  function renderMov() {
-    const q = norm($("#qMov").value.trim());
-    const L = MV.filter(m => (srcF === "todas" || (srcF === "S" || srcF === "E" ? m.d === srcF : m.src === srcF)) && (!q || m.key.includes(q)));
-    $("#srcChips").innerHTML = SRC.map(([k, l]) => '<button type="button" class="ax-chip" data-src="' + k + '" aria-pressed="' + (srcF === k) + '">' + l + '</button>').join("");
-    $("#cMov").textContent = L.length + " lançamento" + (L.length === 1 ? "" : "s");
-    let html = "", dia = null;
-    if (!L.length) html = '<div class="ax-empty">Nenhum lançamento com esse filtro.</div>';
-    L.slice(0, movLim).forEach(m => {
-      const d = fData(m.t);
-      if (d !== dia) { if (dia !== null) html += "</div>"; dia = d; html += '<h3 class="ax-day">' + fDia(m.t) + '</h3><div class="ax-list">'; }
-      html += movRow(m);
-    });
-    if (dia !== null) html += "</div>";
-    $("#movList").innerHTML = html; $("#moreMov").hidden = L.length <= movLim;
+  // ---------- Movimentações (tbMov) ----------
+  const MVF = [["", "Todas", "#64748b", () => true], ["S", "Saídas", "#dc2626", m => m.d === "S"], ["E", "Entradas", "#16a34a", m => m.d === "E"], ["qr", "QR code", "#2a78d6", m => m.src === "qr"], ["wa", "WhatsApp", "#22c55e", m => m.src === "wa"], ["inv", "Inventário", "#8b5cf6", m => m.src === "inv"], ["tela", "Tela", "#d97706", m => m.src === "tela"]];
+  const MS = { pag: 1, ord: "t", dir: -1, abertos: new Set(), f: "" };
+  let movCarregado = false, movErro = "";
+  const mvPer = () => { const v = $("#mvPer").value; if (v === "tudo") return 0; const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (+v - 1) * 864e5; };
+  function movLista() {
+    const q = norm($("#qMov").value.trim()), fF = (MVF.find(f => f[0] === MS.f) || MVF[0])[3], ini = mvPer();
+    const L = MV.filter(m => m.t >= ini && fF(m) && (!q || m.key.includes(q)));
+    const k = MS.ord, d = MS.dir, val = m => k === "nome" ? m.nome : k === "sol" ? (m.sol || "") : k === "tag" ? (m.tag || "") : k === "mot" ? (m.mot || "") : m[k];
+    return L.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "string" ? ORD(x, y) : x - y) * d || b.t - a.t; });
   }
-  $("#srcChips").addEventListener("click", e => { const b = e.target.closest("[data-src]"); if (!b) return; srcF = b.dataset.src; movLim = 60; renderMov(); });
-  $("#qMov").addEventListener("input", () => { movLim = 60; renderMov(); });
-  $("#moreMov").addEventListener("click", () => { movLim += 100; renderMov(); });
+  const origem = m => m.src === "qr" ? "QR code" : m.src === "wa" ? "WhatsApp" : m.src === "inv" ? "Inventário" : m.src === "tela" ? "Tela" : "Outro";
+  function linhaMov(m, idx) {
+    const ab = MS.abertos.has(m.id), cor = m.d === "S" ? "#dc2626" : "#16a34a";
+    const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-mid="' + esc(m.id) + '" style="--st:' + cor + '">' +
+      '<td class="g-exp-c"><button type="button" class="ibtn exp" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
+      '<td data-label="Data"><div>' + fData(m.t) + '</div><div class="g-sub">' + fHora(m.t) + '</div></td>' +
+      '<td data-label="Tipo"><span class="chip-st"><i style="background:' + cor + '"></i>' + (m.d === "S" ? "Saída" : "Entrada") + '</span></td>' +
+      '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + m.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(m.nome) + '">' + esc(m.nome) + '</div><div class="g-sub clamp1">' + esc(m.mot || "") + '</div></div></div></td>' +
+      '<td class="num" data-label="Qtd"><div class="ax-saldo" style="color:' + cor + '">' + (m.d === "S" ? "−" : "+") + fmtN(m.q) + '</div><div class="g-sub">' + esc(m.un || "") + '</div></td>' +
+      '<td data-label="Solicitante"><div class="clamp2">' + (m.sol ? esc(m.sol) : '<span class="muted">—</span>') + '</div></td>' +
+      '<td data-label="Aplicação / TAG"><div class="clamp2">' + (m.tag ? esc(m.tag) : '<span class="muted">—</span>') + '</div></td>' +
+      '<td data-label="Origem">' + srcTag(m).replace("ax-src", "ax-src ax-src-g") + (srcTag(m) ? '' : '<span class="muted">' + origem(m) + '</span>') + '</td>' +
+      '<td class="g-acoes-c"><div class="g-acoes">' + (BY.has(m.cod) ? '<button type="button" class="ibtn" data-baixa="' + m.cod + '" aria-label="Nova baixa deste item" title="Nova baixa deste item">' + ICO.baixa + '</button>' : '') + '</div></td></tr>';
+    if (!ab) return tr;
+    const it = BY.get(m.cod), dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
+    return tr + '<tr class="g-detail"><td colspan="9"><div class="gd">' +
+      '<div><h4>Lançamento</h4>' + dl([["Data", dtBR(m.t)], ["Tipo", m.d === "S" ? "Saída" : "Entrada"], ["Motivo", esc(m.mot)], ["Quantidade", fmtN(m.q) + " " + esc(m.un || "")]]) + '</div>' +
+      '<div><h4>Pessoas</h4>' + dl([["Solicitante", esc(m.sol)], ["Responsável", esc(m.resp)], ["Aplicação / TAG", esc(m.tag)]]) + '</div>' +
+      '<div><h4>Origem</h4>' + dl([["Canal", origem(m)], ["Fonte", esc(m.fonte)]]) + '</div>' +
+      (it ? '<div><h4>Item hoje</h4>' + dl([["Saldo", '<b style="color:' + corSaldo(it).c + '">' + fmtN(it.saldo) + '</b> ' + esc(it.un || "")], ["Mín / Máx", fmtN(it.mn) + " / " + fmtN(it.mx)], ["Situação", esc(it.sit)]]) + '</div>' : '') +
+      '</div></td></tr>';
+  }
+  function renderMov() {
+    if (!$("#mvGrid")) return;
+    const ini = mvPer(), B = MV.filter(m => m.t >= ini), q = $("#qMov").value.trim();
+    $("#srcChips").innerHTML = MVF.map(([k, l, c, fn]) => '<button type="button" class="ax-chip" data-mf="' + k + '" aria-pressed="' + (MS.f === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + B.filter(fn).length + '</b></button>').join("");
+    const L = movLista();
+    $("#mvReset").disabled = !(MS.f || q || $("#mvPer").value !== "30" || MS.ord !== "t" || MS.dir !== -1 || $("#mvTam").value !== "25" || MS.abertos.size || MS.pag > 1);
+    const tam = +$("#mvTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); MS.pag = Math.min(MS.pag, pags);
+    const P = L.slice((MS.pag - 1) * tam, MS.pag * tam), nS = L.filter(m => m.d === "S").length;
+    $("#cMov").innerHTML = '<b>' + L.length.toLocaleString("pt-BR") + '</b> movimentaç' + (L.length === 1 ? 'ão' : 'ões') + ' · <b>' + nS + '</b> saída' + (nS === 1 ? '' : 's') + ' · <b>' + (L.length - nS) + '</b> entrada' + (L.length - nS === 1 ? '' : 's');
+    const vaz = !L.length; $("#mvVazio").hidden = !vaz; $("#mvGrid").parentElement.hidden = vaz;
+    $("#mvVazio h4").textContent = LIVE && !movCarregado ? (movErro ? "Não consegui ler as movimentações" : "Carregando movimentações da planilha…") : "Nenhuma movimentação encontrada";
+    $("#mvVazio p").textContent = movErro || (LIVE && !movCarregado ? "Lendo a tabela tbMov." : "Mude o período, limpe a busca ou os filtros.");
+    $("#movList").innerHTML = P.map(linhaMov).join("");
+    $$("#mvGrid [data-msort]").forEach(b => { b.classList.toggle("on", b.dataset.msort === MS.ord); b.dataset.dir = b.dataset.msort === MS.ord ? (MS.dir > 0 ? "asc" : "desc") : ""; });
+    let h = '<button type="button" data-pag="' + (MS.pag - 1) + '"' + (MS.pag <= 1 ? ' disabled' : '') + ' aria-label="Página anterior">‹</button>', ult = 0;
+    for (let p = 1; p <= pags; p++) { if (p === 1 || p === pags || Math.abs(p - MS.pag) <= 1) { if (p - ult > 1) h += '<span class="gap">…</span>'; h += '<button type="button" data-pag="' + p + '"' + (p === MS.pag ? ' aria-current="page"' : '') + '>' + p + '</button>'; ult = p; } }
+    $("#mvPager").innerHTML = h + '<button type="button" data-pag="' + (MS.pag + 1) + '"' + (MS.pag >= pags ? ' disabled' : '') + ' aria-label="Próxima página">›</button>';
+    $("#mvInfoG").textContent = L.length ? 'Mostrando ' + ((MS.pag - 1) * tam + 1) + '–' + Math.min(MS.pag * tam, L.length) + ' de ' + L.length.toLocaleString("pt-BR") : '';
+  }
+  $("#srcChips").addEventListener("click", e => { const b = e.target.closest("[data-mf]"); if (!b) return; MS.f = MS.f === b.dataset.mf ? "" : b.dataset.mf; MS.pag = 1; renderMov(); });
+  $("#qMov").addEventListener("input", () => { MS.pag = 1; renderMov(); });
+  $("#mvPer").addEventListener("change", () => { MS.pag = 1; renderMov(); });
+  $("#mvTam").addEventListener("change", () => { MS.pag = 1; renderMov(); });
+  $("#mvReset").addEventListener("click", () => { MS.f = ""; $("#qMov").value = ""; $("#mvPer").value = "30"; $("#mvTam").value = "25"; Object.assign(MS, { pag: 1, ord: "t", dir: -1 }); MS.abertos.clear(); renderMov(); toast("Tabela restaurada", "Últimos 30 dias · mais recentes primeiro · 25 por página"); });
+  $("#mvPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; MS.pag = +b.dataset.pag; renderMov(); $("#mvGrid").scrollIntoView({ block: "nearest" }); });
+  $("#mvGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-msort]"); if (!b) return; const k = b.dataset.msort; MS.dir = MS.ord === k ? -MS.dir : (["t", "q"].includes(k) ? -1 : 1); MS.ord = k; renderMov(); });
+  $("#movList").addEventListener("click", e => {
+    if (e.target.closest("[data-baixa]")) return;
+    const tr = e.target.closest("tr.g-row"); if (!tr) return; const id = tr.dataset.mid;
+    MS.abertos.has(id) ? MS.abertos.delete(id) : MS.abertos.add(id); renderMov();
+  });
 
   // ---------- Estoque ----------
   const SITS = [["", "Todos", "#71717a", () => true], ["SALDO", "Com saldo", "#16a34a", i => i.saldo > 0], ["COMPRAR", "Comprar", "#d97706"], ["ZERADO", "Zerados", "#dc2626"], ["DEFINIR MÍN/MÁX", "Definir mín/máx", "#2a78d6"], ["ACIMA DO MÁXIMO", "Acima do máx.", "#8b5cf6"], ["OK", "OK", "#16a34a"], ["SEM INVENTÁRIO", "Sem inventário", "#71717a"]];
@@ -2277,7 +2346,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("#mvItem").addEventListener("input", mvInfo);
   $$("[data-novo-mov]").forEach(b => b.addEventListener("click", () => abrirMov(null, "S")));
   $("#mvX").addEventListener("click", () => movD.close()); $("#mvCancel").addEventListener("click", () => movD.close());
-  $("#mvForm").addEventListener("submit", e => {
+  $("#mvForm").addEventListener("submit", async e => {
     e.preventDefault();
     const cod = mvCod(), q = parseFloat(String($("#mvQtd").value).replace(",", ".")), tipo = $("#mvTipo").value, sol = $("#mvSol").value.trim();
     const erro = t => { $("#mvErro").textContent = t; };
@@ -2286,10 +2355,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!sol) return erro("Informe o solicitante.");
     const it = BY.get(cod);
     if (tipo === "S" && q > it.saldo && it.inv) return erro("Quantidade maior que o saldo (" + fmtN(it.saldo) + " " + it.un + ").");
-    MOVS.push({ t: Date.now(), d: tipo, mot: $("#mvMot").value || (tipo === "S" ? "CONSUMO" : "COMPRA"), cod, q, sol, tag: $("#mvTag").value.trim(), src: "tela" });
+    const agora = new Date(), mot = $("#mvMot").value || (tipo === "S" ? "CONSUMO" : "COMPRA"), tag = $("#mvTag").value.trim(), fonte = "Tela almoxarifado " + dtBR(agora);
+    const btn = $("#mvForm button[type=submit]"), txt = btn.textContent;
+    if (LIVE) {
+      const [dia, hora] = serialHoje(agora);
+      btn.disabled = true; btn.innerHTML = '<span class="ax-spin"></span>Gravando…'; busy(true, "Gravando movimentação…");
+      try { await api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": tipo === "S" ? "SAÍDA" : "ENTRADA", "MOTIVO": mot, "CÓDIGO": cod, "ITEM": it.nome, "QUANTIDADE": q, "SOLICITANTE": sol.toUpperCase(), "APLICAÇÃO/TAG": tag.toUpperCase(), "RESPONSÁVEL": sol.toUpperCase(), "FONTE": fonte } }); }
+      catch (err) { return erro("Não consegui gravar na planilha: " + (err.message || err)); }
+      finally { btn.disabled = false; btn.textContent = txt; busy(false); }
+    }
+    MOVS.push({ id: "n" + Date.now(), t: agora.getTime(), d: tipo, mot, cod, q, sol: sol.toUpperCase(), tag: tag.toUpperCase(), resp: sol.toUpperCase(), fonte, src: "tela" });
+    if (LIVE) MOVLIVE = MOVS;
     lsSet("alm-nome", sol);
     movD.close(); recalcular(); renderAll();
-    toast(tipo === "S" ? "Baixa registrada" : "Entrada registrada", "#" + cod + " " + it.nome + " · ainda só nesta tela (sem planilha).");
+    toast(tipo === "S" ? "Saída registrada" : "Entrada registrada", "#" + cod + " " + it.nome + (LIVE ? " · gravado na tbMov" : " · só nesta tela (sem planilha)"));
+    if (LIVE) { setTimeout(() => recarregarItem(cod).then(() => renderAll()).catch(() => {}), 4000); }
   });
 
   // ---------- Inventário ----------
@@ -2624,14 +2704,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     it.key = norm(it.cod + " " + it.nome); return it;
   }
   const limpa = l => { const o = {}; Object.keys(l).forEach(k => { if (k[0] !== "@" && k !== "ItemInternalId") o[k] = l[k]; }); return o; };
-  let ROWS = new Map(), FULL = false;
+  let ROWS = new Map(), FULL = false, MOVLIVE = [];
+  function deMov(l, n) {
+    const tp = String(l["TIPO"] || "").toUpperCase(), f = String(l["FONTE"] || ""), fl = norm(f);
+    const t = serialMs((num(l["DATA"]) || 0) + (num(l["HORA"]) || 0)) || 0;
+    return { id: "p" + (l["ItemInternalId"] || n), t, d: tp.startsWith("E") ? "E" : "S", mot: l["MOTIVO"] || "", cod: num(l["CÓDIGO"]), q: num(l["QUANTIDADE"]) || 0, sol: l["SOLICITANTE"] || "", tag: l["APLICAÇÃO/TAG"] || "", resp: l["RESPONSÁVEL"] || "", fonte: f,
+      src: fl.includes("whats") ? "wa" : fl.includes("invent") ? "inv" : fl.includes("tela") ? "tela" : (fl.includes("qr") || fl.includes("formul")) ? "qr" : "" };
+  }
+  async function carregarMov() {
+    if (!API_URL) return; movErro = ""; renderMov();
+    try {
+      const T = [];
+      for (let skip = 0; ; skip += 5000) {
+        const j = await api({ acao: "listar", tabela: "tbMov", filtro: "contains(FONTE,'')", top: 5000, skip });
+        const L = j.linhas || []; T.push(...L); if (L.length < 5000) break;
+      }
+      MOVLIVE = T.map(deMov).filter(m => m.cod != null && m.t); movCarregado = true;
+      MOVS = MOVLIVE; recalcular(); renderMov(); if (fichaCod) abrirFicha(fichaCod);
+    } catch (err) { movErro = "Erro ao ler a tbMov: " + (err.message || err); renderMov(); }
+  }
   function aplicarLinhas(linhas, substituir) {
     LIVE = true;
     if (substituir) ROWS = new Map();
     linhas.forEach(l => { const c = num(l["CÓDIGO"]); if (c != null) ROWS.set(c, l); });
     IT = [...ROWS.values()].map(deLinha).sort((a, b) => a.cod - b.cod);
     BY = new Map(IT.map(i => [i.cod, i]));
-    MOVS = []; recalcular(); montarCategorias();
+    MOVS = MOVLIVE; recalcular(); montarCategorias();
     $("#mvItens").innerHTML = IT.map(i => '<option value="' + i.cod + ' – ' + esc(i.nome) + '">').join("");
   }
   // barra de carregamento global
@@ -2677,7 +2775,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toast("Não consegui ler a planilha", String(e.message || e), true);
     } finally { carregando = false; busy(false); }
   }
-  document.addEventListener("click", e => { if (e.target.closest(".ax-chip-demo") && LIVE) { toast("Recarregando da planilha…"); carregarEstoque(true); if (typeof carregarInventarios === "function") carregarInventarios(); } });
+  document.addEventListener("click", e => { if (e.target.closest(".ax-chip-demo") && LIVE) { toast("Recarregando da planilha…"); carregarEstoque(true); carregarMov(); if (typeof carregarInventarios === "function") carregarInventarios(); } });
   // busca no servidor enquanto a lista completa não chegou (1 s após parar de digitar)
   let qT = null, qSeq = 0;
   $("#qEst").addEventListener("input", () => {
@@ -2910,7 +3008,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $$("select").forEach(enhanceSelect);
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
-  carregarEstoque();
+  carregarEstoque(); carregarMov();
 })();
 </script>
 </body>
