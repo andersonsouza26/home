@@ -1617,7 +1617,7 @@ button[hidden], .btn[hidden] { display: none !important; }
             <thead><tr>
               <th class="g-exp-h"><span class="sr-only">Detalhes</span></th>
               <th><button type="button" class="sort" data-esort="nome">Item</button></th>
-              <th><button type="button" class="sort" data-esort="loc">Localização</button></th>
+              <th><button type="button" class="sort" data-esort="invd">Inventário</button></th>
               <th class="num"><button type="button" class="sort" data-esort="saldo">Saldo</button></th>
               <th class="num">Mín / Máx</th>
               <th class="num"><button type="button" class="sort" data-esort="cm">Consumo/mês</button></th>
@@ -1971,12 +1971,36 @@ button[hidden], .btn[hidden] { display: none !important; }
     baixa: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
   };
   const sugerido = i => i.mx != null && i.saldo < i.mx && (i.sit === "COMPRAR" || i.sit === "ZERADO") ? i.mx - i.saldo : null;
+  // último inventário de cada item (a partir do histórico lido da tbInventario)
+  let INVMAP = new Map(), INVPEND = new Map();
+  function montarInvMap() {
+    INVMAP = new Map(); INVPEND = new Map();
+    hist().forEach(r => {
+      if (r.status === "planejado") (r.cods || []).forEach(c => { if (!INVPEND.has(c)) INVPEND.set(c, r); });
+      if (r.status === "cancelado" || !r.itens) return;
+      const d = r.criadoEm || r.inicio; r.itens.forEach(x => { if (x.pulado || x.contado == null) return; const o = INVMAP.get(x.cod); if (!o || String(d) > String(o.d)) INVMAP.set(x.cod, { d, r, x }); });
+    });
+  }
+  const invData = i => { const m = INVMAP.get(i.cod); return m ? m.d : (i.inv ? "0" : ""); };
+  function celInv(i) {
+    const m = INVMAP.get(i.cod), p = INVPEND.get(i.cod);
+    if (m) return '<div>' + dtBR(m.d).split(" ")[0] + '</div><div class="g-sub">Inventário #' + m.r.num + '</div>';
+    if (p) return '<span class="chip-st"><i style="background:#8b5cf6"></i>Pendente</span><div class="g-sub">planejado #' + p.num + '</div>';
+    if (i.inv) return '<div>Inventariado</div><div class="g-sub">sem data registrada</div>';
+    return '<span class="chip-st"><i style="background:#71717a"></i>Sem inventário</span>';
+  }
+  function cardInv(i, dl) {
+    const m = INVMAP.get(i.cod), p = INVPEND.get(i.cod);
+    if (!m) return '<div><h4>Inventário</h4>' + dl([["Situação", p ? "Pendente · planejado no #" + p.num : i.inv ? "Inventariado (sem registro na tela)" : "Sem inventário"], ["Planejado em", p && p.planejadoEm ? dtBR(p.planejadoEm) : null]]) + '</div>';
+    const x = m.x, s = x.saldoSistema != null ? x.saldoSistema : x.saldo, df = x.contado - s;
+    return '<div><h4>Inventário</h4>' + dl([["Último", "#" + m.r.num + " · " + dtBR(m.d).split(" ")[0]], ["Responsável", esc(m.r.por)], ["Sistema → contado", fmtN(s) + " → " + fmtN(x.contado)], ["Diferença", '<span style="color:' + (Math.abs(df) < 1e-9 ? 'inherit' : df > 0 ? 'var(--success)' : 'var(--danger)') + '">' + difTxt(df) + '</span>'], ["Ajuste", m.r.status === "ajustado" ? "Lançado" + (m.r.ajustadoEm ? " em " + dtBR(m.r.ajustadoEm).split(" ")[0] : "") : "Aguardando"], ["Próximo", p ? "Planejado no #" + p.num : null]]) + '</div>';
+  }
   function linhaEst(i) {
     const ab = ES.abertos.has(i.cod), cor = COR_SIT[i.sit] || "#71717a", sug = sugerido(i);
     const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-cod="' + i.cod + '" style="--st:' + cor + '" title="' + esc(i.sit) + '">' +
       '<td class="g-exp-c"><button type="button" class="ibtn exp" data-esacao="ver" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
       '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(i.nome) + '">' + esc(i.nome) + '</div><div class="g-sub clamp1">' + esc(i.cat || "Sem categoria") + '</div></div></div></td>' +
-      '<td class="g-wrap" data-label="Localização">' + (i.loc ? esc(i.loc) : '<span class="muted">—</span>') + '</td>' +
+      '<td data-label="Inventário">' + celInv(i) + '</td>' +
       '<td class="num" data-label="Saldo"><div class="ax-saldo">' + fmtN(i.saldo) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
       '<td class="num" data-label="Mín / Máx">' + (i.mn == null && i.mx == null ? '<span class="muted">—</span>' : fmtN(i.mn) + ' / ' + fmtN(i.mx)) + (sug ? '<div class="g-sub" style="color:var(--warning)">comprar ' + fmtN(sug) + '</div>' : '') + '</td>' +
       '<td class="num" data-label="Consumo/mês">' + (i.cm == null ? '<span class="muted">—</span>' : fmtN(+i.cm.toFixed(2))) + '</td>' +
@@ -1992,14 +2016,14 @@ button[hidden], .btn[hidden] { display: none !important; }
       '<div><h4>Estoque</h4>' + dl([["Saldo", fmtN(i.saldo) + " " + esc(i.un || "")], ["Mínimo", fmtN(i.mn)], ["Máximo", fmtN(i.mx)], ["Sugestão de compra", sug ? fmtN(sug) : null]]) + '</div>' +
       '<div><h4>Movimento</h4>' + dl([["Entradas", fmtN(i.ent)], ["Saídas", fmtN(i.sai)], ["Consumo/mês", i.cm == null ? null : fmtN(+i.cm.toFixed(2))], ["Última saída", i.ult ? dtBR(i.ult) : null]]) + '</div>' +
       '<div><h4>Cadastro</h4>' + dl([["Código", i.cod], ["Unidade", esc(i.un)], ["Categoria", esc(i.cat)], ["Localização", esc(i.loc)]]) + '</div>' +
-      '<div><h4>Controle</h4>' + dl([["Situação", '<span class="chip-st"><i style="background:' + (COR_SIT[i.sit] || "#71717a") + '"></i>' + esc(i.sit) + '</span>'], ["Inventariado", i.inv ? "Sim" : "Não"]]) + '</div>' +
+      cardInv(i, dl) +
       '</div></td></tr>';
   }
   function renderEst() {
     $("#sitChips").innerHTML = SITS.map(([k, l, c]) => '<button type="button" class="ax-chip" data-sit="' + esc(k) + '" aria-pressed="' + (sitF === k) + '" style="--c:' + c + '"><i></i>' + l + ' <b>' + IT.filter(sitFn(k)).length + '</b></button>').join("");
     const q = norm($("#qEst").value.trim()), c = $("#cat").value, fS = sitFn(sitF);
     const L = IT.filter(i => fS(i) && (!c || (c === "__sem" ? !i.cat : i.cat === c)) && (!q || i.key.includes(q)));
-    const k = ES.ord, d = ES.dir, val = i => k === "nome" ? i.nome : k === "loc" ? (i.loc || "~") : k === "sit" ? i.sit : k === "cod" ? i.cod : (i[k] == null ? -Infinity : i[k]);
+    montarInvMap(); const k = ES.ord, d = ES.dir, val = i => k === "nome" ? i.nome : k === "invd" ? invData(i) : k === "loc" ? (i.loc || "~") : k === "sit" ? i.sit : k === "cod" ? i.cod : (i[k] == null ? -Infinity : i[k]);
     L.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * d || a.cod - b.cod; });
     if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q));
     const tam = +$("#esTam").value, pags = Math.max(1, Math.ceil(L.length / tam)); ES.pag = Math.min(ES.pag, pags);
@@ -2018,7 +2042,7 @@ button[hidden], .btn[hidden] { display: none !important; }
   $("#cat").addEventListener("change", () => { ES.pag = 1; renderEst(); });
   $("#esTam").addEventListener("change", () => { ES.pag = 1; renderEst(); });
   $("#esPager").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (!b || b.disabled) return; ES.pag = +b.dataset.pag; renderEst(); $("#esGrid").scrollIntoView({ block: "nearest" }); });
-  $("#esGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-esort]"); if (!b) return; const k = b.dataset.esort; ES.dir = ES.ord === k ? -ES.dir : (["saldo", "cm", "ult"].includes(k) ? -1 : 1); ES.ord = k; renderEst(); });
+  $("#esGrid thead").addEventListener("click", e => { const b = e.target.closest("[data-esort]"); if (!b) return; const k = b.dataset.esort; ES.dir = ES.ord === k ? -ES.dir : (["saldo", "cm", "ult", "invd"].includes(k) ? -1 : 1); ES.ord = k; renderEst(); });
   $("#estList").addEventListener("click", e => {
     if (e.target.closest("[data-baixa],[data-editar-item]")) return;
     const tr = e.target.closest("tr.g-row"); if (!tr) return; const cod = +tr.dataset.cod, b = e.target.closest("[data-esacao]");
@@ -2400,7 +2424,7 @@ button[hidden], .btn[hidden] { display: none !important; }
       const rec = Object.assign({}, r, { status: "ajustado", ajustadoEm: new Date().toISOString(), ajustadoPor: v.nome });
       salvarRec(rec); toast("Inventário #" + (rec.num || "") + " ajustado"); openView(rec); renderHist(); }
   });
-  function renderInv() { renderDraft(); renderHist(); }
+  function renderInv() { renderDraft(); renderHist(); renderEst(); }
 
   function renderAll() { renderPainel(); renderMov(); renderEst(); renderBuy(); if (fichaCod) abrirFicha(fichaCod); }
 
