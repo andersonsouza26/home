@@ -2056,13 +2056,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       w.document.close();
     }
   });
+  // cor do saldo: vermelho ≤ 0 · laranja no/abaixo do mínimo · roxo acima do máximo · verde no intervalo
+  const corSaldo = i => i.saldo <= 0 ? { c: "#ef4444", t: i.saldo < 0 ? "Saldo negativo" : "Zerado" }
+    : i.mn != null && i.saldo <= i.mn ? { c: "#f59e0b", t: "No mínimo ou abaixo dele" }
+    : i.mx != null && i.saldo > i.mx ? { c: "#a78bfa", t: "Acima do máximo" }
+    : { c: "#22c55e", t: "Saldo positivo" };
   function linhaEst(i) {
     const ab = ES.abertos.has(i.cod), cor = COR_SIT[i.sit] || "#71717a", sug = sugerido(i);
     const tr = '<tr class="g-row' + (ab ? ' open' : '') + '" data-cod="' + i.cod + '" style="--st:' + cor + '" title="' + esc(i.sit) + '">' +
       '<td class="g-exp-c"><button type="button" class="ibtn exp" data-esacao="ver" aria-expanded="' + ab + '" aria-label="Ver detalhes" title="Ver detalhes">' + ICO.chev + '</button></td>' +
       '<td class="g-id" data-label="Item"><div class="ax-gitem"><span class="ax-code">' + i.cod + '</span><div style="min-width:0"><div class="clamp2 ax-gnome" title="' + esc(i.nome) + '">' + esc(i.nome) + '</div><div class="g-sub clamp1">' + esc(i.cat || "Sem categoria") + '</div></div></div></td>' +
       '<td data-label="Inventário">' + celInv(i) + '</td>' +
-      '<td class="num" data-label="Saldo"><div class="ax-saldo">' + fmtN(i.saldo) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
+      '<td class="num" data-label="Saldo"><div class="ax-saldo" style="color:' + corSaldo(i).c + '" title="' + corSaldo(i).t + '">' + fmtN(i.saldo) + '</div><div class="g-sub">' + esc(i.un || "") + '</div></td>' +
       '<td class="num" data-label="Mín / Máx">' + (i.mn == null && i.mx == null ? '<span class="muted">—</span>' : fmtN(i.mn) + ' / ' + fmtN(i.mx)) + (sug ? '<div class="g-sub" style="color:var(--warning)">comprar ' + fmtN(sug) + '</div>' : '') + '</td>' +
       '<td class="num" data-label="Consumo/mês">' + (i.cm == null ? '<span class="muted">—</span>' : fmtN(+i.cm.toFixed(2))) + '</td>' +
       '<td data-label="Última saída">' + (i.ult ? dtBR(i.ult).split(" ")[0] : '<span class="muted">—</span>') + '</td>' +
@@ -2074,7 +2079,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!ab) return tr;
     const dl = p => '<dl>' + p.map(([k, v]) => '<dt>' + k + '</dt><dd>' + (v == null || v === "" ? "—" : v) + '</dd>').join("") + '</dl>';
     return tr + '<tr class="g-detail"><td colspan="9"><div class="gd">' +
-      '<div><h4>Estoque</h4>' + dl([["Saldo", fmtN(i.saldo) + " " + esc(i.un || "")], ["Mínimo", fmtN(i.mn)], ["Máximo", fmtN(i.mx)], ["Sugestão de compra", sug ? fmtN(sug) : null]]) + '</div>' +
+      '<div><h4>Estoque</h4>' + dl([["Saldo", '<b style="color:' + corSaldo(i).c + '">' + fmtN(i.saldo) + '</b> ' + esc(i.un || "")], ["Mínimo", fmtN(i.mn)], ["Máximo", fmtN(i.mx)], ["Sugestão de compra", sug ? fmtN(sug) : null]]) + '</div>' +
       '<div><h4>Movimento</h4>' + dl([["Entradas", fmtN(i.ent)], ["Saídas", fmtN(i.sai)], ["Consumo/mês", i.cm == null ? null : fmtN(+i.cm.toFixed(2))], ["Última saída", i.ult ? dtBR(i.ult) : null]]) + '</div>' +
       '<div><h4>Cadastro</h4>' + dl([["Código", i.cod], ["Unidade", esc(i.un)], ["Categoria", esc(i.cat)], ["Localização", esc(i.loc)]]) + '</div>' +
       cardInv(i, dl) +
