@@ -1701,6 +1701,24 @@ dialog .cs-menu { max-height: 220px; }
   .bn-link svg { width: 24px; height: 24px; }
   .bn-link.active svg { transform: translateY(calc(var(--bn-h) / -2 + 2px)); }
 }
+/* nova movimentação com vários itens */
+.mv-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.mv-h { display: flex; justify-content: space-between; align-items: center; }
+#mvRows { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+.mv-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 120px 36px; gap: 8px; align-items: start; padding: 6px; border-radius: 10px; transition: background .2s; }
+.mv-row.erro { background: color-mix(in srgb, var(--danger, #ef4444) 14%, transparent); }
+.mv-row.ok { background: color-mix(in srgb, #22c55e 14%, transparent); }
+.mv-n { width: 26px; height: 26px; margin-top: 8px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; background: var(--surface-2, rgba(127,127,127,.15)); color: var(--text-muted); }
+.mv-it { min-width: 0; display: grid; gap: 3px; }
+.mv-info { font-size: .74rem; min-height: 1em; }
+.mv-q { position: relative; margin: 0; }
+.mv-q input { width: 100%; padding-right: 40px; }
+.mv-un { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .72rem; color: var(--text-muted); pointer-events: none; }
+.mv-del { margin-top: 4px; }
+.mv-del:disabled { opacity: .3; cursor: not-allowed; }
+.mv-add { justify-self: start; }
+@media (max-width: 560px) { .mv-row { grid-template-columns: 22px minmax(0, 1fr) 36px; } .mv-q { grid-column: 2; } .mv-del { grid-column: 3; grid-row: 1; } }
+.mv-box { grid-column: 1 / -1; } .mv-it .cs, .mv-it .cs-trigger { width: 100%; min-width: 0; max-width: 100%; } .mv-it .cs-trigger { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2041,19 +2059,19 @@ dialog .cs-menu { max-height: 220px; }
 </aside>
 
 <!-- Nova movimentação -->
-<dialog class="ax-dlg" id="movDlg" aria-labelledby="mvTitle">
+<dialog class="ax-dlg wide" id="movDlg" aria-labelledby="mvTitle">
   <form class="in" id="mvForm" novalidate>
     <div class="ax-dlg-top"><div><h3 id="mvTitle">Nova movimentação</h3><span class="ax-sub" id="mvSub"></span></div><button type="button" class="sb-icon-btn" id="mvX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div class="ax-form">
       <label>Tipo<select id="mvTipo"><option value="S">Saída (baixa)</option><option value="E">Entrada</option></select></label>
       <label>Motivo<select id="mvMot"><option selected>CONSUMO</option><option>COMPRA</option><option>DEVOLUÇÃO</option><option>AJUSTE</option><option>EMPRÉSTIMO</option></select></label>
-      <label class="full">Item<select id="mvItem"><option value="">Selecione o item…</option></select><span class="ax-sub" id="mvInfo" style="font-weight:400"></span></label>
-      <label>Quantidade<input id="mvQtd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label>Solicitante<input id="mvSol" type="text" autocomplete="name" placeholder="Nome"></label>
-      <label class="full">Aplicação / TAG<input id="mvTag" type="text" autocomplete="off" placeholder="Ex.: SERRA FITA 02"></label>
+      <label>Aplicação / TAG<input id="mvTag" type="text" autocomplete="off" placeholder="Ex.: SERRA FITA 02"></label>
+      <div class="full mv-box"><div class="mv-h"><b>Itens</b><span class="ax-sub" id="mvCount"></span></div><div id="mvRows"></div>
+        <button type="button" class="btn btn-neutral mv-add" id="mvAdd">+ Adicionar item</button></div>
     </div>
     <p class="ax-hint neg" id="mvErro" style="min-height:1em"></p>
-    <div class="ax-actions"><button type="button" class="btn btn-neutral" id="mvCancel">Cancelar</button><button type="submit" class="btn btn-primary">Registrar</button></div>
+    <div class="ax-actions"><button type="button" class="btn btn-neutral" id="mvCancel">Cancelar</button><button type="submit" class="btn btn-primary" id="mvSalvar">Registrar</button></div>
   </form>
 </dialog>
 
@@ -2693,45 +2711,71 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ---------- Nova movimentação ----------
   const movD = $("#movDlg");
-  function abrirMov(cod, tipo) {
-    $("#mvForm").reset(); $("#mvErro").textContent = "";
-    $("#mvTipo").value = tipo || "S"; $("#mvMot").value = "CONSUMO"; $("#mvSub").textContent = LIVE ? "Grava direto na planilha (tbMov)." : "Sem ligação com a planilha: fica só nesta tela.";
-    const it = cod ? BY.get(cod) : null; montarMvItens(); $("#mvItem").value = it ? String(it.cod) : "";
-    $("#mvSol").value = "";
-    mvInfo(); movD.showModal(); (it ? $("#mvQtd") : $("#mvItem")).focus();
-  }
-  const mvCod = () => { const m = String($("#mvItem").value || "").trim().match(/^(\d+)/); return m && BY.has(+m[1]) ? +m[1] : null; };
-  let mvItensSig = "";
+  // nova movimentação com vários itens (mesmo tipo, motivo, solicitante e TAG para todos)
+  let mvSeq = 0, mvOpts = "", mvItensSig = "";
   function montarMvItens() { const s = IT.length + ":" + (IT[0] && IT[0].cod) + ":" + (IT.length && IT[IT.length - 1].cod); if (s === mvItensSig) return; mvItensSig = s;
-    const sel = $("#mvItem"), v = sel.value; sel.innerHTML = '<option value="">Selecione o item…</option>' + IT.slice().sort((a, b) => ORD(a.nome || "", b.nome || "")).map(i => '<option value="' + i.cod + '">' + i.cod + ' – ' + esc(i.nome) + '</option>').join(""); sel.value = v; }
-  function mvInfo() { const c = mvCod(), i = c && BY.get(c); $("#mvInfo").textContent = i ? "Saldo atual: " + fmtN(i.saldo) + " " + i.un + " · " + i.sit : "Digite o código ou parte do nome e escolha na lista."; }
-  $("#mvItem").addEventListener("change", mvInfo);
+    mvOpts = '<option value="">Selecione o item…</option>' + IT.slice().sort((a, b) => ORD(a.nome || "", b.nome || "")).map(i => '<option value="' + i.cod + '">' + i.cod + ' – ' + esc(i.nome) + '</option>').join(""); }
+  function mvLinha(cod) {
+    const k = ++mvSeq, row = document.createElement("div"); row.className = "mv-row"; row.dataset.k = k;
+    row.innerHTML = '<span class="mv-n"></span><div class="mv-it"><select id="mvItem' + k + '" aria-label="Item">' + mvOpts + '</select><span class="ax-sub mv-info"></span></div>' +
+      '<label class="mv-q"><span class="sr-only">Quantidade</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="Qtd"><em class="mv-un"></em></label>' +
+      '<button type="button" class="ibtn del mv-del" aria-label="Remover item" title="Remover item">✕</button>';
+    $("#mvRows").appendChild(row); const sel = row.querySelector("select"); if (cod) sel.value = String(cod);
+    enhanceSelect(sel); sel.addEventListener("change", () => { mvInfoRow(row); row.querySelector(".mv-q input").focus(); }); mvInfoRow(row); mvNum(); return row;
+  }
+  function mvInfoRow(row) { const c = +row.querySelector("select").value, i = c && BY.get(c);
+    row.querySelector(".mv-info").textContent = i ? "Saldo " + fmtN(i.saldo) + " " + (i.un || "") + " · " + i.sit : "";
+    row.querySelector(".mv-un").textContent = i ? (i.un || "") : ""; row.classList.remove("erro"); }
+  function mvNum() { const R = $$("#mvRows .mv-row"); R.forEach((r, k) => { r.querySelector(".mv-n").textContent = k + 1; r.querySelector(".mv-del").disabled = R.length === 1; });
+    $("#mvCount").textContent = R.length + " ite" + (R.length === 1 ? "m" : "ns"); $("#mvSalvar").textContent = "Registrar" + (R.length > 1 ? " " + R.length + " itens" : ""); }
+  function abrirMov(cod, tipo) {
+    $("#mvForm").reset(); $("#mvErro").textContent = ""; montarMvItens(); $("#mvRows").innerHTML = "";
+    $("#mvTipo").value = tipo || "S"; $("#mvMot").value = "CONSUMO"; $("#mvSub").textContent = LIVE ? "Grava direto na planilha (tbMov)." : "Sem ligação com a planilha: fica só nesta tela.";
+    $("#mvSol").value = ""; const r = mvLinha(cod && BY.has(cod) ? cod : null);
+    movD.showModal(); (cod ? r.querySelector(".mv-q input") : $("#mvSol")).focus();
+  }
+  $("#mvAdd").addEventListener("click", () => { const r = mvLinha(null); r.scrollIntoView({ block: "nearest" }); setTimeout(() => { const b = r.querySelector(".cs-trigger"); if (b) b.click(); }, 30); });
+  $("#mvRows").addEventListener("click", e => { const d = e.target.closest(".mv-del"); if (!d || d.disabled) return; d.closest(".mv-row").remove(); mvNum(); });
+  $("#mvRows").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".mv-q input")) { e.preventDefault(); const rows = $$("#mvRows .mv-row"); if (e.target.closest(".mv-row") === rows[rows.length - 1]) $("#mvAdd").click(); } });
   $$("[data-novo-mov]").forEach(b => b.addEventListener("click", () => abrirMov(null, "S")));
   $("#mvX").addEventListener("click", () => movD.close()); $("#mvCancel").addEventListener("click", () => movD.close());
   $("#mvForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const cod = mvCod(), q = parseFloat(String($("#mvQtd").value).replace(",", ".")), tipo = $("#mvTipo").value, sol = $("#mvSol").value.trim();
-    const erro = t => { $("#mvErro").textContent = t; };
-    if (!cod) return erro("Escolha um item da lista.");
-    if (!(q > 0)) return erro("Informe uma quantidade maior que zero.");
-    if (!sol) return erro("Informe o solicitante.");
-    const it = BY.get(cod);
-    if (tipo === "S" && q > it.saldo && it.inv) return erro("Quantidade maior que o saldo (" + fmtN(it.saldo) + " " + it.un + ").");
-    const agora = new Date(), mot = $("#mvMot").value || (tipo === "S" ? "CONSUMO" : "COMPRA"), tag = $("#mvTag").value.trim(), fonte = "Tela almoxarifado " + dtBR(agora);
-    const btn = $("#mvForm button[type=submit]"), txt = btn.textContent;
-    if (LIVE) {
-      const [dia, hora] = serialHoje(agora);
-      btn.disabled = true; btn.innerHTML = '<span class="ax-spin"></span>Gravando…'; busy(true, "Gravando movimentação…");
-      try { await api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": tipo === "S" ? "SAÍDA" : "ENTRADA", "MOTIVO": mot, "CÓDIGO": cod, "ITEM": it.nome, "QUANTIDADE": q, "SOLICITANTE": sol.toUpperCase(), "APLICAÇÃO/TAG": tag.toUpperCase(), "RESPONSÁVEL": sol.toUpperCase(), "FONTE": fonte } }); }
-      catch (err) { return erro("Não consegui gravar na planilha: " + (err.message || err)); }
-      finally { btn.disabled = false; btn.textContent = txt; busy(false); }
+    const tipo = $("#mvTipo").value, sol = $("#mvSol").value.trim(), erro = (t, row) => { $("#mvErro").textContent = t; if (row) { row.classList.add("erro"); row.scrollIntoView({ block: "nearest" }); } };
+    $$("#mvRows .mv-row").forEach(r => r.classList.remove("erro"));
+    if (!sol) { $("#mvSol").focus(); return erro("Informe o solicitante."); }
+    const L = [];
+    for (const row of $$("#mvRows .mv-row")) {
+      const cod = +row.querySelector("select").value, q = parseFloat(String(row.querySelector(".mv-q input").value).replace(",", ".")), it = BY.get(cod), n = row.querySelector(".mv-n").textContent;
+      if (!cod && !row.querySelector(".mv-q input").value.trim() && $$("#mvRows .mv-row").length > 1) continue; // linha vazia: ignora
+      if (!it) return erro("Linha " + n + ": escolha o item.", row);
+      if (!(q > 0)) return erro("Linha " + n + ": informe uma quantidade maior que zero.", row);
+      const ja = L.filter(x => x.cod === cod).reduce((s, x) => s + x.q, 0);
+      if (tipo === "S" && it.inv && q + ja > it.saldo) return erro("Linha " + n + ": quantidade maior que o saldo de #" + cod + " (" + fmtN(it.saldo) + " " + (it.un || "") + ").", row);
+      L.push({ cod, q, it, row });
     }
-    MOVS.push({ id: "n" + Date.now(), t: agora.getTime(), d: tipo, mot, cod, q, sol: sol.toUpperCase(), tag: tag.toUpperCase(), resp: sol.toUpperCase(), fonte, src: "tela" });
-    if (LIVE) MOVLIVE = MOVS;
-    lsSet("alm-nome", sol);
-    movD.close(); recalcular(); renderAll();
-    toast(tipo === "S" ? "Saída registrada" : "Entrada registrada", "#" + cod + " " + it.nome + (LIVE ? " · gravado na tbMov" : " · só nesta tela (sem planilha)"));
-    if (LIVE) { setTimeout(() => recarregarItem(cod).then(() => renderAll()).catch(() => {}), 4000); }
+    if (!L.length) return erro("Adicione pelo menos um item.");
+    const agora = new Date(), mot = $("#mvMot").value || (tipo === "S" ? "CONSUMO" : "COMPRA"), tag = $("#mvTag").value.trim(), fonte = "Tela almoxarifado " + dtBR(agora) + (L.length > 1 ? " (lote de " + L.length + " itens)" : "");
+    const btn = $("#mvSalvar"), txt = btn.textContent, feitos = [];
+    btn.disabled = true; $("#mvAdd").disabled = true;
+    try {
+      if (LIVE) {
+        const [dia, hora] = serialHoje(agora); busy(true, "Gravando " + L.length + " movimentaç" + (L.length === 1 ? "ão" : "ões") + "…");
+        for (const x of L) {
+          btn.innerHTML = '<span class="ax-spin"></span>Gravando ' + (feitos.length + 1) + ' de ' + L.length + '…';
+          await api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": tipo === "S" ? "SAÍDA" : "ENTRADA", "MOTIVO": mot, "CÓDIGO": x.cod, "ITEM": x.it.nome, "QUANTIDADE": x.q, "SOLICITANTE": sol.toUpperCase(), "APLICAÇÃO/TAG": tag.toUpperCase(), "RESPONSÁVEL": sol.toUpperCase(), "FONTE": fonte } });
+          feitos.push(x); x.row.classList.add("ok");
+        }
+      } else feitos.push(...L);
+    } catch (err) {
+      feitos.forEach(x => x.row.remove()); mvNum();
+      lancar(feitos); renderAll();
+      return erro("Gravei " + feitos.length + " de " + L.length + ". Falhou no item #" + L[feitos.length].cod + ": " + (err.message || err) + ". Os itens que faltam continuam na lista: clique em Registrar de novo.");
+    } finally { btn.disabled = false; $("#mvAdd").disabled = false; btn.textContent = txt; if (LIVE) busy(false); }
+    function lancar(F) { F.forEach((x, k) => MOVS.push({ id: "n" + Date.now() + "-" + k, t: agora.getTime(), d: tipo, mot, cod: x.cod, q: x.q, sol: sol.toUpperCase(), tag: tag.toUpperCase(), resp: sol.toUpperCase(), fonte, src: "tela" })); if (LIVE) MOVLIVE = MOVS; recalcular(); }
+    lancar(feitos); lsSet("alm-nome", sol); movD.close(); renderAll();
+    toast((tipo === "S" ? "Saída" : "Entrada") + (feitos.length > 1 ? " de " + feitos.length + " itens registrada" : " registrada"), (feitos.length === 1 ? "#" + feitos[0].cod + " " + feitos[0].it.nome : feitos.map(x => "#" + x.cod).join(", ")) + (LIVE ? " · gravado na tbMov" : " · só nesta tela (sem planilha)"));
+    if (LIVE) setTimeout(() => Promise.all(feitos.map(x => recarregarItem(x.cod))).then(() => renderAll()).catch(() => {}), 4000);
   });
 
   // ---------- Inventário ----------
@@ -3376,6 +3420,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
   { const bn = document.querySelector(".bnav"); if (bn) { bn.style.setProperty("--bn-n", bn.querySelectorAll(".bn-link").length); bn.querySelectorAll(".bn-link").forEach(l => { const s = l.querySelector("span"); if (s) { l.setAttribute("aria-label", s.textContent); l.title = s.textContent; } }); } }
+  // Esc dentro de uma lista pesquisável fecha só a lista, não o diálogo
+  let csEsc = 0; document.addEventListener("keydown", e => { if (e.key === "Escape" && e.target.closest && e.target.closest(".cs")) csEsc = Date.now(); }, true);
+  $$("dialog").forEach(d => d.addEventListener("cancel", e => { if (Date.now() - csEsc < 400) e.preventDefault(); }));
   // botão Atualizar no canto superior de todas as telas
   const ICO_ATU = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
   $$(".view .view-actions").forEach(va => va.insertAdjacentHTML("afterbegin", '<button type="button" class="btn btn-neutral ax-atu" data-atualizar title="Recarregar os dados da planilha">' + ICO_ATU + '<span>Atualizar</span></button>'));
