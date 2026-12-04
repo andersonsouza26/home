@@ -1743,6 +1743,54 @@ dialog .cs-menu { max-height: 220px; }
 .mv-add:hover { background: color-mix(in srgb, var(--mv) 12%, transparent); }
 #movDlg #mvSalvar { background: var(--mv); border-color: var(--mv); color: #fff; }
 @media (max-width: 560px) { .mv-row { grid-template-columns: 24px minmax(0, 1fr) 36px; } .mv-q { grid-column: 2; } .mv-del { grid-column: 3; grid-row: 1; } .mv-tipo button small { display: none; } }
+
+/* ===== Tela de lançamento em lote ===== */
+.lc { --mv: #ef4444; } .lc[data-tipo="E"] { --mv: #22c55e; }
+.lc .container { position: relative; }
+.lc .view-head h1 { color: var(--mv); transition: color .3s; }
+.lc-back { display: inline-block; font-size: .82rem; color: var(--text-muted); text-decoration: none; margin-bottom: 4px; } .lc-back:hover { color: var(--text); }
+.lc-cab { border-top: 4px solid var(--mv) !important; background: linear-gradient(180deg, color-mix(in srgb, var(--mv) 8%, var(--surface)), var(--surface) 120px) !important; display: grid; gap: 14px; }
+.lc-tipo { max-width: 560px; }
+.lc-tipo button { --c: #ef4444; } .lc-tipo button[data-lct="E"] { --c: #22c55e; }
+.lc-tipo button[aria-checked="true"] { border-color: var(--c); color: var(--text); background: color-mix(in srgb, var(--c) 12%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+.lc-tipo button[aria-checked="true"] svg { background: var(--c); color: #fff; }
+.lc-campos { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; align-items: end; }
+.lc-campos label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; }
+.lc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; margin-top: 16px; align-items: start; }
+.lc-cat { display: block; } .lc-lote { display: flex; flex-direction: column; }
+.lc-busca { display: flex !important; height: auto !important; }
+.lc-lote { position: sticky; top: 12px; border-top: 3px solid var(--mv) !important; }
+.lc-busca { margin-bottom: 10px; }
+.lc-busca input { font-size: 1rem; }
+.lc-res { display: grid; gap: 4px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+.lc-r { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto 30px; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lc-r:hover, .lc-r.on { background: color-mix(in srgb, var(--mv) 8%, transparent); border-color: color-mix(in srgb, var(--mv) 30%, transparent); }
+.lc-r.sem { opacity: .55; }
+.lc-r-n { min-width: 0; font-size: .88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-r-n small { display: block; font-weight: 400; color: var(--text-muted); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; }
+.lc-r-s { font-weight: 700; font-size: .88rem; white-space: nowrap; } .lc-r-s small { font-weight: 400; color: var(--text-muted); }
+.lc-r-in { font-size: .7rem; font-weight: 700; color: var(--mv); white-space: nowrap; }
+.lc-r-add { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--mv) 14%, transparent); color: var(--mv); }
+.lc-r.in .lc-r-add { background: var(--mv); color: #fff; }
+.lc-itens { display: grid; gap: 8px; max-height: 58vh; overflow-y: auto; padding: 2px; }
+.lc-it { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 36px; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--mv); }
+.lc-it.pulse { animation: lcPulse .6s ease; }
+@keyframes lcPulse { 0% { background: color-mix(in srgb, var(--mv) 25%, transparent); } 100% { background: transparent; } }
+.lc-it.neg { border-color: #ef4444; } .lc-it.erro { background: color-mix(in srgb, #ef4444 12%, transparent); border-color: #ef4444; } .lc-it.ok { background: color-mix(in srgb, #22c55e 12%, transparent); }
+.lc-it .mv-n { margin-top: 0; }
+.lc-it-n { font-size: .88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-q { display: flex; align-items: center; gap: 4px; position: relative; }
+.lc-q input { width: 78px; text-align: center; font-weight: 800; font-size: 1rem; padding: 8px 4px; }
+.lc-q em { font-style: normal; font-size: .72rem; color: var(--text-muted); min-width: 30px; }
+.lc-q .ibtn { width: 32px; height: 32px; font-size: 1.1rem; font-weight: 700; }
+.lc-vazio { display: grid; place-items: center; gap: 6px; padding: 36px 10px; text-align: center; color: var(--text-muted); border: 1.5px dashed color-mix(in srgb, var(--mv) 40%, var(--border)); border-radius: 14px; }
+.lc-vazio-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--mv) 14%, transparent); color: var(--mv); }
+.lc-vazio-ic svg { width: 24px; height: 24px; } .lc-vazio b { color: var(--text); }
+.lc-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.lc-ok { background: var(--mv) !important; border-color: var(--mv) !important; color: #fff !important; min-width: 200px; }
+.lc-ok:disabled { opacity: .45; }
+@media (max-width: 900px) { .lc-grid { grid-template-columns: 1fr; } .lc-lote { position: static; } .lc-campos { grid-template-columns: 1fr; } .lc-res { max-height: 40vh; } }
+@media (max-width: 560px) { .lc-it { grid-template-columns: 24px minmax(0, 1fr) 32px; } .lc-q { grid-column: 2; } .lc-it .del { grid-column: 3; grid-row: 1; } .lc-r { grid-template-columns: auto minmax(0, 1fr) auto 28px; } .lc-r-in { display: none; } }
 </style>
 </head>
 <body>
@@ -1906,6 +1954,43 @@ dialog .cs-menu { max-height: 220px; }
     </div>
   </section>
 
+
+  <!-- ===== Tela: Registrar movimentação ===== -->
+  <section class="view lc" id="view-lancar" data-tipo="S" hidden>
+    <div class="container wide">
+      <header class="view-head">
+        <div>
+          <a href="#baixas" class="lc-back">← Movimentações</a>
+          <h1 id="lcTitulo">Nova saída</h1>
+          <p id="lcSub">Monte o lote: busque os itens à esquerda e ajuste as quantidades à direita.</p>
+        </div>
+      </header>
+      <section class="ax-card lc-cab">
+        <div class="mv-tipo lc-tipo" role="radiogroup" aria-label="Tipo">
+          <button type="button" role="radio" data-lct="S"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg><span><b>Saída</b><small>baixa do estoque</small></span></button>
+          <button type="button" role="radio" data-lct="E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg><span><b>Entrada</b><small>chegada ao estoque</small></span></button>
+        </div>
+        <div class="lc-campos">
+          <div><span class="mv-lbl">Motivo</span><div class="mv-mot" id="lcMot" role="radiogroup" aria-label="Motivo"></div></div>
+          <label>Solicitante<input id="lcSol" type="text" autocomplete="name" placeholder="Quem retirou / recebeu"></label>
+          <label>Aplicação / TAG<input id="lcTag" type="text" autocomplete="off" placeholder="Ex.: SERRA FITA 02"></label>
+        </div>
+      </section>
+      <div class="lc-grid">
+        <section class="ax-card lc-cat">
+          <div class="ax-card-h"><h3>Catálogo</h3><span class="pn-sub" id="lcCatInfo"></span></div>
+          <label class="ax-search lc-busca"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="lcBusca" type="search" placeholder="Código ou nome do item · Enter adiciona" autocomplete="off" aria-label="Buscar item"></label>
+          <div class="lc-res" id="lcRes" role="listbox" aria-label="Itens encontrados"></div>
+        </section>
+        <section class="ax-card lc-lote">
+          <div class="ax-card-h"><h3>Itens do lote</h3><span class="mv-count" id="lcCount">0 itens</span></div>
+          <div id="lcItens" class="lc-itens"></div>
+          <p class="ax-hint neg" id="lcErro" style="min-height:1em;margin:8px 0 0"></p>
+          <div class="lc-foot"><button type="button" class="btn btn-neutral" id="lcLimpar">Limpar</button><button type="button" class="btn lc-ok" id="lcSalvar" disabled>Registrar saída</button></div>
+        </section>
+      </div>
+    </div>
+  </section>
   <!-- ===== Tela: Estoque ===== -->
   <section class="view" id="view-estoque" hidden>
     <div class="container wide">
@@ -2154,7 +2239,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const dtBR = x => { const d = new Date(x); return isNaN(d) ? "—" : fData(d) + " " + fHora(d); };
   const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   const fDia = ms => DIAS[new Date(ms).getDay()] + ", " + fData(ms);
-  const VIEWS = { painel: "Painel", baixas: "Movimentações", estoque: "Estoque", comprar: "Comprar", inventario: "Inventário" };
+  const VIEWS = { painel: "Painel", baixas: "Movimentações", lancar: "Registrar movimentação", estoque: "Estoque", comprar: "Comprar", inventario: "Inventário" };
 
   // ---------- Dados de exemplo (serão trocados pela leitura da planilha via Power Automate) ----------
   const DADOS = {"itens":[[101,"CORREIA B 58","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,3,6,0.6],[102,"CORREIA C 165","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A1",1,6,12,1.2],[103,"MANCAL F 210","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,2,4,1],[104,"MANCAL P 207","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. A2",1,1,2,0.2],[105,"DISCO DE CORTE 7\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,11,21,13.2],[106,"DISCO DE FLAP 4\"","UNI","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B1",1,7,13,6.2],[107,"ELETRODO 7018 X 3,25MM","KG","MATERIAL DE MANUT. INDUSTRIAL","PRAT. B2",1,52,103,56.6],[108,"CONTATOR CWB 18A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,1,2,0.4],[109,"FITA ISOLANTE 3M CLASSE A","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C1",1,2,4,2.4],[110,"LAMPADA LED 50W","UNI","MATERIAL DE MANUT. ELÉTRICA","PRAT. C2",1,2,4,2.2],[111,"BOTINA COMPOSITE 41","PAR","EPI","PRAT. D1",1,2,4,null],[112,"LUVA DE VAQUETA 10","PAR","EPI","PRAT. D1",1,2,4,null],[113,"MÁSCARA PFF2","UNI","EPI","PRAT. D2",1,2,4,null],[114,"PROTETOR AURICULAR TIPO PLUG","UNI","EPI","PRAT. D2",0,2,4,null],[115,"CAFÉ 500G","PCT","REFEITÓRIO","DEPÓSITO",1,11,33,27.4],[116,"COPO DESCARTÁVEL 140ML","PCT","REFEITÓRIO","DEPÓSITO",1,15,44,36.6],[117,"PAPEL HIGIENICO ROLO 300MTS","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,39,117,104.2],[118,"DESINFETANTE 5L","UNI","MATERIAL DE LIMPEZA","DEPÓSITO",1,3,7,6.4],[119,"PAPEL A4","RESMA","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,6,12,7.8],[120,"CANETA ESFEROGRÁFICA AZUL","UNI","MATERIAL DE ESCRITÓRIO","ESCRITÓRIO",1,null,null,null],[121,"FITA PET DE ARQUEAR 19MM","UNI","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,39.2],[122,"PREGO ROLO ESPIRAL 2,5 X 55MM","PCT","INSUMOS DE PRODUÇÃO","EXPEDIÇÃO",1,31,61,37.4],[123,"ÓLEO 2 TEMPOS MINERAL","UNID","LUBRIFICANTES","PRAT. E1",1,2,4,2.2],[124,"FILTRO COMBUSTIVEL RC 818","UNI","FILTROS","PRAT. E2",0,1,2,0.2]],"mov":[[1791896400000,"E","INVENTÁRIO",101,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",102,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",103,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",104,2,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",105,30,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",106,12,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",107,120,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",108,1,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",109,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",110,3,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",111,6,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",112,4,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",113,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",115,60,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",116,70,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",117,200,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",118,5,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",119,20,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",120,15,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",121,50,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",122,40,"Almoxarifado","","inv"],[1791896400000,"E","INVENTÁRIO",123,6,"Almoxarifado","","inv"],[1796041140000,"S","CONSUMO",101,2,"João Silva","SERRA FITA 02","wa"],[1795802520000,"S","CONSUMO",101,1,"Ana Rocha","PICADOR","qr"],[1795697760000,"S","CONSUMO",102,1,"Marcos Lima","SERRA FITA 02","wa"],[1796233560000,"S","CONSUMO",102,1,"Lucas Mendes","EMPILHADEIRA 1","wa"],[1795438620000,"S","CONSUMO",103,1,"Marcos Lima","SERRA FITA 02","wa"],[1795870260000,"S","CONSUMO",103,1,"Ana Rocha","SERRA FITA 02","wa"],[1795539240000,"S","CONSUMO",104,2,"Ana Rocha","ESTUFA 3","wa"],[1795800300000,"S","CONSUMO",105,1,"Lucas Mendes","SERRA FITA 02","wa"],[1795447740000,"S","CONSUMO",105,1,"Lucas Mendes","ESTUFA 3","qr"],[1795606620000,"S","CONSUMO",105,2,"Carlos Souza","PICADOR","qr"],[1795190100000,"S","CONSUMO",105,10,"Ana Rocha","CALDEIRA","wa"],[1795779720000,"S","CONSUMO",105,3,"Ana Rocha","SERRA FITA 02","qr"],[1795709520000,"S","CONSUMO",105,5,"Carlos Souza","PICADOR","qr"],[1796231520000,"S","CONSUMO",106,3,"Ana Rocha","ESTUFA 3","qr"],[1795267320000,"S","CONSUMO",106,2,"Pedro Alves","ESTUFA 3","qr"],[1796135400000,"S","CONSUMO",106,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795270740000,"S","CONSUMO",106,1,"Ana Rocha","EMPILHADEIRA 1","qr"],[1795262640000,"S","CONSUMO",106,2,"Lucas Mendes","CALDEIRA","qr"],[1795796460000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","qr"],[1795186320000,"S","CONSUMO",107,1,"Lucas Mendes","PICADOR","qr"],[1795629000000,"S","CONSUMO",107,3,"Pedro Alves","REFEITÓRIO","wa"],[1796040300000,"S","CONSUMO",107,2,"Ana Rocha","CALDEIRA","wa"],[1795783560000,"S","CONSUMO",107,3,"Marcos Lima","SERRA FITA 02","qr"],[1795968000000,"S","CONSUMO",107,1,"Pedro Alves","","wa"],[1795878000000,"S","CONSUMO",107,1,"Marcos Lima","REFEITÓRIO","wa"],[1795441920000,"S","CONSUMO",107,2,"Lucas Mendes","","wa"],[1795372260000,"S","CONSUMO",107,5,"Lucas Mendes","","wa"],[1795696500000,"S","CONSUMO",107,3,"João Silva","REFEITÓRIO","wa"],[1796226960000,"S","CONSUMO",107,3,"Marcos Lima","REFEITÓRIO","qr"],[1795805640000,"S","CONSUMO",107,1,"João Silva","ESTUFA 3","qr"],[1796131260000,"S","CONSUMO",107,5,"João Silva","SERRA FITA 02","qr"],[1795710000000,"S","CONSUMO",107,5,"Carlos Souza","CALDEIRA","wa"],[1795629180000,"S","CONSUMO",107,2,"Pedro Alves","REFEITÓRIO","qr"],[1795888260000,"S","CONSUMO",107,3,"João Silva","EMPILHADEIRA 1","qr"],[1795864020000,"S","CONSUMO",107,10,"Lucas Mendes","PICADOR","wa"],[1795960260000,"S","CONSUMO",107,1,"Lucas Mendes","ESTUFA 3","qr"],[1795886160000,"S","CONSUMO",107,5,"Carlos Souza","ESTUFA 3","qr"],[1795793160000,"S","CONSUMO",107,1,"Ana Rocha","","wa"],[1795360860000,"S","CONSUMO",107,2,"Marcos Lima","","qr"],[1795276080000,"S","CONSUMO",107,3,"Ana Rocha","REFEITÓRIO","qr"],[1796235000000,"S","CONSUMO",107,10,"Carlos Souza","REFEITÓRIO","qr"],[1795267920000,"S","CONSUMO",108,1,"Lucas Mendes","CALDEIRA","qr"],[1795974360000,"S","CONSUMO",109,1,"Pedro Alves","PICADOR","qr"],[1795631400000,"S","CONSUMO",109,1,"Lucas Mendes","CALDEIRA","wa"],[1795366920000,"S","CONSUMO",110,1,"Pedro Alves","","wa"],[1795624380000,"S","CONSUMO",111,1,"Lucas Mendes","CALDEIRA","qr"],[1795692900000,"S","CONSUMO",111,4,"Lucas Mendes","SERRA FITA 02","wa"],[1796057940000,"S","CONSUMO",112,1,"Marcos Lima","ESTUFA 3","qr"],[1796037480000,"S","CONSUMO",112,1,"Carlos Souza","PICADOR","wa"],[1796065200000,"S","CONSUMO",113,4,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795278780000,"S","CONSUMO",115,5,"Marcos Lima","","qr"],[1795880520000,"S","CONSUMO",115,1,"Ana Rocha","PICADOR","wa"],[1795867620000,"S","CONSUMO",115,2,"Marcos Lima","SERRA FITA 02","wa"],[1795608480000,"S","CONSUMO",115,2,"Ana Rocha","PICADOR","wa"],[1795543500000,"S","CONSUMO",115,1,"Pedro Alves","","qr"],[1796230140000,"S","CONSUMO",115,5,"Marcos Lima","REFEITÓRIO","wa"],[1796150400000,"S","CONSUMO",115,10,"Lucas Mendes","ESTUFA 3","wa"],[1795626240000,"S","CONSUMO",115,5,"Ana Rocha","SERRA FITA 02","qr"],[1795889460000,"S","CONSUMO",115,1,"João Silva","ESTUFA 3","qr"],[1796232720000,"S","CONSUMO",115,5,"Carlos Souza","ESTUFA 3","wa"],[1795533360000,"S","CONSUMO",115,3,"Carlos Souza","REFEITÓRIO","wa"],[1795174080000,"S","CONSUMO",116,5,"Marcos Lima","EMPILHADEIRA 1","wa"],[1795532820000,"S","CONSUMO",116,2,"Pedro Alves","PICADOR","qr"],[1795693200000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796138280000,"S","CONSUMO",116,3,"Carlos Souza","","qr"],[1795269060000,"S","CONSUMO",116,1,"Carlos Souza","PICADOR","qr"],[1795282500000,"S","CONSUMO",116,1,"Pedro Alves","PICADOR","wa"],[1796041680000,"S","CONSUMO",116,1,"Pedro Alves","CALDEIRA","qr"],[1795787700000,"S","CONSUMO",116,1,"Lucas Mendes","CALDEIRA","qr"],[1795519920000,"S","CONSUMO",116,2,"Lucas Mendes","SERRA FITA 02","qr"],[1795530480000,"S","CONSUMO",116,2,"João Silva","SERRA FITA 02","qr"],[1796136180000,"S","CONSUMO",116,1,"João Silva","","qr"],[1795190880000,"S","CONSUMO",116,2,"Pedro Alves","","wa"],[1795710360000,"S","CONSUMO",116,2,"Ana Rocha","ESTUFA 3","qr"],[1795801380000,"S","CONSUMO",116,10,"João Silva","","wa"],[1795714980000,"S","CONSUMO",116,1,"João Silva","EMPILHADEIRA 1","qr"],[1796140560000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796217900000,"S","CONSUMO",116,3,"Pedro Alves","CALDEIRA","wa"],[1796226780000,"S","CONSUMO",116,1,"Marcos Lima","CALDEIRA","qr"],[1795962000000,"S","CONSUMO",116,1,"Carlos Souza","ESTUFA 3","qr"],[1795624980000,"S","CONSUMO",116,2,"Carlos Souza","","qr"],[1796237940000,"S","CONSUMO",116,2,"Lucas Mendes","ESTUFA 3","wa"],[1795520700000,"S","CONSUMO",116,1,"Pedro Alves","SERRA FITA 02","wa"],[1795692360000,"S","CONSUMO",116,10,"Pedro Alves","ESTUFA 3","qr"],[1795966740000,"S","CONSUMO",116,1,"Marcos Lima","","wa"],[1795365300000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1796135580000,"S","CONSUMO",117,1,"Marcos Lima","SERRA FITA 02","qr"],[1795702920000,"S","CONSUMO",117,10,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795625400000,"S","CONSUMO",117,1,"Carlos Souza","REFEITÓRIO","qr"],[1795785900000,"S","CONSUMO",117,2,"Carlos Souza","PICADOR","qr"],[1795960140000,"S","CONSUMO",117,2,"João Silva","CALDEIRA","qr"],[1795616880000,"S","CONSUMO",117,1,"Lucas Mendes","PICADOR","qr"],[1795200900000,"S","CONSUMO",117,5,"Carlos Souza","","qr"],[1795718100000,"S","CONSUMO",117,1,"João Silva","CALDEIRA","qr"],[1795972980000,"S","CONSUMO",117,10,"Ana Rocha","","qr"],[1795263120000,"S","CONSUMO",117,10,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795885080000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","wa"],[1795276920000,"S","CONSUMO",117,3,"Ana Rocha","","wa"],[1795198080000,"S","CONSUMO",117,5,"Lucas Mendes","ESTUFA 3","wa"],[1795276500000,"S","CONSUMO",117,10,"João Silva","SERRA FITA 02","qr"],[1795800960000,"S","CONSUMO",117,10,"Pedro Alves","ESTUFA 3","qr"],[1796225340000,"S","CONSUMO",117,10,"Carlos Souza","SERRA FITA 02","qr"],[1795281480000,"S","CONSUMO",117,1,"Ana Rocha","SERRA FITA 02","wa"],[1795615740000,"S","CONSUMO",117,10,"João Silva","","qr"],[1795275960000,"S","CONSUMO",117,1,"Lucas Mendes","EMPILHADEIRA 1","qr"],[1795714200000,"S","CONSUMO",117,3,"Lucas Mendes","CALDEIRA","qr"],[1795362960000,"S","CONSUMO",117,5,"Ana Rocha","PICADOR","qr"],[1795357260000,"S","CONSUMO",117,2,"Ana Rocha","PICADOR","qr"],[1796211780000,"S","CONSUMO",117,3,"Lucas Mendes","SERRA FITA 02","wa"],[1795347720000,"S","CONSUMO",117,1,"Lucas Mendes","ESTUFA 3","qr"],[1795605060000,"S","CONSUMO",117,3,"João Silva","ESTUFA 3","qr"],[1796126340000,"S","CONSUMO",117,2,"Carlos Souza","REFEITÓRIO","qr"],[1795617360000,"S","CONSUMO",117,5,"Marcos Lima","PICADOR","qr"],[1796141580000,"S","CONSUMO",117,5,"Ana Rocha","CALDEIRA","qr"],[1795442640000,"S","CONSUMO",117,1,"João Silva","EMPILHADEIRA 1","qr"],[1795606500000,"S","CONSUMO",117,1,"João Silva","PICADOR","qr"],[1795347300000,"S","CONSUMO",117,3,"Carlos Souza","EMPILHADEIRA 1","qr"],[1795783200000,"S","CONSUMO",117,2,"João Silva","","qr"],[1795784820000,"S","CONSUMO",118,1,"Pedro Alves","SERRA FITA 02","qr"],[1796222640000,"S","CONSUMO",118,1,"Carlos Souza","SERRA FITA 02","qr"],[1795455420000,"S","CONSUMO",119,3,"Pedro Alves","","qr"],[1795888620000,"S","CONSUMO",119,1,"Lucas Mendes","CALDEIRA","wa"],[1795962780000,"S","CONSUMO",119,1,"Ana Rocha","CALDEIRA","qr"],[1795176240000,"S","CONSUMO",119,2,"João Silva","","wa"],[1795533240000,"S","CONSUMO",119,3,"João Silva","SERRA FITA 02","wa"],[1795623540000,"S","CONSUMO",119,3,"Carlos Souza","REFEITÓRIO","qr"],[1796056200000,"S","CONSUMO",119,2,"Pedro Alves","CALDEIRA","qr"],[1795876500000,"S","CONSUMO",120,2,"Lucas Mendes","PICADOR","qr"],[1795524780000,"S","CONSUMO",120,1,"Marcos Lima","EMPILHADEIRA 1","qr"],[1795951500000,"S","CONSUMO",121,1,"Marcos Lima","REFEITÓRIO","qr"],[1795710300000,"S","CONSUMO",121,3,"Marcos Lima","PICADOR","qr"],[1795801200000,"S","CONSUMO",121,1,"Marcos Lima","CALDEIRA","qr"],[1795975980000,"S","CONSUMO",121,5,"Pedro Alves","REFEITÓRIO","qr"],[1795534560000,"S","CONSUMO",121,10,"Carlos Souza","CALDEIRA","qr"],[1795873920000,"S","CONSUMO",121,3,"Lucas Mendes","ESTUFA 3","wa"],[1795190100000,"S","CONSUMO",121,2,"Carlos Souza","PICADOR","qr"],[1795347180000,"S","CONSUMO",122,3,"Carlos Souza","","qr"],[1796213700000,"S","CONSUMO",122,1,"Pedro Alves","ESTUFA 3","qr"],[1796126460000,"S","CONSUMO",122,1,"Ana Rocha","","qr"],[1795974360000,"S","CONSUMO",122,3,"Marcos Lima","PICADOR","wa"],[1796126100000,"S","CONSUMO",122,4,"Ana Rocha","","qr"],[1795193160000,"S","CONSUMO",123,1,"Ana Rocha","SERRA FITA 02","wa"],[1795882800000,"S","CONSUMO",123,3,"Carlos Souza","ESTUFA 3","wa"],[1796054400000,"E","COMPRA",107,20,"Compras","","wa"],[1796133600000,"E","COMPRA",116,10,"Compras","","wa"]]};
@@ -2766,7 +2851,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   $("#movDlg").addEventListener("click", e => { const t = e.target.closest("[data-mvt]"); if (t) return mvTipo(t.dataset.mvt);
     const m = e.target.closest("[data-mvm]"); if (m) { $("#mvMot").value = m.dataset.mvm; $$("#mvMotChips [data-mvm]").forEach(b => b.setAttribute("aria-checked", b === m)); } });
-  function abrirMov(cod, tipo) {
+  function abrirMov(cod, tipo) { return lcAbrir(cod, tipo); }
+  function abrirMovDlg(cod, tipo) {
     $("#mvForm").reset(); $("#mvErro").textContent = ""; montarMvItens(); $("#mvRows").innerHTML = "";
     $("#mvMot").value = ""; mvTipo(tipo || "S"); $("#mvSub").textContent = LIVE ? "Grava direto na planilha (tbMov)." : "Sem ligação com a planilha: fica só nesta tela.";
     $("#mvSol").value = ""; const r = mvLinha(cod && BY.has(cod) ? cod : null);
@@ -2815,6 +2901,103 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     toast((tipo === "S" ? "Saída" : "Entrada") + (feitos.length > 1 ? " de " + feitos.length + " itens registrada" : " registrada"), (feitos.length === 1 ? "#" + feitos[0].cod + " " + feitos[0].it.nome : feitos.map(x => "#" + x.cod).join(", ")) + (LIVE ? " · gravado na tbMov" : " · só nesta tela (sem planilha)"));
     if (LIVE) setTimeout(() => Promise.all(feitos.map(x => recarregarItem(x.cod))).then(() => renderAll()).catch(() => {}), 4000);
   });
+
+  // ---------- Tela: registrar movimentação (lote) ----------
+  const LC = { tipo: "S", mot: "CONSUMO", itens: [], sel: 0, res: [] };
+  function lcAbrir(cod, tipo) {
+    if (tipo) lcTipo(tipo); else lcTipo(LC.tipo);
+    if (cod && BY.has(cod)) lcAdd(cod);
+    if (location.hash !== "#lancar") location.hash = "#lancar";
+    setTimeout(() => (cod ? (document.querySelector('.lc-it[data-c="' + cod + '"] .lc-q input') || $("#lcBusca")) : $("#lcBusca")).focus(), 60);
+  }
+  function lcTipo(t) {
+    LC.tipo = t; $("#view-lancar").dataset.tipo = t;
+    $$("#view-lancar [data-lct]").forEach(b => b.setAttribute("aria-checked", b.dataset.lct === t));
+    $("#lcTitulo").textContent = t === "S" ? "Nova saída" : "Nova entrada";
+    const M = MOTS[t]; if (!M.some(m => m[0] === LC.mot)) LC.mot = M[0][0];
+    $("#lcMot").innerHTML = M.map(([m, c]) => '<button type="button" role="radio" data-lcm="' + m + '" style="--c:' + c + '" aria-checked="' + (LC.mot === m) + '"><i></i>' + m.charAt(0) + m.slice(1).toLowerCase() + '</button>').join("");
+    lcRender(); lcBusca();
+  }
+  function lcAdd(cod, q) {
+    const x = LC.itens.find(i => i.cod === cod);
+    if (x) x.q = String(r3((parseFloat(String(x.q).replace(",", ".")) || 0) + (q || 1)).toLocaleString("pt-BR"));
+    else LC.itens.push({ cod, q: String(q || 1) });
+    lcRender(); lcBusca(true);
+    const el = document.querySelector('.lc-it[data-c="' + cod + '"]'); if (el) { el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); el.scrollIntoView({ block: "nearest" }); }
+  }
+  const lcNum = v => parseFloat(String(v).replace(/\./g, "").replace(",", "."));
+  function lcRender() {
+    const s = LC.tipo === "S" ? -1 : 1, n = LC.itens.length;
+    $("#lcCount").textContent = n + " ite" + (n === 1 ? "m" : "ns");
+    $("#lcSalvar").disabled = !n; $("#lcSalvar").textContent = "Registrar " + (LC.tipo === "S" ? "saída" : "entrada") + (n ? " · " + n + " ite" + (n === 1 ? "m" : "ns") : "");
+    $("#lcItens").innerHTML = n ? LC.itens.map((x, k) => { const i = BY.get(x.cod) || { nome: "Item " + x.cod, saldo: 0, un: "" }, q = lcNum(x.q), dep = q > 0 ? r3(i.saldo + s * q) : null, neg = dep != null && dep < 0;
+      return '<div class="lc-it' + (neg ? ' neg' : '') + '" data-c="' + x.cod + '"><span class="mv-n">' + (k + 1) + '</span><div class="lc-it-t"><div class="lc-it-n"><span class="ax-code">' + x.cod + '</span> ' + esc(i.nome) + '</div>' +
+        '<div class="mv-info">Saldo <b>' + fmtN(i.saldo) + '</b> ' + esc(i.un || "") + (dep != null ? ' → <b class="mv-dep">' + fmtN(dep) + '</b> depois' : '') + (neg ? ' · <b style="color:#ef4444">fica negativo</b>' : '') + '</div></div>' +
+        '<div class="lc-q"><button type="button" class="ibtn" data-lcq="-1" aria-label="Diminuir">−</button><input type="text" inputmode="decimal" value="' + esc(x.q) + '" aria-label="Quantidade"><button type="button" class="ibtn" data-lcq="1" aria-label="Aumentar">+</button><em>' + esc(i.un || "") + '</em></div>' +
+        '<button type="button" class="ibtn del" data-lcdel aria-label="Remover">✕</button></div>'; }).join("") :
+      '<div class="lc-vazio"><div class="lc-vazio-ic">' + (LC.tipo === "S" ? SETA.baixo : SETA.cima) + '</div><b>Nenhum item no lote</b><span>Busque no catálogo e clique (ou Enter) para adicionar.</span></div>';
+    $$("#lcRes .lc-r").forEach(r => { const x = LC.itens.find(i => i.cod === +r.dataset.c); r.querySelector(".lc-r-in").textContent = x ? "no lote ×" + x.q : ""; r.classList.toggle("in", !!x); });
+  }
+  function lcBusca(manter) {
+    const q = norm($("#lcBusca").value.trim());
+    let L = q ? IT.filter(i => i.key.includes(q)) : IT.slice();
+    if (q && /^\d+$/.test(q)) L.sort((a, b) => (String(b.cod) === q) - (String(a.cod) === q) || ORD(a.nome, b.nome)); else L.sort((a, b) => ORD(a.nome || "", b.nome || ""));
+    LC.res = L.slice(0, 150); if (!manter) LC.sel = 0; LC.sel = Math.min(LC.sel, Math.max(0, LC.res.length - 1));
+    $("#lcCatInfo").textContent = L.length.toLocaleString("pt-BR") + " ite" + (L.length === 1 ? "m" : "ns") + (L.length > 150 ? " · mostrando 150" : "");
+    $("#lcRes").innerHTML = LC.res.length ? LC.res.map((i, k) => { const x = LC.itens.find(z => z.cod === i.cod), sem = LC.tipo === "S" && i.saldo <= 0;
+      return '<button type="button" role="option" class="lc-r' + (k === LC.sel ? ' on' : '') + (x ? ' in' : '') + (sem ? ' sem' : '') + '" data-c="' + i.cod + '"><span class="ax-code">' + i.cod + '</span><span class="lc-r-n">' + esc(i.nome) + '<small>' + esc(i.cat || "Sem categoria") + '</small></span><span class="lc-r-s" style="color:' + corSaldo(i).c + '">' + fmtN(i.saldo) + ' <small>' + esc(i.un || "") + '</small></span><span class="lc-r-in">' + (x ? "no lote ×" + x.q : "") + '</span><span class="lc-r-add">+</span></button>'; }).join("") : '<div class="ax-empty">Nenhum item encontrado.</div>';
+  }
+  function lcMarca() { $$("#lcRes .lc-r").forEach((r, k) => r.classList.toggle("on", k === LC.sel)); const on = $("#lcRes .lc-r.on"); if (on) on.scrollIntoView({ block: "nearest" }); }
+  $("#lcBusca").addEventListener("input", () => lcBusca());
+  $("#lcBusca").addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); LC.sel = Math.min(LC.res.length - 1, LC.sel + 1); lcMarca(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); LC.sel = Math.max(0, LC.sel - 1); lcMarca(); }
+    else if (e.key === "Enter") { e.preventDefault(); const i = LC.res[LC.sel]; if (i) { lcAdd(i.cod); $("#lcBusca").select(); } }
+  });
+  $("#lcRes").addEventListener("click", e => { const r = e.target.closest(".lc-r"); if (r) lcAdd(+r.dataset.c); });
+  $("#view-lancar").addEventListener("click", e => {
+    const t = e.target.closest("[data-lct]"); if (t) return lcTipo(t.dataset.lct);
+    const m = e.target.closest("[data-lcm]"); if (m) { LC.mot = m.dataset.lcm; $$("#lcMot [data-lcm]").forEach(b => b.setAttribute("aria-checked", b === m)); return; }
+    const it = e.target.closest(".lc-it"); if (!it) return; const cod = +it.dataset.c, x = LC.itens.find(i => i.cod === cod);
+    if (e.target.closest("[data-lcdel]")) { LC.itens = LC.itens.filter(i => i.cod !== cod); lcRender(); return; }
+    const st = e.target.closest("[data-lcq]"); if (st && x) { const v = Math.max(0, r3((lcNum(x.q) || 0) + +st.dataset.lcq)); x.q = String(v).replace(".", ","); lcRender(); }
+  });
+  $("#lcItens").addEventListener("input", e => { const inp = e.target.closest(".lc-q input"); if (!inp) return; const it = inp.closest(".lc-it"), x = LC.itens.find(i => i.cod === +it.dataset.c); x.q = inp.value;
+    const i = BY.get(x.cod), q = lcNum(x.q), dep = q > 0 ? r3(i.saldo + (LC.tipo === "S" ? -1 : 1) * q) : null; it.classList.toggle("neg", dep != null && dep < 0);
+    it.querySelector(".mv-info").innerHTML = 'Saldo <b>' + fmtN(i.saldo) + '</b> ' + esc(i.un || "") + (dep != null ? ' → <b class="mv-dep">' + fmtN(dep) + '</b> depois' : '') + (dep != null && dep < 0 ? ' · <b style="color:#ef4444">fica negativo</b>' : ''); });
+  $("#lcItens").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".lc-q input")) { e.preventDefault(); $("#lcBusca").focus(); $("#lcBusca").select(); } });
+  $("#lcLimpar").addEventListener("click", async () => { if (LC.itens.length && !(await ask({ titulo: "Limpar o lote?", texto: "Os " + LC.itens.length + " itens adicionados saem da lista.", ok: "Limpar", perigo: true }))) return; LC.itens = []; $("#lcErro").textContent = ""; lcRender(); });
+  $("#lcSalvar").addEventListener("click", async () => {
+    const tipo = LC.tipo, sol = $("#lcSol").value.trim(), erro = (t, cod) => { $("#lcErro").textContent = t; $$(".lc-it").forEach(r => r.classList.toggle("erro", +r.dataset.c === cod)); };
+    if (!sol) { $("#lcSol").focus(); return erro("Informe o solicitante."); }
+    const L = [];
+    for (const x of LC.itens) { const it = BY.get(x.cod), q = lcNum(x.q);
+      if (!(q > 0)) return erro("#" + x.cod + ": informe uma quantidade maior que zero.", x.cod);
+      if (tipo === "S" && it.inv && q > it.saldo) return erro("#" + x.cod + ": quantidade maior que o saldo (" + fmtN(it.saldo) + " " + (it.un || "") + ").", x.cod);
+      L.push({ cod: x.cod, q, it }); }
+    if (!L.length) return erro("Adicione pelo menos um item.");
+    const agora = new Date(), mot = LC.mot, tag = $("#lcTag").value.trim(), fonte = "Tela almoxarifado " + dtBR(agora) + (L.length > 1 ? " (lote de " + L.length + " itens)" : "");
+    const btn = $("#lcSalvar"), feitos = []; btn.disabled = true; $("#lcErro").textContent = "";
+    const lancar = F => { F.forEach((x, k) => MOVS.push({ id: "n" + Date.now() + "-" + k, t: agora.getTime(), d: tipo, mot, cod: x.cod, q: x.q, sol: sol.toUpperCase(), tag: tag.toUpperCase(), resp: sol.toUpperCase(), fonte, src: "tela" })); if (LIVE) MOVLIVE = MOVS; recalcular(); };
+    try {
+      if (LIVE) { const [dia, hora] = serialHoje(agora); busy(true, "Gravando " + L.length + " movimentaç" + (L.length === 1 ? "ão" : "ões") + "…");
+        for (const x of L) { btn.innerHTML = '<span class="ax-spin"></span>Gravando ' + (feitos.length + 1) + ' de ' + L.length + '…';
+          await api({ acao: "criar", tabela: "tbMov", item: { "DATA": dia, "HORA": hora, "TIPO": tipo === "S" ? "SAÍDA" : "ENTRADA", "MOTIVO": mot, "CÓDIGO": x.cod, "ITEM": x.it.nome, "QUANTIDADE": x.q, "SOLICITANTE": sol.toUpperCase(), "APLICAÇÃO/TAG": tag.toUpperCase(), "RESPONSÁVEL": sol.toUpperCase(), "FONTE": fonte } });
+          feitos.push(x); const el = document.querySelector('.lc-it[data-c="' + x.cod + '"]'); if (el) el.classList.add("ok"); } }
+      else feitos.push(...L);
+    } catch (err) {
+      LC.itens = LC.itens.filter(i => !feitos.some(f => f.cod === i.cod)); lancar(feitos); renderAll(); lcRender();
+      return erro("Gravei " + feitos.length + " de " + L.length + ". Falhou em #" + L[feitos.length].cod + ": " + (err.message || err) + ". Os que faltam continuam no lote: clique em Registrar de novo.");
+    } finally { if (LIVE) busy(false); lcRender(); }
+    lancar(feitos); lsSet("alm-nome", sol); LC.itens = []; $("#lcTag").value = ""; renderAll(); lcRender(); lcBusca();
+    toast((tipo === "S" ? "Saída" : "Entrada") + " registrada" + (feitos.length > 1 ? " · " + feitos.length + " itens" : ""), feitos.map(x => "#" + x.cod).join(", ") + (LIVE ? " · gravado na tbMov" : " · só nesta tela (sem planilha)"));
+    if (LIVE) setTimeout(() => Promise.all(feitos.map(x => recarregarItem(x.cod))).then(() => renderAll()).catch(() => {}), 4000);
+    location.hash = "#baixas";
+  });
+  function lcNav() { if (location.hash !== "#lancar") return; lcTipo(LC.tipo); setTimeout(() => { $("#lcBusca").focus();
+      if (typeof moverBnav === "function") moverBnav("baixas"); else { const l = document.querySelector('.bn-link[data-view="baixas"]'); if (l) l.click; }
+      document.querySelectorAll('.sb-link[data-view="baixas"]').forEach(a => a.classList.add("active")); }, 60); }
+  addEventListener("hashchange", lcNav); setTimeout(lcNav, 0);
 
   // ---------- Inventário ----------
   const INV_LS = "alm-inv-rascunho", INV_HLS = "alm-inv-historico", INV_NOME = "alm-nome", EDIT_MS = 20 * 60000;
