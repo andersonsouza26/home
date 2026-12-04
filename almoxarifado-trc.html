@@ -1690,6 +1690,17 @@ dialog .cs-menu { max-height: 220px; }
 .pn-2 .pn-donut svg { width: 140px; height: 140px; }
 .pn-2 .pn-donut ul { min-width: 150px; }
 .pn-tile.sm span, .pn-tile.sm em { display: none; } .pn-tile.sm b { font-size: .9rem; } .pn-tile.sm { padding: 5px 7px; }
+/* barra inferior (PWA / telas pequenas): destaque, só ícones, distribuída por igual */
+@media (max-width: 760px) {
+  .bnav { grid-template-columns: repeat(var(--bn-n, 5), 1fr) !important; --bn-h: 60px; --bn-icone: 24px; left: 12px; right: 12px; padding: 0 6px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)) drop-shadow(0 0 1px rgba(127,127,127,.6)); }
+  .bnav::before { background: #ececef; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  :root[data-theme="dark"] .bnav::before, .dark .bnav::before { background: #232326; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bnav::before { background: #232326; } }
+  .bn-link { justify-content: center; padding-bottom: 0; color: var(--text-muted); }
+  .bn-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bn-link svg { width: 24px; height: 24px; }
+  .bn-link.active svg { transform: translateY(calc(var(--bn-h) / -2 + 2px)); }
+}
 </style>
 </head>
 <body>
@@ -3364,6 +3375,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $$("select").forEach(enhanceSelect);
 
   renderAll(); renderPlan(); renderInv(); mostrar(rota());
+  { const bn = document.querySelector(".bnav"); if (bn) { bn.style.setProperty("--bn-n", bn.querySelectorAll(".bn-link").length); bn.querySelectorAll(".bn-link").forEach(l => { const s = l.querySelector("span"); if (s) { l.setAttribute("aria-label", s.textContent); l.title = s.textContent; } }); } }
   // botão Atualizar no canto superior de todas as telas
   const ICO_ATU = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
   $$(".view .view-actions").forEach(va => va.insertAdjacentHTML("afterbegin", '<button type="button" class="btn btn-neutral ax-atu" data-atualizar title="Recarregar os dados da planilha">' + ICO_ATU + '<span>Atualizar</span></button>'));
