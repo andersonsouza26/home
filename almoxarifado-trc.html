@@ -1652,21 +1652,44 @@ dialog .cs-menu { max-height: 220px; }
 .pn-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: .82rem; }
 .pn-chips i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 .pn-chips b { margin-left: 4px; }
-/* carrossel de rankings */
-.pn-rot .ax-card-h { align-items: flex-start; flex-wrap: wrap; }
-.pn-rot-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pn-rot-tabs { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; gap: 2px; flex-wrap: wrap; }
-.pn-rot-tabs button { border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-.pn-rot-tabs button[aria-selected="true"] { background: var(--text); color: var(--bg, #fff); }
-.pn-rot-bar { height: 3px; border-radius: 3px; background: var(--border); overflow: hidden; margin: -2px 0 14px; }
-.pn-rot-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, #ef4444); }
-.pn-rot-vp { overflow: hidden; }
-.pn-rot-tr { display: flex; transition: transform .6s cubic-bezier(.65,0,.35,1); }
-.pn-slide { flex: 0 0 100%; min-width: 0; padding: 0 2px; }
-.pn-slide[aria-hidden="true"] { visibility: hidden; transition: visibility 0s .6s; }
-.pn-slide .pn-hbar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); column-gap: 28px; }
-@media (prefers-reduced-motion: reduce) { .pn-rot-tr { transition: none; } }
-.pn-heat > i { aspect-ratio: auto !important; height: 30px; }
+/* carrossel de rankings v2 */
+.pn-rot-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.pn-rot-h h3 { margin: 2px 0 2px; font-size: 1.05rem; }
+.pn-rot-k { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-weight: 700; }
+.pn-rot-ctl { display: flex; gap: 6px; }
+.pn-rot-ctl .ibtn { font-size: 1.2rem; line-height: 1; width: 34px; height: 34px; }
+.pn-rot-vp { display: grid; }
+.pn-slide { grid-area: 1 / 1; opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; min-width: 0; }
+.pn-slide.on { opacity: 1; transform: none; pointer-events: auto; }
+.pn-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+.pn-dots button { border: 0; padding: 0; cursor: pointer; width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong, rgba(127,127,127,.4)); overflow: hidden; transition: width .3s; }
+.pn-dots button.on { width: 42px; background: var(--border, rgba(127,127,127,.25)); }
+.pn-dots button i { display: block; height: 100%; width: 0; background: var(--text); border-radius: 999px; }
+.pn-dots button:not(.on) i { width: 0 !important; }
+.pn-hero { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 20px; align-items: stretch; }
+.pn-hero-1 { border-radius: 14px; padding: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 4%, transparent)); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+.pn-hero-1[data-cod] { cursor: pointer; }
+.pn-hero-k { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--c); }
+.pn-hero-n { font-size: 1.05rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.pn-hero-v { font-size: 1.9rem; font-weight: 800; color: var(--c); line-height: 1.1; }
+.pn-hero-s { font-size: .8rem; color: var(--text-muted); }
+.pn-hero-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; align-content: center; }
+.pn-hero-l li { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 2px 4px; min-width: 0; }
+.pn-hero-l li.ax-click:hover { background: var(--surface-2, rgba(127,127,127,.08)); cursor: pointer; }
+.pn-hl-t { flex: 1; min-width: 0; }
+@media (max-width: 900px) { .pn-hero { grid-template-columns: 1fr; } .pn-hero-l { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .pn-slide { transition: none; } }
+/* treemap */
+.pn-tree { position: relative; height: 230px; border-radius: 12px; overflow: hidden; }
+.pn-tile { position: absolute; box-sizing: border-box; border: 2px solid var(--surface); border-radius: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--c) 78%, #000 0%); color: #fff; overflow: hidden; display: flex; flex-direction: column; gap: 1px; transition: filter .15s; }
+.pn-tile:hover { filter: brightness(1.12); }
+.pn-tile b { font-size: 1.15rem; line-height: 1.1; }
+.pn-tile span { font-size: .76rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-tile em { font-style: normal; font-size: .7rem; opacity: .85; }
+/* donut menor quando lado a lado */
+.pn-2 .pn-donut svg { width: 140px; height: 140px; }
+.pn-2 .pn-donut ul { min-width: 150px; }
+.pn-tile.sm span, .pn-tile.sm em { display: none; } .pn-tile.sm b { font-size: .9rem; } .pn-tile.sm { padding: 5px 7px; }
 </style>
 </head>
 <body>
@@ -1763,19 +1786,21 @@ dialog .cs-menu { max-height: 220px; }
       </div>
       <div class="pn-kpis" id="pKpis"></div>
       <section class="ax-card pn-saude"><div class="ax-card-h"><h3>Saúde do estoque</h3><a href="#estoque">Abrir estoque</a></div><div id="pSaude"></div></section>
-      <section class="ax-card"><div class="ax-card-h"><h3>Por onde chegam os lançamentos</h3><span class="pn-sub">canal de cada movimentação no período</span></div><div id="pCanal"></div></section>
+      <div class="pn-2">
+        <section class="ax-card"><div class="ax-card-h"><h3>Por onde chegam os lançamentos</h3><span class="pn-sub">canal no período</span></div><div id="pCanal"></div></section>
+        <section class="ax-card"><div class="ax-card-h"><h3>Consumo por categoria</h3><span class="pn-sub">quantidade de saídas no período</span></div><div id="pCat"></div></section>
+      </div>
       <section class="ax-card"><div class="ax-card-h"><h3>Movimentação por dia</h3><div class="pn-leg"><span><i style="background:#ef4444"></i>Saídas</span><span><i style="background:#22c55e"></i>Entradas</span><span><i class="pn-leg-tr"></i>Média de saídas</span></div></div><div id="pDia" class="pn-chart"></div></section>
       <section class="ax-card"><div class="ax-card-h"><h3>Horário de pico das saídas</h3><span class="pn-sub" id="pHeatSub"></span></div><div id="pHeat"></div></section>
       <section class="ax-card pn-rot" id="pRot" aria-roledescription="carrossel" aria-label="Rankings do período">
-        <div class="ax-card-h"><div><h3 id="pRotT">Mais consumidos</h3><span class="pn-sub" id="pRotS"></span></div>
-          <div class="pn-rot-nav"><div class="pn-rot-tabs" role="tablist"><button type="button" role="tab" data-rs="0">Mais consumidos</button><button type="button" role="tab" data-rs="1">Onde o material vai</button><button type="button" role="tab" data-rs="2">Quem mais retira</button></div>
-          <button type="button" class="ibtn" id="pRotPlay" title="Pausar troca automática" aria-label="Pausar troca automática">❚❚</button></div></div>
-        <div class="pn-rot-bar"><i id="pRotProg"></i></div>
-        <div class="pn-rot-vp"><div class="pn-rot-tr" id="pRotTr">
-          <div class="pn-slide" data-sub="quantidade de saída · quanto o saldo ainda dura"><div id="pTop"></div></div>
-          <div class="pn-slide" data-sub="saídas por setor / TAG"><div id="pSetor"></div></div>
-          <div class="pn-slide" data-sub="solicitantes no período"><div id="pSol"></div></div>
-        </div></div>
+        <div class="pn-rot-h"><div><span class="pn-rot-k" id="pRotK">Ranking 1 de 3</span><h3 id="pRotT">Mais consumidos</h3><span class="pn-sub" id="pRotS"></span></div>
+          <div class="pn-rot-ctl"><button type="button" class="ibtn" data-rv="-1" aria-label="Anterior">‹</button><button type="button" class="ibtn" data-rv="1" aria-label="Próximo">›</button></div></div>
+        <div class="pn-rot-vp" id="pRotTr">
+          <div class="pn-slide" data-t="Mais consumidos" data-sub="quantidade de saída e quanto o saldo ainda dura"><div id="pTop"></div></div>
+          <div class="pn-slide" data-t="Onde o material vai" data-sub="saídas por setor / TAG"><div id="pSetor"></div></div>
+          <div class="pn-slide" data-t="Quem mais retira" data-sub="solicitantes no período"><div id="pSol"></div></div>
+        </div>
+        <div class="pn-dots" id="pRotDots"><button type="button" data-rs="0" aria-label="Mais consumidos"><i></i></button><button type="button" data-rs="1" aria-label="Onde o material vai"><i></i></button><button type="button" data-rs="2" aria-label="Quem mais retira"><i></i></button></div>
       </section>
     </div>
   </section>
@@ -2205,6 +2230,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const mx = Math.max(...L.map(x => x.v)) || 1;
     return '<ol class="pn-hbar">' + L.map((x, k) => '<li' + (link ? ' data-cod="' + x.cod + '" class="ax-click"' : '') + '><span class="pn-rk">' + (k + 1) + '</span><div class="pn-hb-t"><div class="pn-hb-n"><span class="clamp1" title="' + svgEsc(x.n) + '">' + svgEsc(x.n) + '</span><b>' + fmt(x) + '</b></div><div class="pn-hb-bar"><i style="width:' + Math.max(2, x.v / mx * 100) + '%;background:' + (x.c || cor) + '"></i></div>' + (x.s ? '<div class="g-sub">' + x.s + '</div>' : '') + '</div></li>').join("") + '</ol>';
   }
+  // ranking com destaque: 1º grande à esquerda, demais em lista compacta
+  function rankHero(L, cor, fmt, link, sub1) {
+    if (!L.length) return '<div class="ax-empty">Sem dados no período.</div>';
+    const [h, ...r] = L, mx = h.v || 1;
+    return '<div class="pn-hero"><div class="pn-hero-1" style="--c:' + (h.c || cor) + '"' + (link ? ' data-cod="' + h.cod + '"' : '') + '><span class="pn-hero-k">1º lugar</span><div class="pn-hero-n">' + svgEsc(h.n) + '</div><div class="pn-hero-v">' + fmt(h) + '</div>' + (h.s ? '<div class="pn-hero-s">' + h.s + '</div>' : '') + (sub1 ? '<div class="pn-hero-s">' + sub1 + '</div>' : '') + '</div>' +
+      '<ol class="pn-hero-l" start="2">' + r.map((x, k) => '<li' + (link ? ' class="ax-click" data-cod="' + x.cod + '"' : '') + '><span class="pn-rk">' + (k + 2) + '</span><div class="pn-hl-t"><div class="pn-hb-n"><span class="clamp1" title="' + svgEsc(x.n) + '">' + svgEsc(x.n) + '</span><b>' + fmt(x) + '</b></div><div class="pn-hb-bar"><i style="width:' + Math.max(3, x.v / mx * 100) + '%;background:' + (x.c || cor) + '"></i></div>' + (x.s ? '<div class="g-sub">' + x.s + '</div>' : '') + '</div></li>').join("") + '</ol></div>';
+  }
   function renderPainel() {
     if (!$("#pKpis")) return;
     const agora = Date.now(), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -2258,10 +2290,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const top = [...qc].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([cod, q]) => { const i = BY.get(cod), dia = q / pDias, dura = i && dia > 0 ? Math.floor(Math.max(0, i.saldo) / dia) : null;
       return { cod, v: q, n: cod + " · " + (i ? i.nome : "Item " + cod), un: i ? i.un : "", c: dura == null ? "#2a78d6" : dura <= 7 ? "#ef4444" : dura <= 20 ? "#f59e0b" : "#2a78d6",
         s: i ? 'saldo ' + fmtN(i.saldo) + ' ' + esc(i.un || "") + ' · ' + (dura == null ? "" : dura === 0 ? '<b style="color:#ef4444">acabou</b>' : 'dura ~<b>' + dura + '</b> dia' + (dura === 1 ? '' : 's')) : "" }; });
-    $("#pTop").innerHTML = esp ? skelLista() : barrasH(top, "#2a78d6", x => fmtN(r3(x.v)) + " " + esc(x.un || ""), true);
+    $("#pTop").innerHTML = esp ? skelLista() : rankHero(top.slice(0, 8), "#2a78d6", x => fmtN(r3(x.v)) + " " + esc(x.un || ""), true);
     // setores
     const st = new Map(); S.forEach(m => { const k = (m.tag || "Sem TAG").trim().toUpperCase(); st.set(k, (st.get(k) || 0) + 1); });
-    $("#pSetor").innerHTML = esp ? skelLista() : barrasH([...st].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => ({ n, v, s: pct(v, S.length) + "% das saídas" })), "#f59e0b", x => x.v + " saída" + (x.v === 1 ? "" : "s"));
+    $("#pSetor").innerHTML = esp ? skelLista() : rankHero([...st].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => ({ n, v, s: pct(v, S.length) + "% das saídas" })), "#f59e0b", x => x.v + " saída" + (x.v === 1 ? "" : "s"));
+    // consumo por categoria: mapa de árvore (treemap)
+    const ct = new Map(); S.forEach(m => { const i = BY.get(m.cod), k = (i && i.cat) || "SEM CATEGORIA"; ct.set(k, (ct.get(k) || 0) + 1); });
+    const CT = [...ct].sort((a, b) => b[1] - a[1]), CTt = S.length || 1, PAL = ["#2a78d6", "#f59e0b", "#22c55e", "#8b5cf6", "#ef4444", "#14b8a6", "#ec4899", "#64748b"];
+    const CTv = CT.slice(0, 7).concat(CT.length > 7 ? [["OUTRAS", CT.slice(7).reduce((s, x) => s + x[1], 0)]] : []);
+    function tree(L, x, y, w, h, out) { if (!L.length) return; if (L.length === 1) { out.push([L[0], x, y, w, h]); return; } const tot = L.reduce((s, z) => s + z[1], 0); let acc = 0, k = 0; while (k < L.length - 1 && (acc + L[k][1]) <= tot / 2) acc += L[k++][1]; if (!k) { acc = L[0][1]; k = 1; } const f = acc / tot;
+      if (w >= h) { tree(L.slice(0, k), x, y, w * f, h, out); tree(L.slice(k), x + w * f, y, w * (1 - f), h, out); } else { tree(L.slice(0, k), x, y, w, h * f, out); tree(L.slice(k), x, y + h * f, w, h * (1 - f), out); } }
+    const TR = []; tree(CTv, 0, 0, 100, 100, TR);
+    $("#pCat").innerHTML = esp ? skelLista() : !CT.length ? '<div class="ax-empty">Sem saídas no período.</div>' : '<div class="pn-tree">' + TR.map(([[n, v], x, y, w, h], k) => '<div class="pn-tile' + (w < 16 || h < 22 ? ' sm' : '') + '" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;--c:' + PAL[k % PAL.length] + '" title="' + svgEsc(n) + ': ' + v + ' saídas (' + pct(v, CTt) + '%)"><b>' + pct(v, CTt) + '%</b><span>' + svgEsc(n.charAt(0) + n.slice(1).toLowerCase()) + '</span><em>' + v + ' saídas</em></div>').join("") + '</div>' +
+      '<p class="pn-note">' + CT.length + ' categoria' + (CT.length === 1 ? '' : 's') + ' com saída. A maior é <b>' + svgEsc(CT[0][0]) + '</b>, com ' + pct(CT[0][1], CTt) + '% das saídas.</p>';
     // canal (donut)
     const CAN = [["qr", "QR code", "#2a78d6"], ["wa", "WhatsApp", "#22c55e"], ["tela", "Tela", "#d97706"], ["inv", "Inventário", "#8b5cf6"], ["", "Outros", "#71717a"]].map(([k, l, c]) => ({ l, c, n: P.filter(m => (m.src || "") === k).length })).filter(x => x.n);
     const totC = CAN.reduce((s, x) => s + x.n, 0); let ang = -Math.PI / 2, arcs = "";
@@ -2296,27 +2337,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="pn-chips">' + resto.map(([n, v], k) => '<span><i style="background:hsl(' + (260 + (k + 3) * 23) % 360 + ' 65% 58%)"></i>' + (k + 4) + 'º ' + svgEsc(n) + ' <b>' + v + '</b></span>').join("") + '</div>' : '') +
       '<p class="pn-note">' + SO.length + ' pessoa' + (SO.length === 1 ? '' : 's') + ' retiraram material no período. Os 3 primeiros respondem por ' + pct(SO.slice(0, 3).reduce((s, x) => s + x[1], 0), totR) + '% das saídas.</p>';
   }
-  // carrossel dos rankings: troca sozinho a cada 9 s, pausa no mouse/toque
-  const ROT = { i: 0, play: true, t0: 0, dur: 9000, hover: false };
-  function rotIr(i, manual) {
+  // carrossel dos rankings: um quadro só, troca com esmaecimento a cada 10 s
+  const ROT = { i: 0, t0: 0, dur: 10000, hover: false };
+  function rotIr(i) {
     const sl = $$("#pRotTr .pn-slide"); if (!sl.length) return; ROT.i = (i + sl.length) % sl.length; ROT.t0 = performance.now();
-    $("#pRotTr").style.transform = "translateX(" + (-100 * ROT.i) + "%)";
-    sl.forEach((s, k) => s.setAttribute("aria-hidden", k !== ROT.i));
-    $$("#pRot [data-rs]").forEach(b => b.setAttribute("aria-selected", +b.dataset.rs === ROT.i));
-    const tab = $('#pRot [data-rs="' + ROT.i + '"]'); $("#pRotT").textContent = tab ? tab.textContent : ""; $("#pRotS").textContent = sl[ROT.i].dataset.sub || "";
-    if (manual) ROT.play = false, rotBtn();
+    sl.forEach((s, k) => { s.classList.toggle("on", k === ROT.i); s.setAttribute("aria-hidden", k !== ROT.i); });
+    $$("#pRotDots [data-rs]").forEach(b => b.classList.toggle("on", +b.dataset.rs === ROT.i));
+    $("#pRotK").textContent = "Ranking " + (ROT.i + 1) + " de " + sl.length; $("#pRotT").textContent = sl[ROT.i].dataset.t; $("#pRotS").textContent = sl[ROT.i].dataset.sub;
   }
-  function rotBtn() { const b = $("#pRotPlay"); b.textContent = ROT.play ? "❚❚" : "▶"; b.title = ROT.play ? "Pausar troca automática" : "Retomar troca automática"; }
   (function rotLoop(now) {
-    const vis = !$("#view-painel").hidden && !document.hidden;
-    if (ROT.play && !ROT.hover && vis) { const p = Math.min(1, (now - ROT.t0) / ROT.dur); $("#pRotProg").style.width = (p * 100) + "%"; if (p >= 1) rotIr(ROT.i + 1); }
-    else ROT.t0 = now - (parseFloat($("#pRotProg").style.width) || 0) / 100 * ROT.dur;
+    const vis = !$("#view-painel").hidden && !document.hidden, dot = $("#pRotDots .on i");
+    if (!ROT.hover && vis) { const p = Math.min(1, (now - ROT.t0) / ROT.dur); if (dot) dot.style.width = (p * 100) + "%"; if (p >= 1) rotIr(ROT.i + 1); }
+    else ROT.t0 = now - (dot ? parseFloat(dot.style.width) || 0 : 0) / 100 * ROT.dur;
     requestAnimationFrame(rotLoop);
   })(performance.now());
-  $("#pRot").addEventListener("click", e => { const b = e.target.closest("[data-rs]"); if (b) return rotIr(+b.dataset.rs, true); if (e.target.closest("#pRotPlay")) { ROT.play = !ROT.play; ROT.t0 = performance.now() - (parseFloat($("#pRotProg").style.width) || 0) / 100 * ROT.dur; rotBtn(); } });
+  $("#pRot").addEventListener("click", e => { const b = e.target.closest("[data-rs]"); if (b) return rotIr(+b.dataset.rs); const v = e.target.closest("[data-rv]"); if (v) rotIr(ROT.i + +v.dataset.rv); });
   $("#pRot").addEventListener("mouseenter", () => ROT.hover = true); $("#pRot").addEventListener("mouseleave", () => ROT.hover = false);
   let rotX = null; $("#pRot").addEventListener("touchstart", e => rotX = e.touches[0].clientX, { passive: true });
-  $("#pRot").addEventListener("touchend", e => { if (rotX == null) return; const dx = e.changedTouches[0].clientX - rotX; rotX = null; if (Math.abs(dx) > 40) rotIr(ROT.i + (dx < 0 ? 1 : -1), true); });
+  $("#pRot").addEventListener("touchend", e => { if (rotX == null) return; const dx = e.changedTouches[0].clientX - rotX; rotX = null; if (Math.abs(dx) > 40) rotIr(ROT.i + (dx < 0 ? 1 : -1)); });
   setTimeout(() => rotIr(0), 0);
   const skelLista = () => '<div class="pn-skl">' + [70, 55, 80, 45, 62].map(w => '<span class="ax-sk" style="width:' + w + '%"></span>').join("") + '</div>';
   $("#pPer").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; pDias = +b.dataset.p; renderPainel(); });
@@ -2325,7 +2363,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (r === "estoque") { sitF = ""; ES.pag = 1; renderEst(); }
     location.hash = "#" + r; });
   $("#pSaude").addEventListener("click", e => { const b = e.target.closest("[data-pn-sit]"); if (!b) return; sitF = b.dataset.pnSit; ES.pag = 1; renderEst(); location.hash = "#estoque"; });
-  $("#view-painel").addEventListener("click", e => { const li = e.target.closest("li.ax-click[data-cod]"); if (!li) return; const cod = +li.dataset.cod; if (!BY.has(cod)) return;
+  $("#view-painel").addEventListener("click", e => { const li = e.target.closest("li.ax-click[data-cod], .pn-hero-1[data-cod]"); if (!li) return; const cod = +li.dataset.cod; if (!BY.has(cod)) return;
     $("#qEst").value = String(cod); sitF = ""; ES.pag = 1; ES.abertos = new Set([cod]); renderEst(); location.hash = "#estoque"; });
 
   // ---------- Movimentações (tbMov) ----------
